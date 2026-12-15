@@ -119,6 +119,12 @@ def build_parser() -> argparse.ArgumentParser:
     cl.add_argument("--yes", action="store_true", help="skip interactive confirmation")
     _add_dry(cl)
 
+    # Phase 07: Public Telegram channel (daily facts)
+    ch = sub.add_parser("channel", help="manage daily Telegram channel facts bank and posting")
+    ch.add_argument("action", choices=["build-bank", "post", "draft", "test-post"])
+    ch.add_argument("--count", type=int, default=1, help="number of facts to post or draft")
+    _add_dry(ch)
+
     return ap
 
 
@@ -234,6 +240,22 @@ def main(argv: list[str] | None = None) -> int:
             ans = input(f"Delete build/ cache for published project '{args.slug}'? [y/N]: ").strip().lower()
             confirmed = ans in ("y", "yes")
         print(orchestrator.clean_project(args.slug, confirmed=confirmed))
+        return 0
+    if args.command == "channel":
+        from .channel import bank as ch_bank
+        from .channel import poster as ch_post
+        if args.action == "build-bank":
+            res = ch_bank.build_bank_from_projects()
+            print(f"Facts bank updated: {res['total']} total ({res['added']} added, {res['unposted_verified']} unposted verified)")
+        elif args.action == "post":
+            res = ch_post.post_daily(count=args.count, dry_run=dry)
+            print(res["message"])
+        elif args.action == "draft":
+            drafts = ch_bank.draft_new_facts(count=args.count, dry_run=dry)
+            print(f"Drafted {len(drafts)} unverified fact(s) into data/facts_bank.json for admin approval.")
+        elif args.action == "test-post":
+            res = ch_post.test_channel_post()
+            print(res["message"])
         return 0
     return 2
 

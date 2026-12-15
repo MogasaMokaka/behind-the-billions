@@ -1,0 +1,43 @@
+{
+  "facts": [
+    {
+      "id": "BF_COSTCO_01",
+      "slug": "costco-pilot",
+      "company": "Costco",
+      "headline": "$5.91B From Cards Alone",
+      "fact": "Costco collected $5.91 billion in membership fees in FY2026 — making up 50.6% of its entire $11.69 billion operating profit.",
+      "explanation": "Cheap prices pull shoppers in, while yearly membership cards lock in half of the profit.",
+      "source": "Costco FY2026 Operating Results (Primary Filing)",
+      "source_url": "https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf",
+      "verified": true,
+      "posted": false,
+      "posted_at": ""
+    },
+    {
+      "id": "BF_COSTCO_02",
+      "slug": "costco-pilot",
+      "company": "Costco",
+      "headline": "$303.15B Yearly Revenue",
+      "fact": "Costco brought in $303.15 billion in FY2026 ($297.25B in sales plus $5.91B in membership fees).",
+      "explanation": "Huge store volume lets Costco demand rock-bottom supplier prices and keep markups razor thin.",
+      "source": "Costco FY2026 Operating Results (Primary Filing)",
+      "source_url": "https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf",
+      "verified": true,
+      "posted": false,
+      "posted_at": ""
+    },
+    {
+      "id": "BF_COSTCO_03",
+      "slug": "costco-pilot",
+      "company": "Costco",
+      "headline": "$11.69B Operating Profit",
+      "fact": "Even with tiny markups on groceries, Costco generated $11.69 billion in operating profit in FY2026.",
+      "explanation": "Almost half came from running ultra-efficient warehouses, and the other half came straight from membership cards.",
+      "source": "Costco FY2026 Operating Results (Primary Filing)",
+      "source_url": "https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf",
+      "verified": true,
+      "posted": false,
+      "posted_at": ""
+    }
+  ]
+}
