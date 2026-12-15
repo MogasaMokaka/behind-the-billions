@@ -1,0 +1,268 @@
+{
+  "slug": "costco-pilot",
+  "format": "long",
+  "title": "How Costco Really Makes Money",
+  "sections": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "script": "You have heard the famous myth about Costco. People say it makes all its profit from fees.",
+      "audio": "audio/s01.m4a"
+    },
+    {
+      "id": "s02",
+      "name": "The Twist",
+      "script": "Ten years ago, fees made up about 70 percent of Costco's business profit. Since then, membership fees more than doubled to 5.9 billion dollars last year. Yet today, those fees are only about half of its profit. The stores themselves now earn almost 5.8 billion dollars on their own. How can a store sell stuff so cheap and still earn billions?",
+      "audio": "audio/s02.m4a"
+    },
+    {
+      "id": "s03",
+      "name": "How The Stores Win",
+      "script": "Costco keeps just 11 cents on every dollar of sales. Walmart keeps 24 cents. To keep costs tiny, each warehouse stocks fewer than 4,000 items. Your cart moves so fast that Costco often sells goods before paying suppliers. Low prices keep 84 million paying members coming back every year. In the U.S. and Canada, more than 9 out of 10 renew.",
+      "audio": "audio/s03.m4a"
+    },
+    {
+      "id": "s04",
+      "name": "The Takeaway",
+      "script": "That is the real secret. Costco no longer runs on fees alone. It runs on two giant engines working together. Subscribe for more breakdowns.",
+      "audio": "audio/s04.m4a"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc001",
+      "section": "s01",
+      "line": "You have heard the famous myth about Costco.",
+      "type": "mascot",
+      "text": "The Costco Myth",
+      "assets": {
+        "background": "mascot/style_test_warehouse.png",
+        "mascot": "mascot/pose_shocked.png"
+      },
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "short_candidate": true
+    },
+    {
+      "id": "sc002",
+      "section": "s01",
+      "line": "People say it makes all its profit from fees.",
+      "type": "title",
+      "text": "How Costco Really Makes Money",
+      "subtitle": "It is not just membership fees",
+      "assets": {
+        "background": "mascot/style_test_warehouse.png",
+        "mascot": "mascot/pose_pointing.png"
+      },
+      "motion": "pop",
+      "sfx": "pop",
+      "short_candidate": true
+    },
+    {
+      "id": "sc003",
+      "section": "s02",
+      "line": "Ten years ago, fees made up about 70 percent of Costco's business profit.",
+      "type": "mascot",
+      "text": "10 Years Ago: ~70%",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png"
+      },
+      "motion": "slide_in_right",
+      "sfx": "whoosh",
+      "short_candidate": true
+    },
+    {
+      "id": "sc004",
+      "section": "s02",
+      "line": "Since then, membership fees more than doubled to 5.9 billion dollars last year.",
+      "type": "chart",
+      "chart": {
+        "kind": "bar",
+        "title": "Costco Membership Fees (10 Years)",
+        "labels": ["'17", "'18", "'19", "'20", "'21", "'22", "'23", "'24", "'25", "'26"],
+        "values": [2.9, 3.1, 3.4, 3.5, 3.9, 4.2, 4.6, 4.8, 5.3, 5.9],
+        "unit": "$B",
+        "decimals": 1,
+        "source": "Costco annual reports (FY2017-2026)"
+      },
+      "assets": {
+        "mascot": "mascot/pose_aha.png"
+      },
+      "motion": "none",
+      "sfx": "cash",
+      "short_candidate": true
+    },
+    {
+      "id": "sc005",
+      "section": "s02",
+      "line": "Yet today, those fees are only about half of its profit.",
+      "type": "bignumber",
+      "number": {
+        "value": 50.6,
+        "decimals": 1,
+        "unit": "%",
+        "color": "gold",
+        "label": "of business profit comes from fees",
+        "source": "Costco FY2026 results"
+      },
+      "assets": {
+        "mascot": "mascot/pose_confused.png"
+      },
+      "motion": "pop",
+      "sfx": "ding",
+      "short_candidate": true
+    },
+    {
+      "id": "sc006",
+      "section": "s02",
+      "line": "The stores themselves now earn almost 5.8 billion dollars on their own.",
+      "type": "compare",
+      "compare": {
+        "title": "Where Costco's Profit Came From",
+        "left": {
+          "label": "Membership Fees",
+          "value": 5.9,
+          "decimals": 1,
+          "unit": "$B",
+          "color": "gold"
+        },
+        "right": {
+          "label": "The Stores",
+          "value": 5.8,
+          "decimals": 1,
+          "unit": "$B",
+          "color": "green"
+        },
+        "source": "Costco FY2026 results"
+      },
+      "motion": "none",
+      "sfx": "pop",
+      "short_candidate": true
+    },
+    {
+      "id": "sc007",
+      "section": "s02",
+      "line": "How can a store sell stuff so cheap and still earn billions?",
+      "type": "mascot",
+      "text": "How Do The Stores Earn Billions?",
+      "assets": {
+        "background": "mascot/style_test_warehouse.png",
+        "mascot": "mascot/pose_thinking.png"
+      },
+      "motion": "bounce",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "sc008",
+      "section": "s03",
+      "line": "Costco keeps just 11 cents on every dollar of sales. Walmart keeps 24 cents.",
+      "type": "compare",
+      "compare": {
+        "title": "How Much Each Store Keeps Per Sale",
+        "left": {
+          "label": "Costco",
+          "value": 11,
+          "unit": "%",
+          "color": "green"
+        },
+        "right": {
+          "label": "Walmart",
+          "value": 24,
+          "unit": "%",
+          "color": "red"
+        },
+        "source": "Costco & Walmart FY2026 filings"
+      },
+      "motion": "none",
+      "sfx": "pop"
+    },
+    {
+      "id": "sc009",
+      "section": "s03",
+      "line": "To keep costs tiny, each warehouse stocks fewer than 4,000 items.",
+      "type": "image",
+      "text": "Under 4,000 Items Per Warehouse",
+      "assets": {
+        "background": "mascot/style_test_warehouse.png",
+        "mascot": "mascot/pose_pointing.png"
+      },
+      "motion": "kenburns_in",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "sc010",
+      "section": "s03",
+      "line": "Your cart moves so fast that Costco often sells goods before paying suppliers.",
+      "type": "mascot",
+      "text": "Sold Before Suppliers Get Paid",
+      "assets": {
+        "mascot": "mascot/pose_moneybag.png"
+      },
+      "motion": "slide_in_left",
+      "sfx": "cash"
+    },
+    {
+      "id": "sc011",
+      "section": "s03",
+      "line": "Low prices keep 84 million paying members coming back every year.",
+      "type": "bignumber",
+      "number": {
+        "value": 84,
+        "decimals": 0,
+        "unit": "M",
+        "color": "green",
+        "label": "Paying Members Worldwide",
+        "source": "Costco FY2026 Form 10-K"
+      },
+      "assets": {
+        "mascot": "mascot/pose_thumbsup.png"
+      },
+      "motion": "pop",
+      "sfx": "ding"
+    },
+    {
+      "id": "sc012",
+      "section": "s03",
+      "line": "In the U.S. and Canada, more than 9 out of 10 renew.",
+      "type": "chart",
+      "chart": {
+        "kind": "line",
+        "title": "Members Who Sign Up Again",
+        "labels": ["2018", "2020", "2022", "2024", "2026"],
+        "values": [90.0, 91.0, 92.6, 92.9, 92.3],
+        "unit": "%",
+        "decimals": 1,
+        "color": "green",
+        "source": "Costco Form 10-K (U.S. & Canada)"
+      },
+      "motion": "none",
+      "sfx": "pop"
+    },
+    {
+      "id": "sc013",
+      "section": "s04",
+      "line": "That is the real secret. Costco no longer runs on fees alone.",
+      "type": "mascot",
+      "text": "Two Profit Engines",
+      "assets": {
+        "background": "mascot/style_test_warehouse.png",
+        "mascot": "mascot/pose_smug.png"
+      },
+      "motion": "slide_in_right",
+      "sfx": "whoosh"
+    },
+    {
+      "id": "sc014",
+      "section": "s04",
+      "line": "It runs on two giant engines working together. Subscribe for more breakdowns.",
+      "type": "title",
+      "text": "Behind the Billions",
+      "subtitle": "Real numbers. Simple stories.",
+      "assets": {
+        "mascot": "mascot/pose_waving.png"
+      },
+      "motion": "pop",
+      "sfx": "ding"
+    }
+  ]
+}
