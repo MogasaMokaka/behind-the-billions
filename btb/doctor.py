@@ -87,12 +87,58 @@ def _check_packages():
     return True, f"{len(pkgs)} packages importable"
 
 
+def _check_disk_space():
+    try:
+        usage = shutil.disk_usage(C.ROOT)
+        free_gb = usage.free / (1024 ** 3)
+        ok = free_gb >= 2.0
+        return ok, f"{free_gb:.1f} GB free" + ("" if ok else " (< 2 GB low disk warning)")
+    except Exception as e:
+        return False, str(e)
+
+
+def _check_gemini_live():
+    C.load_env()
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return False, "GEMINI_API_KEY not set"
+    try:
+        from google import genai
+        client = genai.Client(api_key=key)
+        model = (os.environ.get("GEMINI_TEXT_MODEL", "") or "gemini-3.5-flash-lite").strip()
+        resp = client.models.generate_content(model=model, contents="Reply with OK")
+        txt = (getattr(resp, "text", "") or "").strip()[:24]
+        return True, f"{model} OK ({txt or 'responded'})"
+    except Exception as e:
+        return False, f"Gemini check failed: {str(e)[:80]}"
+
+
+def _check_telegram_live():
+    C.load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return False, "TELEGRAM_BOT_TOKEN not set"
+    try:
+        import asyncio
+        from telegram import Bot
+
+        async def _get_me():
+            async with Bot(token=token) as bot:
+                return await bot.get_me()
+
+        me = asyncio.run(_get_me())
+        return True, f"@{me.username} valid"
+    except Exception as e:
+        return False, f"Telegram check failed: {str(e)[:80]}"
+
+
 def run(dry_run: bool = False) -> bool:
     """Run every check, print a table, return True if all required checks pass."""
     checks = [
         ("Python >= 3.11", _check_python, True),
         ("ffmpeg", _check_ffmpeg, True),
         ("ffprobe", _check_ffprobe, True),
+        ("Disk space (>= 2 GB)", _check_disk_space, True),
         ("Python packages", _check_packages, True),
         ("brand.yaml", _check_brand, True),
         ("Fonts", _check_fonts, True),
@@ -108,6 +154,13 @@ def run(dry_run: bool = False) -> bool:
             all_ok = False
     for key, is_set in C.env_status().items():
         rows.append((f".env {key}", "set" if is_set else "not set", "(value hidden)" if is_set else ""))
+    if not dry_run:
+        if os.environ.get("GEMINI_API_KEY", "").strip():
+            ok, detail = _check_gemini_live()
+            rows.append(("Gemini API live", "PASS" if ok else "FAIL", detail))
+        if os.environ.get("TELEGRAM_BOT_TOKEN", "").strip():
+            ok, detail = _check_telegram_live()
+            rows.append(("Telegram bot live", "PASS" if ok else "FAIL", detail))
 
     try:
         from rich.console import Console

@@ -95,10 +95,36 @@ def build_parser() -> argparse.ArgumentParser:
     th.add_argument("slug")
     _add_dry(th)
 
+    # Phase 06: Full pipeline orchestrator, buffer, tracking, backup, cleanup
+    rn = sub.add_parser("run", help="run resumable full pipeline from topic through thumbs")
+    rn.add_argument("slug")
+    rn.add_argument("--topic", default=None, help="topic description (optional if resuming)")
+    rn.add_argument("--force", action="store_true", help="re-run even already completed stages")
+    rn.add_argument("--preview", action="store_true", help="720p preview render")
+    _add_dry(rn)
+
+    bf = sub.add_parser("buffer", help="list finished-but-unpublished videos (target: 3 ready)")
+    _add_dry(bf)
+
+    pb = sub.add_parser("published", help="mark a project published, log to tracking.csv, and back up")
+    pb.add_argument("slug")
+    pb.add_argument("url")
+    _add_dry(pb)
+
+    st_p = sub.add_parser("stats", help="print weekly watch hours and 1,000 subs / 8,000 watch hours progress")
+    _add_dry(st_p)
+
+    cl = sub.add_parser("clean", help="delete build/ cache for a published project")
+    cl.add_argument("slug")
+    cl.add_argument("--yes", action="store_true", help="skip interactive confirmation")
+    _add_dry(cl)
+
     return ap
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .logging_setup import setup_logging
+    setup_logging()
     args = build_parser().parse_args(argv)
     dry = bool(getattr(args, "dry_run", False))
 
@@ -175,6 +201,39 @@ def main(argv: list[str] | None = None) -> int:
         from .thumbs import compose as th_comp
         res = th_comp.generate_thumbnails(args.slug)
         print(f"Thumbnails for {args.slug}: {len(res['thumbnails'])} variants + {res['contact_sheet']}")
+        return 0
+    if args.command == "run":
+        from . import orchestrator
+        res = orchestrator.run_pipeline(
+            args.slug, topic=args.topic, force=args.force, dry_run=dry, preview=args.preview
+        )
+        print(f"Pipeline '{res['slug']}' reached stage '{res['stage']}' (executed: {', '.join(res['executed']) or 'none'})")
+        return 0
+    if args.command == "buffer":
+        from . import tracking
+        items = tracking.get_buffer()
+        print(f"Buffer ({len(items)}/3 target):")
+        for it in items:
+            print(f"  - {it['slug']} ({it['stage']})")
+        return 0
+    if args.command == "published":
+        from . import orchestrator
+        res = orchestrator.mark_published(args.slug, args.url, dry_run=dry)
+        print(f"Published {res['slug']} ({res['url']}) | {res['backup_status']}")
+        if res.get("channel_status"):
+            print(f"Channel: {res['channel_status']}")
+        return 0
+    if args.command == "stats":
+        from . import tracking
+        print(tracking.format_stats(tracking.compute_stats()))
+        return 0
+    if args.command == "clean":
+        from . import orchestrator
+        confirmed = bool(args.yes)
+        if not confirmed:
+            ans = input(f"Delete build/ cache for published project '{args.slug}'? [y/N]: ").strip().lower()
+            confirmed = ans in ("y", "yes")
+        print(orchestrator.clean_project(args.slug, confirmed=confirmed))
         return 0
     return 2
 

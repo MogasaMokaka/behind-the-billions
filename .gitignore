@@ -29,6 +29,7 @@ assets/fonts/*-VF.ttf
 # models / caches
 *.onnx
 .cache/
+logs/
 
 # OS
 Thumbs.db
