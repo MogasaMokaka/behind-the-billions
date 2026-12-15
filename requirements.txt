@@ -1,0 +1,30 @@
+# Behind the Billions — pinned direct dependencies (Python 3.13 on Windows)
+# Install with: .venv\Scripts\python -m pip install -r requirements.txt
+
+# Video, image & chart rendering
+moviepy==2.2.1
+numpy==2.5.5
+pillow==11.3.0
+matplotlib==3.11.2
+rembg==2.0.69
+onnxruntime==1.32.0
+fonttools==4.69.1
+
+# Audio & speech
+faster-whisper==1.2.1
+noisereduce==3.0.3
+soundfile==0.14.0
+pydub==0.25.1
+audioop-lts==0.2.2
+pyloudnorm==0.2.0
+edge-tts==7.4.2
+
+# Config, CLI, AI & Telegram
+PyYAML==6.0.4
+python-dotenv==1.2.4
+google-genai==3.9.0
+python-telegram-bot==22.8
+rich==15.0.0
+
+# Testing
+pytest==9.2.0

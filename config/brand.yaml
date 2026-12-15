@@ -1,0 +1,71 @@
+# Behind the Billions — brand config (source: PROJECT_BRIEF.md sections 3-6)
+name: Behind the Billions
+
+colors:
+  navy: "#0B1F3A"      # background
+  white: "#FFFFFF"
+  green: "#22C55E"     # profit
+  red: "#EF4444"       # loss
+  gold: "#F5B700"      # accent
+  black: "#000000"
+  navy_light: "#16335C" # panels / chart grid (derived from navy)
+
+fonts:
+  title: assets/fonts/Montserrat-ExtraBold.ttf     # titles, captions, big numbers
+  title_bold: assets/fonts/Montserrat-Bold.ttf
+  label: assets/fonts/Inter-Regular.ttf            # chart labels
+  label_semibold: assets/fonts/Inter-SemiBold.ttf
+
+video:
+  long:  {width: 1920, height: 1080, fps: 30}
+  short: {width: 1080, height: 1920, fps: 30}
+  preview: {width: 1280, height: 720, fps: 30}
+  thumbnail: {width: 1280, height: 720}
+
+encoding:
+  vcodec: libx264
+  pix_fmt: yuv420p
+  acodec: aac
+  audio_bitrate: 192k
+  final: {preset: medium, crf: 20}
+  preview: {preset: veryfast, crf: 23}
+
+timing:
+  words_per_minute: 150
+  min_scene_seconds: 1.5
+  transition_seconds: 0.3
+  hook_max_seconds: 8
+
+captions:
+  long:
+    font: assets/fonts/Montserrat-Bold.ttf
+    max_chars: 42
+    lines: 1
+    color: "#FFFFFF"
+    outline_color: "#000000"
+    outline_px: 4
+    size_ratio: 0.045      # font size as fraction of video height
+    bottom_margin_ratio: 0.07
+  short:
+    font: assets/fonts/Montserrat-ExtraBold.ttf
+    words_min: 2
+    words_max: 4
+    color: "#FFFFFF"
+    highlight_color: "#F5B700"
+    outline_color: "#000000"
+    outline_px: 8
+    size_ratio: 0.055
+    y_ratio: 0.57          # centre of caption at ~57% of screen height
+
+audio:
+  sample_rate: 48000
+  highpass_hz: 80
+  loudness_lufs: -14.0
+  true_peak_db: -1.0
+  sfx_gain_db: -10.0
+  music_gain_db: -14.0     # music level relative to voice (before ducking)
+  duck_depth_db: -12.0     # extra reduction under speech
+
+alignment:
+  mismatch_threshold: 0.8
+  whisper_model: small.en

@@ -1,0 +1,36 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# per-project build output
+projects/*/build/
+projects/*/out/
+
+# large media (project audio/images are local only; add exceptions explicitly)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4a
+*.mp3
+projects/*/audio/*
+!projects/*/audio/.gitkeep
+assets/music/*
+!assets/music/.gitkeep
+
+# fonts: keep static instances + licences, ignore big variable sources
+assets/fonts/*-VF.ttf
+
+# models / caches
+*.onnx
+.cache/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
