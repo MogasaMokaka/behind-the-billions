@@ -1,0 +1,49 @@
+{
+  "topics": [
+    {
+      "slug": "how-spotify-makes-money",
+      "series": "How X makes money",
+      "title": "How Spotify Makes Money Paying Artists",
+      "topic": "How Spotify makes money",
+      "hook_style": "cost-breakdown",
+      "hook": "Spotify pays out most of its cash before it keeps a dime.",
+      "why_click": "Everyone uses music apps, yet few know why streaming profit is so thin."
+    },
+    {
+      "slug": "how-ikea-makes-money",
+      "series": "How X makes money",
+      "title": "How IKEA Turns Cheap Meatballs Into Billions",
+      "topic": "How IKEA makes money",
+      "hook_style": "hidden-fee-reveal",
+      "hook": "IKEA makes you walk a maze so your cart fills itself.",
+      "why_click": "People recognize the store layout trick and love learning the real math."
+    },
+    {
+      "slug": "real-cost-of-budget-airlines",
+      "series": "The real cost of X",
+      "title": "The Real Cost of a $29 Plane Ticket",
+      "topic": "The real cost of budget airlines",
+      "hook_style": "counter-intuitive",
+      "hook": "A cheap flight ticket is often sold below the cost of fuel.",
+      "why_click": "Travelers wonder how low-cost airlines turn a profit on tiny fares."
+    },
+    {
+      "slug": "why-movie-theaters-sell-popcorn",
+      "series": "How X makes money",
+      "title": "Why Movie Theaters Are Really Popcorn Businesses",
+      "topic": "How movie theaters make money",
+      "hook_style": "mystery",
+      "hook": "Your movie ticket pays the studio, not the theater owner.",
+      "why_click": "Every moviegoer has complained about $10 popcorn."
+    },
+    {
+      "slug": "how-lego-makes-money",
+      "series": "How X makes money",
+      "title": "How Plastic Bricks Built a Billion-Dollar Giant",
+      "topic": "How LEGO makes money",
+      "hook_style": "pivot",
+      "hook": "LEGO almost went broke until it changed how it designed sets.",
+      "why_click": "A beloved global brand with a dramatic business turnaround."
+    }
+  ]
+}

@@ -80,6 +80,11 @@ def build_parser() -> argparse.ArgumentParser:
     fc.add_argument("--verify", dest="verify_id", default=None, help="mark FACT_ID as verified")
     _add_dry(fc)
 
+    # Phase 04: Telegram control bot
+    bt = sub.add_parser("bot", help="run the Telegram control-panel bot")
+    bt.add_argument("--ping", action="store_true", help="send one online message to ADMIN_CHAT_ID and exit")
+    _add_dry(bt)
+
     return ap
 
 
@@ -146,6 +151,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Verified {f['id']}: {f['claim']} ({f['value']} {f.get('unit', '')})")
         else:
             steps.print_facts(args.slug)
+        return 0
+    if args.command == "bot":
+        from .bot import app as bot_app
+        bot_app.run_bot(dry_run=dry, ping_only=bool(getattr(args, "ping", False)))
         return 0
     return 2
 
