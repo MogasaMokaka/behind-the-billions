@@ -85,6 +85,16 @@ def build_parser() -> argparse.ArgumentParser:
     bt.add_argument("--ping", action="store_true", help="send one online message to ADMIN_CHAT_ID and exit")
     _add_dry(bt)
 
+    # Phase 05: Shorts and thumbnails
+    sh = sub.add_parser("shorts", help="pick and render 3-4 vertical 9:16 Shorts")
+    sh.add_argument("slug")
+    sh.add_argument("--preview", action="store_true", help="half-res fast preview")
+    _add_dry(sh)
+
+    th = sub.add_parser("thumbs", help="generate 3 thumbnail variants + phone-size contact sheet")
+    th.add_argument("slug")
+    _add_dry(th)
+
     return ap
 
 
@@ -155,6 +165,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "bot":
         from .bot import app as bot_app
         bot_app.run_bot(dry_run=dry, ping_only=bool(getattr(args, "ping", False)))
+        return 0
+    if args.command == "shorts":
+        from .shorts import pipeline as sh_pipe
+        res = sh_pipe.generate_shorts(args.slug, dry_run=dry, preview=args.preview)
+        print(f"Shorts for {args.slug}: {len(res['shorts'])} clips -> {res['posting_md']}")
+        return 0
+    if args.command == "thumbs":
+        from .thumbs import compose as th_comp
+        res = th_comp.generate_thumbnails(args.slug)
+        print(f"Thumbnails for {args.slug}: {len(res['thumbnails'])} variants + {res['contact_sheet']}")
         return 0
     return 2
 

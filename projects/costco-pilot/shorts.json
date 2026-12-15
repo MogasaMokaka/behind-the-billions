@@ -1,0 +1,88 @@
+{
+  "slug": "costco-pilot",
+  "title": "How Costco Really Makes Money",
+  "shorts": [
+    {
+      "id": "short1",
+      "title": "How Costco Really Makes Money — Part 1",
+      "scene_ids": [
+        "sc001",
+        "sc002",
+        "sc003",
+        "sc004",
+        "sc005",
+        "sc006",
+        "sc007",
+        "sc008"
+      ],
+      "start": 0.0,
+      "end": 30.22,
+      "body_duration": 30.22,
+      "end_card_seconds": 2.0,
+      "duration": 32.22,
+      "hook_text": "YOU HAVE HEARD THE FAMOUS",
+      "end_card_text": "Full breakdown on the channel",
+      "caption": "You have heard the famous myth about Costco.",
+      "hashtags": [
+        "#business",
+        "#economics",
+        "#howcompaniesmakemoney",
+        "#behindthebillions"
+      ]
+    },
+    {
+      "id": "short2",
+      "title": "How Costco Really Makes Money — Part 2",
+      "scene_ids": [
+        "sc003",
+        "sc004",
+        "sc005",
+        "sc006",
+        "sc007",
+        "sc008",
+        "sc009"
+      ],
+      "start": 4.76,
+      "end": 34.28,
+      "body_duration": 29.52,
+      "end_card_seconds": 2.0,
+      "duration": 31.52,
+      "hook_text": "TEN YEARS AGO, FEES MADE",
+      "end_card_text": "Full breakdown on the channel",
+      "caption": "Ten years ago, fees made up about 70 percent of Costco's business profit.",
+      "hashtags": [
+        "#business",
+        "#economics",
+        "#howcompaniesmakemoney",
+        "#behindthebillions"
+      ]
+    },
+    {
+      "id": "short3",
+      "title": "How Costco Really Makes Money — Part 3",
+      "scene_ids": [
+        "sc005",
+        "sc006",
+        "sc007",
+        "sc008",
+        "sc009",
+        "sc010",
+        "sc011"
+      ],
+      "start": 14.02,
+      "end": 42.84,
+      "body_duration": 28.82,
+      "end_card_seconds": 2.0,
+      "duration": 30.82,
+      "hook_text": "YET TODAY, THOSE FEES ARE",
+      "end_card_text": "Full breakdown on the channel",
+      "caption": "Yet today, those fees are only about half of its profit.",
+      "hashtags": [
+        "#business",
+        "#economics",
+        "#howcompaniesmakemoney",
+        "#behindthebillions"
+      ]
+    }
+  ]
+}

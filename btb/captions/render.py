@@ -84,6 +84,29 @@ class ShortsCaptions:
                 return ch, hi
         return None
 
+    def caption_box(self, t: float) -> tuple[int, int, int, int] | None:
+        """Return (x1, y1, x2, y2) of the rendered caption box at time t (for safe-zone checks)."""
+        active = self._active(t)
+        if active is None:
+            return None
+        ch, _ = active
+        words = [w["word"] for w in ch["words"]]
+        full_text = " ".join(words)
+        # Safe zone: keep clear of right ~15% TikTok/Shorts UI and bottom ~20%
+        safe_left = int(self.W * 0.04)
+        safe_right = int(self.W * 0.84)
+        max_w = safe_right - safe_left
+        sz = self.base_size
+        f = font_file(self.font_path, sz)
+        while sz > 18 and text_size(full_text, f, self.stroke)[0] > max_w:
+            sz = int(sz * 0.92)
+            f = font_file(self.font_path, sz)
+        w_est, h_est = text_size(full_text, f, self.stroke)
+        w_est = min(w_est, max_w)
+        x1 = safe_left + max(0, (max_w - w_est) // 2)
+        y1 = self.center_y - h_est // 2
+        return (x1, y1, x1 + w_est, y1 + h_est)
+
     def overlay(self, frame: Image.Image, t: float) -> Image.Image:
         active = self._active(t)
         if active is None:
@@ -91,7 +114,10 @@ class ShortsCaptions:
         ch, hi_idx = active
         words = [w["word"] for w in ch["words"]]
         full_text = " ".join(words)
-        max_w = int(self.W * 0.86)
+        # Keep caption strictly inside safe zone (x <= 0.84*W, y <= 0.78*H)
+        safe_left = int(self.W * 0.04)
+        safe_right = int(self.W * 0.84)
+        max_w = safe_right - safe_left
         sz = self.base_size
         f = font_file(self.font_path, sz)
         while sz > 18 and text_size(full_text, f, self.stroke)[0] > max_w:
@@ -109,7 +135,13 @@ class ShortsCaptions:
             imgs.append(im)
 
         total_w = sum(im.width for im in imgs) + space_w * max(0, len(imgs) - 1)
-        x = (self.W - total_w) // 2
+        if total_w > max_w and total_w > 0:
+            scale = max_w / total_w
+            imgs = [im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.BILINEAR) for im in imgs]
+            space_w = max(4, int(space_w * scale))
+            total_w = sum(im.width for im in imgs) + space_w * max(0, len(imgs) - 1)
+
+        x = safe_left + max(0, (max_w - total_w) // 2)
         for im in imgs:
             y = self.center_y - im.height // 2
             frame.paste(im, (x, y), im)
