@@ -4,6 +4,14 @@ Usage:
     python -m btb [--dry-run] doctor
     python -m btb [--dry-run] render <slug> [--preview]
     python -m btb [--dry-run] pilot <slug>
+    python -m btb [--dry-run] topics
+    python -m btb [--dry-run] research <slug> "<topic>"
+    python -m btb [--dry-run] script <slug>
+    python -m btb [--dry-run] scenes <slug>
+    python -m btb [--dry-run] imageprompts <slug>
+    python -m btb [--dry-run] package <slug>
+    python -m btb [--dry-run] make <slug> "<topic>"
+    python -m btb facts <slug> [--verify FACT_ID]
 """
 from __future__ import annotations
 
@@ -36,12 +44,49 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--preview", action="store_true", help="720p preview instead of 1080p final")
     p.add_argument("--force-tts", action="store_true", help="ignore recorded audio and use TTS placeholder")
     _add_dry(p)
+
+    # Phase 03: Gemini text layer
+    t = sub.add_parser("topics", help="generate 5 video topic ideas")
+    _add_dry(t)
+
+    rs = sub.add_parser("research", help="generate research.md and facts.json for a topic")
+    rs.add_argument("slug")
+    rs.add_argument("topic")
+    _add_dry(rs)
+
+    sc = sub.add_parser("script", help="generate spoken script + readability check")
+    sc.add_argument("slug")
+    _add_dry(sc)
+
+    sn = sub.add_parser("scenes", help="generate scenes.json from script + facts")
+    sn.add_argument("slug")
+    _add_dry(sn)
+
+    ip = sub.add_parser("imageprompts", help="generate image_prompts.md from scenes.json")
+    ip.add_argument("slug")
+    _add_dry(ip)
+
+    pk = sub.add_parser("package", help="generate titles, thumbnail ideas, description, tags")
+    pk.add_argument("slug")
+    _add_dry(pk)
+
+    mk = sub.add_parser("make", help="run research -> script -> scenes -> imageprompts -> package")
+    mk.add_argument("slug")
+    mk.add_argument("topic")
+    _add_dry(mk)
+
+    fc = sub.add_parser("facts", help="list or verify numbers in facts.json")
+    fc.add_argument("slug")
+    fc.add_argument("--verify", dest="verify_id", default=None, help="mark FACT_ID as verified")
+    _add_dry(fc)
+
     return ap
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     dry = bool(getattr(args, "dry_run", False))
+
     if args.command == "doctor":
         from . import doctor
         return 0 if doctor.run(dry_run=dry) else 1
@@ -52,6 +97,55 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "pilot":
         from .pilot import run_pilot
         run_pilot(args.slug, dry_run=dry, preview=args.preview, force_tts=args.force_tts)
+        return 0
+    if args.command == "topics":
+        from .gemini import steps
+        data = steps.run_topics(dry_run=dry)
+        for i, item in enumerate(data.get("topics", []), start=1):
+            print(f"{i}. [{item.get('slug')}] {item.get('title')} — {item.get('hook')}")
+        return 0
+    if args.command == "research":
+        from .gemini import steps
+        doc = steps.run_research(args.slug, args.topic, dry_run=dry)
+        print(f"Research saved for {args.slug} ({len(doc.get('facts', []))} facts, grounded={doc.get('grounded')})")
+        return 0
+    if args.command == "script":
+        from .gemini import steps
+        doc = steps.run_script(args.slug, dry_run=dry)
+        rep = doc.get("readability", {})
+        print(f"Script saved for {args.slug} ({len(doc.get('sections', []))} sections, Flesch={rep.get('overall_flesch')}, flagged={rep.get('flagged_count')})")
+        return 0
+    if args.command == "scenes":
+        from .gemini import steps
+        doc = steps.run_scenes(args.slug, dry_run=dry)
+        print(f"Scenes saved for {args.slug} ({len(doc.get('scenes', []))} scenes, validated OK)")
+        return 0
+    if args.command == "imageprompts":
+        from .gemini import steps
+        p = steps.run_imageprompts(args.slug, dry_run=dry)
+        print(f"Image prompts saved to {p}")
+        return 0
+    if args.command == "package":
+        from .gemini import steps
+        doc = steps.run_package(args.slug, dry_run=dry)
+        print(f"Packaging saved for {args.slug} ({len(doc.get('titles', []))} titles, {len(doc.get('thumbnails', []))} thumbnails)")
+        return 0
+    if args.command == "make":
+        from .gemini import steps
+        res = steps.run_make(args.slug, args.topic, dry_run=dry)
+        print(
+            f"make complete for {res['slug']} (model={res['model']}): "
+            f"{res['facts_count']} facts, {res['sections_count']} sections, "
+            f"{res['scenes_count']} scenes, {res['titles_count']} titles"
+        )
+        return 0
+    if args.command == "facts":
+        from .gemini import steps
+        if args.verify_id:
+            f = steps.verify_fact(args.slug, args.verify_id, verified=True)
+            print(f"Verified {f['id']}: {f['claim']} ({f['value']} {f.get('unit', '')})")
+        else:
+            steps.print_facts(args.slug)
         return 0
     return 2
 

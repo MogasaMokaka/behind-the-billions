@@ -69,3 +69,7 @@ audio:
 alignment:
   mismatch_threshold: 0.8
   whisper_model: small.en
+
+image_style:
+  suffix: "flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses"
+  cutout_suffix: "flat 2D cartoon illustration, thick clean dark outlines, simple bold shapes, no gradients, isolated on plain solid white background for clean cutout, strictly NOT photorealistic, NO real people"

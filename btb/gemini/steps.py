@@ -1,0 +1,608 @@
+"""Phase 03 Gemini text-layer pipeline steps.
+
+Commands:
+- topics        -> data/topics.json
+- research      -> projects/<slug>/research.md + facts.json
+- script        -> projects/<slug>/script.json + script.md (with plain-language check/rewrite)
+- scenes        -> projects/<slug>/scenes.json (validated by btb.scenes.validate)
+- imageprompts  -> projects/<slug>/image_prompts.md
+- package       -> projects/<slug>/packaging.json
+- make          -> research -> script -> scenes -> imageprompts -> package
+- facts         -> list / verify facts in projects/<slug>/facts.json
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from .. import config as C
+from .. import scenes as S
+from . import client as GC
+from . import plain as PL
+from . import prompts as PR
+
+EDUCATIONAL_DISCLAIMER = (
+    "Note: This video is for business education and informational purposes only. "
+    "It is based on public filings and is not financial or investment advice."
+)
+
+
+def _proj_dir(slug: str, root: Path | None = None) -> Path:
+    d = (root or C.PROJECTS) / slug
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _available_mascot_poses() -> list[str]:
+    if not C.MASCOT_DIR.is_dir():
+        return ["mascot/pose_neutral.png"]
+    poses = sorted(f"mascot/{p.name}" for p in C.MASCOT_DIR.glob("pose_*.png"))
+    return poses or ["mascot/pose_neutral.png"]
+
+
+def _existing_topics_list(root: Path | None = None) -> list[str]:
+    base = root or C.PROJECTS
+    out: list[str] = []
+    if base.is_dir():
+        for p in sorted(base.iterdir()):
+            if p.is_dir() and not p.name.startswith("."):
+                out.append(p.name)
+    return out
+
+
+def _validate_topics(data: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    items = data.get("topics")
+    if not isinstance(items, list) or len(items) < 1:
+        return ["'topics' must be a non-empty list"]
+    for i, item in enumerate(items):
+        if not isinstance(item, dict):
+            errs.append(f"topics[{i}] must be an object")
+            continue
+        for k in ("slug", "title", "hook"):
+            if not str(item.get(k, "")).strip():
+                errs.append(f"topics[{i}] missing '{k}'")
+    return errs
+
+
+def run_topics(dry_run: bool = False, out_path: Path | None = None,
+               client: GC.GeminiClient | GC.DryRunClient | None = None,
+               root: Path | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    existing = _existing_topics_list(root=root)
+    prompt = PR.render_template("topics", {
+        "existing_topics": "\n".join(f"- {t}" for t in existing) if existing else "(none yet)",
+    })
+    data, _ = cli.generate_json(prompt, step="topics", validator=_validate_topics)
+    dest = out_path or (C.ROOT / "data" / "topics.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+def _validate_research(data: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    if not str(data.get("summary", "")).strip():
+        errs.append("missing 'summary'")
+    facts = data.get("facts")
+    if not isinstance(facts, list) or not facts:
+        errs.append("'facts' must be a non-empty list")
+    else:
+        for i, f in enumerate(facts):
+            if not isinstance(f, dict):
+                errs.append(f"facts[{i}] must be an object")
+                continue
+            if not str(f.get("claim", "")).strip():
+                errs.append(f"facts[{i}] missing 'claim'")
+            if "value" not in f:
+                errs.append(f"facts[{i}] missing 'value'")
+    return errs
+
+
+def run_research(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
+                 client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    pdir = _proj_dir(slug, root=root)
+    prompt = PR.render_template("research", {"topic": topic})
+    data, grounded = cli.generate_json(prompt, step="research", validator=_validate_research, use_search=not dry_run)
+
+    # Normalize facts: always start unverified so human approves them
+    norm_facts: list[dict[str, Any]] = []
+    for idx, f in enumerate(data.get("facts", []), start=1):
+        fid = str(f.get("id") or f"F{idx:02d}")
+        src = str(f.get("source") or "Primary filing (check source)").strip()
+        url = str(f.get("source_url") or "").strip()
+        norm_facts.append({
+            "id": fid,
+            "claim": str(f.get("claim", "")).strip(),
+            "value": f.get("value"),
+            "unit": str(f.get("unit", "")).strip(),
+            "year": str(f.get("year", "")).strip(),
+            "source": src,
+            "source_url": url,
+            "verified": False,
+            "status": "UNVERIFIED",
+            "grounded": bool(grounded and url),
+        })
+
+    facts_doc = {
+        "slug": slug,
+        "topic": topic,
+        "grounded": grounded,
+        "facts": norm_facts,
+    }
+    (pdir / "facts.json").write_text(json.dumps(facts_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    md = str(data.get("research_markdown") or "").strip()
+    if not md:
+        lines = [f"# Research Notes: {topic}", "", "## Summary", str(data.get("summary", "")), "", "## Key Facts"]
+        for f in norm_facts:
+            lines.append(f"- **{f['id']}**: {f['claim']} — `{f['value']} {f['unit']}` ({f['year']}) [{f['source']}]")
+        md = "\n".join(lines)
+    (pdir / "research.md").write_text(md + "\n", encoding="utf-8")
+
+    meta = {
+        "slug": slug,
+        "topic": topic,
+        "summary": str(data.get("summary", "")).strip(),
+        "key_angles": data.get("key_angles", []),
+        "grounded": grounded,
+    }
+    (pdir / "research_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    return facts_doc
+
+
+def _validate_script(data: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    if not str(data.get("title", "")).strip():
+        errs.append("missing 'title'")
+    secs = data.get("sections")
+    if not isinstance(secs, list) or not secs:
+        return ["'sections' must be a non-empty list"]
+    for i, s in enumerate(secs):
+        if not isinstance(s, dict):
+            errs.append(f"sections[{i}] must be an object")
+            continue
+        for k in ("id", "name", "script"):
+            if not str(s.get(k, "")).strip():
+                errs.append(f"sections[{i}] missing '{k}'")
+    return errs
+
+
+def _write_script_md(pdir: Path, title: str, sections: list[dict], report: dict) -> Path:
+    lines = [
+        f"# {title}",
+        "",
+        PL.format_summary_md(report),
+        "",
+        "---",
+        "",
+    ]
+    rep_map = {r["id"]: r for r in report["sections"]}
+    for sec in sections:
+        sid = sec["id"]
+        r = rep_map.get(sid, {"ok": True, "problems": []})
+        flag = "" if r["ok"] else " ⚠️"
+        lines.append(f"## {sid} — {sec['name']}{flag}")
+        lines.append("")
+        lines.append(sec["script"].strip())
+        if not r["ok"]:
+            lines.append("")
+            for p in r["problems"]:
+                lines.append(f"> ⚠️ {p}")
+        lines.append("")
+    out = pdir / "script.md"
+    out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return out
+
+
+def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
+               client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    pdir = _proj_dir(slug, root=root)
+    facts_path = pdir / "facts.json"
+    if not facts_path.is_file():
+        raise FileNotFoundError(f"facts.json not found at {facts_path}; run research first")
+    facts_doc = json.loads(facts_path.read_text(encoding="utf-8"))
+    topic = facts_doc.get("topic", slug)
+    meta_path = pdir / "research_meta.json"
+    summary = ""
+    if meta_path.is_file():
+        summary = json.loads(meta_path.read_text(encoding="utf-8")).get("summary", "")
+    elif (pdir / "research.md").is_file():
+        summary = (pdir / "research.md").read_text(encoding="utf-8")[:1500]
+
+    prompt = PR.render_template("script", {
+        "topic": topic,
+        "research_summary": summary,
+        "facts_json": json.dumps(facts_doc.get("facts", []), indent=2),
+    })
+    data, _ = cli.generate_json(prompt, step="script", validator=_validate_script)
+
+    sections = data["sections"]
+    # Ensure section IDs are s01, s02, ...
+    for i, sec in enumerate(sections, start=1):
+        if not re.match(r"^s\d+$", str(sec.get("id", ""))):
+            sec["id"] = f"s{i:02d}"
+        sec["audio"] = f"audio/{sec['id']}.m4a"
+
+    # Plain-language check + single rewrite pass for flagged sections
+    report = PL.check_script_sections(sections)
+    if report["flagged_count"] > 0:
+        rep_map = {r["id"]: r for r in report["sections"]}
+        for sec in sections:
+            r = rep_map.get(sec["id"])
+            if r and not r["ok"]:
+                rw_prompt = PR.render_template("rewrite_plain", {
+                    "section_id": sec["id"],
+                    "section_name": sec["name"],
+                    "original_script": sec["script"],
+                    "problems": "\n".join(f"- {p}" for p in r["problems"]),
+                })
+                try:
+                    rw_data, _ = cli.generate_json(rw_prompt, step="rewrite_plain")
+                    new_txt = str(rw_data.get("script", "")).strip()
+                    if new_txt:
+                        sec["script"] = new_txt
+                except Exception:
+                    pass
+        report = PL.check_script_sections(sections)
+
+    script_doc = {
+        "slug": slug,
+        "topic": topic,
+        "title": str(data["title"]).strip(),
+        "hook_style": str(data.get("hook_style", "")).strip(),
+        "readability": report,
+        "sections": sections,
+    }
+    (pdir / "script.json").write_text(json.dumps(script_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    _write_script_md(pdir, script_doc["title"], sections, report)
+    return script_doc
+
+
+def _normalize_scenes_payload(data: dict[str, Any], slug: str, script_doc: dict[str, Any],
+                              facts: list[dict[str, Any]]) -> dict[str, Any]:
+    """Repair minor LLM schema hiccups before running strict btb.scenes.validate()."""
+    default_source = facts[0]["source"] if facts and facts[0].get("source") else "Company annual report"
+    poses = _available_mascot_poses()
+    default_pose = poses[0] if poses else "mascot/pose_neutral.png"
+
+    data["slug"] = slug
+    data["format"] = "long" if data.get("format") not in S.FORMATS else data["format"]
+    data["title"] = str(data.get("title") or script_doc.get("title") or slug).strip()
+
+    # Keep sections aligned with script_doc if missing/broken
+    if not isinstance(data.get("sections"), list) or not data["sections"]:
+        data["sections"] = script_doc["sections"]
+    sec_ids = []
+    for i, s in enumerate(data["sections"], start=1):
+        if not isinstance(s, dict):
+            continue
+        if not s.get("id"):
+            s["id"] = f"s{i:02d}"
+        if not s.get("name"):
+            s["name"] = f"Section {i}"
+        if not s.get("script") and i - 1 < len(script_doc["sections"]):
+            s["script"] = script_doc["sections"][i - 1]["script"]
+        if not s.get("audio"):
+            s["audio"] = f"audio/{s['id']}.m4a"
+        sec_ids.append(s["id"])
+
+    valid_sec_set = set(sec_ids)
+    scenes = data.get("scenes")
+    if not isinstance(scenes, list):
+        scenes = []
+    fixed_scenes = []
+    for i, sc in enumerate(scenes, start=1):
+        if not isinstance(sc, dict):
+            continue
+        sc["id"] = str(sc.get("id") or f"sc{i:03d}")
+        if sc.get("section") not in valid_sec_set:
+            sc["section"] = sec_ids[min(i - 1, len(sec_ids) - 1)] if sec_ids else "s01"
+        if not str(sc.get("line", "")).strip():
+            sc["line"] = f"Scene {i} narration."
+        t = sc.get("type")
+        if t not in S.SCENE_TYPES:
+            sc["type"] = "mascot"
+            t = "mascot"
+        if sc.get("motion") not in S.MOTIONS:
+            sc["motion"] = "none"
+        if (sc.get("sfx") or "none") not in S.SFX:
+            sc["sfx"] = "none"
+        if sc.get("transition", "auto") not in S.TRANSITIONS:
+            sc["transition"] = "auto"
+
+        assets = sc.get("assets")
+        if not isinstance(assets, dict):
+            assets = {}
+            sc["assets"] = assets
+
+        if t == "mascot":
+            if not assets.get("mascot"):
+                assets["mascot"] = default_pose
+        elif t == "image":
+            if not (assets.get("background") or assets.get("image")):
+                assets["background"] = f"images/IMG{i:02d}.png"
+        elif t == "chart":
+            ch = sc.get("chart")
+            if not isinstance(ch, dict):
+                sc["type"] = "mascot"
+                assets["mascot"] = default_pose
+            else:
+                if not str(ch.get("source", "")).strip():
+                    ch["source"] = default_source
+                if ch.get("kind") not in S.CHART_KINDS:
+                    ch["kind"] = "bar"
+        elif t == "bignumber":
+            n = sc.get("number")
+            if not isinstance(n, dict) or not isinstance(n.get("value"), (int, float)):
+                sc["type"] = "title"
+                sc["text"] = str(sc.get("line", ""))[:36].upper()
+        elif t == "compare":
+            cmp_ = sc.get("compare")
+            ok_cmp = (
+                isinstance(cmp_, dict)
+                and isinstance(cmp_.get("left"), dict)
+                and isinstance(cmp_.get("right"), dict)
+                and isinstance(cmp_["left"].get("value"), (int, float))
+                and isinstance(cmp_["right"].get("value"), (int, float))
+                and cmp_["left"].get("label")
+                and cmp_["right"].get("label")
+            )
+            if not ok_cmp:
+                sc["type"] = "title"
+                sc["text"] = str(sc.get("line", ""))[:36].upper()
+        elif t == "title":
+            if not str(sc.get("text", "")).strip():
+                sc["text"] = str(sc.get("line", ""))[:36].upper()
+        fixed_scenes.append(sc)
+    data["scenes"] = fixed_scenes
+    return data
+
+
+def run_scenes(slug: str, dry_run: bool = False, root: Path | None = None,
+               client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    pdir = _proj_dir(slug, root=root)
+    script_path = pdir / "script.json"
+    if not script_path.is_file():
+        raise FileNotFoundError(f"script.json not found at {script_path}; run script first")
+    script_doc = json.loads(script_path.read_text(encoding="utf-8"))
+    facts_path = pdir / "facts.json"
+    facts = json.loads(facts_path.read_text(encoding="utf-8")).get("facts", []) if facts_path.is_file() else []
+
+    prompt = PR.render_template("scenes", {
+        "slug": slug,
+        "title": script_doc["title"],
+        "sections_json": json.dumps(script_doc["sections"], indent=2),
+        "facts_json": json.dumps(facts, indent=2),
+        "mascot_poses": ", ".join(_available_mascot_poses()),
+    })
+
+    def _val(payload: dict[str, Any]) -> list[str]:
+        norm = _normalize_scenes_payload(payload, slug, script_doc, facts)
+        return S.validate(norm)
+
+    data, _ = cli.generate_json(prompt, step="scenes", validator=_val)
+    data = _normalize_scenes_payload(data, slug, script_doc, facts)
+    errs = S.validate(data)
+    if errs:
+        raise S.SceneValidationError(errs)
+    (pdir / "scenes.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+def _collect_needed_images(proj: S.Project) -> list[dict[str, Any]]:
+    by_file: dict[str, dict[str, Any]] = {}
+    for sc in proj.scenes:
+        for role, rel in S.asset_refs(sc):
+            if role == "mascot" or rel.startswith("mascot/"):
+                continue
+            fname = Path(rel).name
+            if fname not in by_file:
+                by_file[fname] = {
+                    "filename": fname,
+                    "rel_path": rel,
+                    "role": role,
+                    "scene_ids": [],
+                    "visuals": [],
+                    "lines": [],
+                }
+            by_file[fname]["scene_ids"].append(sc["id"])
+            if sc.get("visual"):
+                by_file[fname]["visuals"].append(sc["visual"])
+            if sc.get("line"):
+                by_file[fname]["lines"].append(sc["line"])
+    return sorted(by_file.values(), key=lambda x: x["filename"])
+
+
+def run_imageprompts(slug: str, dry_run: bool = False, root: Path | None = None,
+                     client: GC.GeminiClient | GC.DryRunClient | None = None) -> Path:
+    cli = client or GC.get_client(dry_run=dry_run)
+    proj = S.load_project(slug, root=root)
+    needed = _collect_needed_images(proj)
+    style = C.brand().get("image_style", {})
+    suffix = style.get("suffix", "flat 2D cartoon, thick outlines, brand colours, not photorealistic, no real people")
+    cutout_suffix = style.get("cutout_suffix", suffix)
+
+    if not needed:
+        out = proj.dir / "image_prompts.md"
+        out.write_text(f"# Image Prompts — {slug}\n\nNo custom images needed (all scenes use mascot poses or charts).\n", encoding="utf-8")
+        return out
+
+    prompt = PR.render_template("image_prompts", {
+        "style_suffix": suffix,
+        "cutout_suffix": cutout_suffix,
+        "mascot_poses": ", ".join(_available_mascot_poses()),
+        "needed_images_json": json.dumps(needed, indent=2),
+    })
+
+    def _val(d: dict[str, Any]) -> list[str]:
+        ps = d.get("prompts")
+        if not isinstance(ps, list) or not ps:
+            return ["'prompts' must be a non-empty list"]
+        return []
+
+    data, _ = cli.generate_json(prompt, step="image_prompts", validator=_val)
+    items = data["prompts"]
+
+    lines = [
+        f"# Image Prompts — {proj.data['title']} (`{slug}`)",
+        "",
+        "Generate each image in the Gemini app and send back as a file with the exact filename below.",
+        "Mascot poses are already in `assets/mascot/` and reused automatically.",
+        "",
+    ]
+    for idx, item in enumerate(items, start=1):
+        fname = str(item.get("filename") or f"IMG{idx:02d}.png")
+        aspect = str(item.get("aspect") or "16:9")
+        is_cutout = bool(item.get("is_cutout", False))
+        scene_ids = ", ".join(item.get("scene_ids", [])) or "n/a"
+        raw_p = str(item.get("prompt", "")).strip()
+        req_suffix = cutout_suffix if is_cutout else suffix
+        if "not photorealistic" not in raw_p.lower():
+            raw_p = f"{raw_p.rstrip(',. ')}, {req_suffix}"
+        lines.append(f"## {fname} ({aspect} — scenes: {scene_ids})")
+        lines.append("")
+        lines.append(raw_p)
+        lines.append("")
+
+    out = proj.dir / "image_prompts.md"
+    out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    return out
+
+
+def _validate_packaging(data: dict[str, Any]) -> list[str]:
+    errs: list[str] = []
+    if not isinstance(data.get("titles"), list) or len(data["titles"]) < 3:
+        errs.append("'titles' must have at least 3 options")
+    if not isinstance(data.get("thumbnails"), list) or len(data["thumbnails"]) < 3:
+        errs.append("'thumbnails' must have 3 concepts")
+    if not str(data.get("description", "")).strip():
+        errs.append("missing 'description'")
+    return errs
+
+
+def _build_sources_block(facts: list[dict[str, Any]]) -> str:
+    seen: set[str] = set()
+    lines: list[str] = []
+    for f in facts:
+        src = str(f.get("source", "")).strip()
+        url = str(f.get("source_url", "")).strip()
+        if not src:
+            continue
+        key = f"{src}|{url}"
+        if key in seen:
+            continue
+        seen.add(key)
+        if url:
+            lines.append(f"- {src}: {url}")
+        else:
+            lines.append(f"- {src}")
+    return "\n".join(lines) if lines else "- Primary public company filings (SEC EDGAR / annual reports)"
+
+
+def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
+                client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    pdir = _proj_dir(slug, root=root)
+    script_path = pdir / "script.json"
+    scenes_path = pdir / "scenes.json"
+    if script_path.is_file():
+        script_doc = json.loads(script_path.read_text(encoding="utf-8"))
+        title = script_doc.get("title", slug)
+        topic = script_doc.get("topic", title)
+        summary = " ".join(s.get("script", "") for s in script_doc.get("sections", []))[:1600]
+    elif scenes_path.is_file():
+        sc_doc = json.loads(scenes_path.read_text(encoding="utf-8"))
+        title = sc_doc.get("title", slug)
+        topic = title
+        summary = " ".join(s.get("script", "") for s in sc_doc.get("sections", []))[:1600]
+    else:
+        raise FileNotFoundError(f"Neither script.json nor scenes.json found in {pdir}")
+
+    facts_path = pdir / "facts.json"
+    facts = json.loads(facts_path.read_text(encoding="utf-8")).get("facts", []) if facts_path.is_file() else []
+
+    prompt = PR.render_template("packaging", {
+        "title": title,
+        "topic": topic,
+        "script_summary": summary,
+        "facts_json": json.dumps(facts, indent=2),
+        "mascot_poses": ", ".join(_available_mascot_poses()),
+    })
+    data, _ = cli.generate_json(prompt, step="packaging", validator=_validate_packaging)
+
+    sources_block = _build_sources_block(facts)
+    desc = str(data.get("description", "")).strip()
+    if "Sources:" not in desc:
+        desc = f"{desc}\n\nSources:\n{sources_block}\n\n{EDUCATIONAL_DISCLAIMER}"
+    data["description"] = desc
+    data["slug"] = slug
+    (pdir / "packaging.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    return data
+
+
+def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
+             client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+    cli = client or GC.get_client(dry_run=dry_run)
+    facts_doc = run_research(slug, topic, dry_run=dry_run, root=root, client=cli)
+    script_doc = run_script(slug, dry_run=dry_run, root=root, client=cli)
+    scenes_doc = run_scenes(slug, dry_run=dry_run, root=root, client=cli)
+    img_path = run_imageprompts(slug, dry_run=dry_run, root=root, client=cli)
+    pkg_doc = run_package(slug, dry_run=dry_run, root=root, client=cli)
+    return {
+        "slug": slug,
+        "topic": topic,
+        "model": cli.model,
+        "facts_count": len(facts_doc.get("facts", [])),
+        "sections_count": len(script_doc.get("sections", [])),
+        "scenes_count": len(scenes_doc.get("scenes", [])),
+        "image_prompts": str(img_path),
+        "titles_count": len(pkg_doc.get("titles", [])),
+        "usage": {
+            "calls": cli.usage.calls,
+            "prompt_tokens": cli.usage.prompt_tokens,
+            "output_tokens": cli.usage.output_tokens,
+            "total_tokens": cli.usage.total_tokens,
+        },
+    }
+
+
+def load_facts(slug: str, root: Path | None = None) -> dict[str, Any]:
+    p = (root or C.PROJECTS) / slug / "facts.json"
+    if not p.is_file():
+        raise FileNotFoundError(f"facts.json not found at {p}")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+def verify_fact(slug: str, fact_id: str, verified: bool = True, root: Path | None = None) -> dict[str, Any]:
+    p = (root or C.PROJECTS) / slug / "facts.json"
+    doc = load_facts(slug, root=root)
+    found = None
+    for f in doc.get("facts", []):
+        if str(f.get("id", "")).upper() == fact_id.strip().upper():
+            f["verified"] = bool(verified)
+            f["status"] = "VERIFIED" if verified else "NEEDS_FIX"
+            found = f
+            break
+    if found is None:
+        raise KeyError(f"Fact '{fact_id}' not found in {p}")
+    p.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    return found
+
+
+def print_facts(slug: str, root: Path | None = None) -> list[dict[str, Any]]:
+    doc = load_facts(slug, root=root)
+    facts = doc.get("facts", [])
+    print(f"Facts for {slug} ({len(facts)} total):")
+    for f in facts:
+        mark = "VERIFIED" if f.get("verified") else "UNVERIFIED"
+        val = f"{f.get('value')} {f.get('unit', '')}".strip()
+        yr = f" ({f.get('year')})" if f.get("year") else ""
+        url = f" | {f.get('source_url')}" if f.get("source_url") else ""
+        print(f"  [{mark:10}] {f.get('id', '?'):4} | {val}{yr} — {f.get('claim', '')} [{f.get('source', '')}{url}]")
+    return facts

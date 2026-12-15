@@ -1,0 +1,11 @@
+{
+  "slug": "costco-gemini-test",
+  "topic": "How Costco makes money",
+  "summary": "Costco Wholesale Corporation operates a membership-based warehouse club model that generates massive top-line revenue by selling goods at near-zero net product margins. Instead of marking up merchandise like traditional retailers, Costco relies almost entirely on annual membership fees for its net income. This high-volume, low-margin strategy drives rapid inventory turnover, allowing the company to collect cash from customers before it has to pay its suppliers.",
+  "key_angles": [
+    "Costco sells almost all products at or near break-even, making its entire annual net profit roughly equivalent to (or less than) its membership fee revenue.",
+    "Negative working capital dynamics: Costco often collects cash from customers and sells inventory before its 30-day supplier payment terms come due.",
+    "Extreme inventory efficiency: Costco stores only ~4,000 active SKUs compared to ~30,000+ in a typical supermarket, driving massive purchasing power and volume discounts."
+  ],
+  "grounded": false
+}

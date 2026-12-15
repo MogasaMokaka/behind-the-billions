@@ -1,0 +1,127 @@
+{
+  "slug": "costco-gemini-test",
+  "topic": "How Costco makes money",
+  "title": "The Genius Trick That Makes Costco Billions",
+  "hook_style": "counter-intuitive",
+  "readability": {
+    "overall_flesch": 70.0,
+    "total_words": 376,
+    "flagged_count": 0,
+    "sections": [
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 17,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s01",
+        "name": "Hook"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 86,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s02",
+        "name": "The Big Secret"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 67,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s03",
+        "name": "The Membership Key"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 45,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s04",
+        "name": "Why People Stay"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 57,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s05",
+        "name": "The Power of Few Choices"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 68,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s06",
+        "name": "Getting Paid Before You Pay"
+      },
+      {
+        "ok": true,
+        "flesch": 70.0,
+        "words": 36,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s07",
+        "name": "Conclusion"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "script": "Costco sells you almost everything at cost. So how do they make billions of dollars every year?",
+      "audio": "audio/s01.m4a"
+    },
+    {
+      "id": "s02",
+      "name": "The Big Secret",
+      "script": "Most stores make their money by marking up prices. They buy an item for two dollars and sell it for four. Costco does not do this. They sell products for almost the exact same price they pay for them. If you look at the total net sales, it reached two hundred forty-two billion dollars. Yet, they make almost zero profit on those actual sales. It sounds like a terrible way to run a business. But this is the exact trap that makes them so rich.",
+      "audio": "audio/s02.m4a"
+    },
+    {
+      "id": "s03",
+      "name": "The Membership Key",
+      "script": "The secret is the card in your wallet. To shop at Costco, you pay a yearly fee. Those fees add up fast. In twenty-four, membership fees brought in over four billion dollars. Their final profit after every bill is paid was seven billion dollars. The yearly fees make up almost all their real profit. You pay just for the right to walk through the front door.",
+      "audio": "audio/s03.m4a"
+    },
+    {
+      "id": "s04",
+      "name": "Why People Stay",
+      "script": "Seventy-six million cardholders belong to this club worldwide. Out of every ten members, nine sign up again every year. That return rate is staggering. People feel like part of a special club. They want their money's worth. So they keep coming back and paying.",
+      "audio": "audio/s04.m4a"
+    },
+    {
+      "id": "s05",
+      "name": "The Power of Few Choices",
+      "script": "Traditional stores stock tens of thousands of different items. Costco does things differently. A standard warehouse only keeps about four thousand active items on the shelves. Because they buy only a few items, they buy them in massive amounts. This lets them demand the lowest possible price from suppliers. They pass those savings right back to you.",
+      "audio": "audio/s05.m4a"
+    },
+    {
+      "id": "s06",
+      "name": "Getting Paid Before You Pay",
+      "script": "There is another hidden superpower in the warehouse model. It is all about timing. You pay for your membership upfront. Then, you buy your groceries in bulk. Costco often sells your goods to you before they even have to pay the supplier for them. They hold your cash and earn money on it. Across eight hundred seventy-one warehouses worldwide, this creates a tidal wave of cash flow.",
+      "audio": "audio/s06.m4a"
+    },
+    {
+      "id": "s07",
+      "name": "Conclusion",
+      "script": "Costco flips the retail world upside down. They do not need to markup products to get rich. They sell you bulk goods at cost, charge you just to enter, and let loyal members do the rest.",
+      "audio": "audio/s07.m4a"
+    }
+  ]
+}

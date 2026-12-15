@@ -25,6 +25,7 @@ python-dotenv==1.2.4
 google-genai==3.9.0
 python-telegram-bot==22.8
 rich==15.0.0
+textstat==0.7.13
 
 # Testing
 pytest==9.2.0

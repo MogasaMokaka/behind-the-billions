@@ -1,0 +1,483 @@
+{
+  "slug": "costco-gemini-test",
+  "format": "long",
+  "title": "The Genius Trick That Makes Costco Billions",
+  "sections": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "script": "Costco sells you almost everything at cost. So how do they make billions of dollars every year?",
+      "audio": "audio/s01.m4a"
+    },
+    {
+      "id": "s02",
+      "name": "The Big Secret",
+      "script": "Most stores make their money by marking up prices. They buy an item for two dollars and sell it for four. Costco does not do this. They sell products for almost the exact same price they pay for them. If you look at the total net sales, it reached two hundred forty-two billion dollars. Yet, they make almost zero profit on those actual sales. It sounds like a terrible way to run a business. But this is the exact trap that makes them so rich.",
+      "audio": "audio/s02.m4a"
+    },
+    {
+      "id": "s03",
+      "name": "The Membership Key",
+      "script": "The secret is the card in your wallet. To shop at Costco, you pay a yearly fee. Those fees add up fast. In twenty-four, membership fees brought in over four billion dollars. Their final profit after every bill is paid was seven billion dollars. The yearly fees make up almost all their real profit. You pay just for the right to walk through the front door.",
+      "audio": "audio/s03.m4a"
+    },
+    {
+      "id": "s04",
+      "name": "Why People Stay",
+      "script": "Seventy-six million cardholders belong to this club worldwide. Out of every ten members, nine sign up again every year. That return rate is staggering. People feel like part of a special club. They want their money's worth. So they keep coming back and paying.",
+      "audio": "audio/s04.m4a"
+    },
+    {
+      "id": "s05",
+      "name": "The Power of Few Choices",
+      "script": "Traditional stores stock tens of thousands of different items. Costco does things differently. A standard warehouse only keeps about four thousand active items on the shelves. Because they buy only a few items, they buy them in massive amounts. This lets them demand the lowest possible price from suppliers. They pass those savings right back to you.",
+      "audio": "audio/s05.m4a"
+    },
+    {
+      "id": "s06",
+      "name": "Getting Paid Before You Pay",
+      "script": "There is another hidden superpower in the warehouse model. It is all about timing. You pay for your membership upfront. Then, you buy your groceries in bulk. Costco often sells your goods to you before they even have to pay the supplier for them. They hold your cash and earn money on it. Across eight hundred seventy-one warehouses worldwide, this creates a tidal wave of cash flow.",
+      "audio": "audio/s06.m4a"
+    },
+    {
+      "id": "s07",
+      "name": "Conclusion",
+      "script": "Costco flips the retail world upside down. They do not need to markup products to get rich. They sell you bulk goods at cost, charge you just to enter, and let loyal members do the rest.",
+      "audio": "audio/s07.m4a"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc001",
+      "section": "s01",
+      "line": "Costco sells you almost everything at cost.",
+      "type": "title",
+      "text": "The Genius Costco Trick",
+      "visual": "Bold title card over warehouse backdrop",
+      "motion": "pop",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc002",
+      "section": "s01",
+      "line": "So how do they make billions of dollars every year?",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_shocked.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "Mascot looking shocked next to giant dollar sign",
+      "motion": "slide_in_right",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": true
+    },
+    {
+      "id": "sc003",
+      "section": "s02",
+      "line": "Most stores make their money by marking up prices.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG02.png"
+      },
+      "visual": "Traditional grocery store aisle with price tags",
+      "motion": "kenburns_in",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc004",
+      "section": "s02",
+      "line": "They buy an item for two dollars and sell it for four.",
+      "type": "compare",
+      "compare": {
+        "title": "Standard Retail Markup",
+        "left": {
+          "label": "Cost",
+          "value": 2,
+          "unit": "$"
+        },
+        "right": {
+          "label": "Price",
+          "value": 4,
+          "unit": "$"
+        }
+      },
+      "visual": "Comparison chart showing 2x retail markup",
+      "motion": "slide_in_left",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc005",
+      "section": "s02",
+      "line": "Costco does not do this. They sell products for almost the exact same price they pay for them.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thinking.png",
+        "background": "images/IMG03.png"
+      },
+      "visual": "Mascot pondering over flat price tags",
+      "motion": "float",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc006",
+      "section": "s02",
+      "line": "If you look at the total net sales, it reached two hundred forty-two billion dollars.",
+      "type": "chart",
+      "chart": {
+        "kind": "counter",
+        "value": 242.29,
+        "prefix": "$",
+        "suffix": "B",
+        "title": "Total Net Sales (FY2024)",
+        "source": "Costco FY2024 10-K (SEC EDGAR)"
+      },
+      "visual": "Big counter showing total net sales",
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc007",
+      "section": "s02",
+      "line": "Yet, they make almost zero profit on those actual sales.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_confused.png",
+        "background": "images/IMG04.png"
+      },
+      "visual": "Mascot looking confused at zero profit margin",
+      "motion": "shake",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc008",
+      "section": "s02",
+      "line": "It sounds like a terrible way to run a business. But this is the exact trap that makes them so rich.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG05.png"
+      },
+      "visual": "Busy Costco warehouse entrance filled with carts",
+      "motion": "pan_right",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc009",
+      "section": "s03",
+      "line": "The secret is the card in your wallet.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_aha.png",
+        "background": "images/IMG06.png"
+      },
+      "visual": "Mascot proudly pointing at a membership card",
+      "motion": "bounce",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": true
+    },
+    {
+      "id": "sc010",
+      "section": "s03",
+      "line": "To shop at Costco, you pay a yearly fee. Those fees add up fast.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG07.png"
+      },
+      "visual": "Close-up of membership desk with signups",
+      "motion": "kenburns_out",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc011",
+      "section": "s03",
+      "line": "In twenty-four, membership fees brought in over four billion dollars.",
+      "type": "bignumber",
+      "number": {
+        "value": 4.58,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "2024 Membership Fees"
+      },
+      "visual": "Big number display for membership revenue",
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc012",
+      "section": "s03",
+      "line": "Their final profit after every bill is paid was seven billion dollars.",
+      "type": "chart",
+      "chart": {
+        "kind": "counter",
+        "value": 7.36,
+        "prefix": "$",
+        "suffix": "B",
+        "title": "Net Income (FY2024)",
+        "source": "Costco FY2024 10-K (SEC EDGAR)"
+      },
+      "visual": "Counter showing net income",
+      "motion": "slide_in_up",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc013",
+      "section": "s03",
+      "line": "The yearly fees make up almost all their real profit. You pay just for the right to walk through the front door.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_moneybag.png",
+        "background": "images/IMG08.png"
+      },
+      "visual": "Mascot holding money bag at warehouse entrance",
+      "motion": "float",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc014",
+      "section": "s04",
+      "line": "Seventy-six million cardholders belong to this club worldwide.",
+      "type": "bignumber",
+      "number": {
+        "value": 76.2,
+        "prefix": "",
+        "suffix": "M",
+        "label": "Global Paid Members"
+      },
+      "visual": "Big number highlighting total members",
+      "motion": "pop",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc015",
+      "section": "s04",
+      "line": "Out of every ten members, nine sign up again every year. That return rate is staggering.",
+      "type": "chart",
+      "chart": {
+        "kind": "counter",
+        "value": 90.5,
+        "prefix": "",
+        "suffix": "%",
+        "title": "Membership Renewal Rate",
+        "source": "Costco FY2024 10-K (SEC EDGAR)"
+      },
+      "visual": "Counter showing 90.5 percent renewal rate",
+      "motion": "slide_in_left",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc016",
+      "section": "s04",
+      "line": "People feel like part of a special club. They want their money's worth. So they keep coming back and paying.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thumbsup.png",
+        "background": "images/IMG09.png"
+      },
+      "visual": "Mascot giving a thumbs up with full shopping cart",
+      "motion": "bounce",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc017",
+      "section": "s05",
+      "line": "Traditional stores stock tens of thousands of different items. Costco does things differently.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG10.png"
+      },
+      "visual": "Crowded grocery store shelves with endless small options",
+      "motion": "pan_left",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc018",
+      "section": "s05",
+      "line": "A standard warehouse only keeps about four thousand active items on the shelves.",
+      "type": "bignumber",
+      "number": {
+        "value": 4000,
+        "prefix": "",
+        "suffix": " SKUs",
+        "label": "Active Warehouse Items"
+      },
+      "visual": "Big number for limited SKUs",
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc019",
+      "section": "s05",
+      "line": "Because they buy only a few items, they buy them in massive amounts. This lets them demand the lowest possible price from suppliers.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png",
+        "background": "images/IMG11.png"
+      },
+      "visual": "Mascot looking at giant pallets of bulk goods",
+      "motion": "slide_in_right",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc020",
+      "section": "s05",
+      "line": "They pass those savings right back to you.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_smug.png",
+        "background": "images/IMG12.png"
+      },
+      "visual": "Mascot smiling smugly with low price tag",
+      "motion": "float",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc021",
+      "section": "s06",
+      "line": "There is another hidden superpower in the warehouse model. It is all about timing.",
+      "type": "title",
+      "text": "The Cash Flow Superpower",
+      "visual": "Title card highlighting cash flow timing",
+      "motion": "pop",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc022",
+      "section": "s06",
+      "line": "You pay for your membership upfront. Then, you buy your groceries in bulk.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG13.png"
+      },
+      "visual": "Shoppers loading bulk items into cars",
+      "motion": "kenburns_in",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc023",
+      "section": "s06",
+      "line": "Costco often sells your goods to you before they even have to pay the supplier for them.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_aha.png",
+        "background": "images/IMG14.png"
+      },
+      "visual": "Mascot pointing at cash register flow",
+      "motion": "bounce",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": true
+    },
+    {
+      "id": "sc024",
+      "section": "s06",
+      "line": "They hold your cash and earn money on it. Across eight hundred seventy-one warehouses worldwide, this creates a tidal wave of cash flow.",
+      "type": "bignumber",
+      "number": {
+        "value": 871,
+        "prefix": "",
+        "suffix": " Warehouses",
+        "label": "Global Store Count"
+      },
+      "visual": "Big number showing global warehouse count",
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc025",
+      "section": "s07",
+      "line": "Costco flips the retail world upside down.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_neutral.png",
+        "background": "images/IMG15.png"
+      },
+      "visual": "Mascot standing calmly in front of warehouse exit",
+      "motion": "slide_in_left",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc026",
+      "section": "s07",
+      "line": "They do not need to markup products to get rich.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG16.png"
+      },
+      "visual": "Wide angle of busy checkout lines",
+      "motion": "kenburns_out",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "short_candidate": false
+    },
+    {
+      "id": "sc027",
+      "section": "s07",
+      "line": "They sell you bulk goods at cost, charge you just to enter, and let loyal members do the rest.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_waving.png",
+        "background": "images/IMG17.png"
+      },
+      "visual": "Mascot waving goodbye with warehouse storefront behind",
+      "motion": "bounce",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": true
+    }
+  ]
+}

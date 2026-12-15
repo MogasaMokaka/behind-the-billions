@@ -1,0 +1,103 @@
+{
+  "slug": "costco-gemini-test",
+  "topic": "How Costco makes money",
+  "grounded": false,
+  "facts": [
+    {
+      "id": "F01",
+      "claim": "Total net sales for Costco in fiscal year 2024",
+      "value": 242.29,
+      "unit": "$B",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F02",
+      "claim": "Membership fee revenue collected in fiscal year 2024",
+      "value": 4.58,
+      "unit": "$B",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F03",
+      "claim": "Net income for Costco in fiscal year 2024",
+      "value": 7.36,
+      "unit": "$B",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F04",
+      "claim": "Total number of paid cardholders (members) globally at the end of fiscal year 2024",
+      "value": 76.2,
+      "unit": "million",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F05",
+      "claim": "Worldwide warehouse count at the end of fiscal year 2024",
+      "value": 871,
+      "unit": "warehouses",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F06",
+      "claim": "Worldwide membership renewal rate in fiscal year 2024",
+      "value": 90.5,
+      "unit": "%",
+      "year": "2024",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F07",
+      "claim": "Approximate number of active stock-keeping units (SKUs) in a standard warehouse",
+      "value": 4000,
+      "unit": "SKUs",
+      "year": "2024",
+      "source": "Costco Investor Relations / 10-K Overview",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    },
+    {
+      "id": "F08",
+      "claim": "Membership fee revenue collected in fiscal year 2022",
+      "value": 4.22,
+      "unit": "$B",
+      "year": "2022",
+      "source": "Costco FY2024 10-K (SEC EDGAR)",
+      "source_url": "https://www.sec.gov/edgar/searchedgar/companysearch",
+      "verified": false,
+      "status": "UNVERIFIED",
+      "grounded": false
+    }
+  ]
+}

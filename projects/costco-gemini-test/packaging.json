@@ -1,0 +1,45 @@
+{
+  "titles": [
+    "How Costco Makes Billions Selling at Cost",
+    "The Genius Business Model Behind Costco",
+    "Why Costco Makes Almost Zero Profit on Sales",
+    "How Costco's Membership Fee Strategy Works",
+    "The Hidden Trap That Makes Costco Rich"
+  ],
+  "thumbnails": [
+    {
+      "id": "A",
+      "mascot_pose": "mascot/pose_shocked.png",
+      "object": "Giant glowing price tag",
+      "text": "THE $4B SECRET",
+      "accent_color": "gold",
+      "bg_prompt": "Simple 2D cartoon warehouse aisle background with soft blue tones for thumb_bg_A.png"
+    },
+    {
+      "id": "B",
+      "mascot_pose": "mascot/pose_smug.png",
+      "object": "Overflowing shopping cart",
+      "text": "ZERO PROFIT",
+      "accent_color": "green",
+      "bg_prompt": "Simple 2D cartoon checkout register background with soft green tones for thumb_bg_B.png"
+    },
+    {
+      "id": "C",
+      "mascot_pose": "mascot/pose_moneybag.png",
+      "object": "Membership card stack",
+      "text": "THE REAL TRAP",
+      "accent_color": "gold",
+      "bg_prompt": "Simple 2D cartoon store entrance background with soft red tones for thumb_bg_C.png"
+    }
+  ],
+  "description": "Have you ever wondered how Costco brings in billions of dollars while selling products at almost exact cost? Most retail stores survive by marking up item prices, but Costco takes a completely different approach. In this business breakdown, we look at public financial filings to examine how yearly membership fees create the foundation of their entire profit model.\n\nFrom stocking only four thousand active items to securing massive bulk discounts, discover the operational mechanics that drive a staggering ninety percent membership renewal rate. This is an educational look at warehouse retail economics and the brilliant strategy behind the card in your wallet.\n\nSources:\n- Costco FY2024 10-K (SEC EDGAR): https://www.sec.gov/edgar/searchedgar/companysearch\n- Costco Investor Relations / 10-K Overview: https://www.sec.gov/edgar/searchedgar/companysearch\n\nNote: This video is for business education and informational purposes only. It is based on public filings and is not financial or investment advice.",
+  "tags": [
+    "Costco business model",
+    "how Costco makes money",
+    "retail economics",
+    "business breakdown",
+    "behind the billions",
+    "corporate strategy"
+  ],
+  "slug": "costco-gemini-test"
+}
