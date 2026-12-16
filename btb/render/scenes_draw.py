@@ -27,12 +27,12 @@ class SceneRenderer:
         self.mascot = None
         self.mascot_side = "right"
         self.visual_bbox: tuple[int, int, int, int] = (0, 0, W, H)
+        self.text_boxes: list[tuple[int, int, int, int]] = []
         if self.vertical:
             lay = C.brand().get("layout", {}).get("short", {})
-            vband = lay.get("visual_band", [0.18, 0.62])
-            safe_r = float(lay.get("safe_right", 0.85))
-            vx1 = int(round(W * 0.04))
-            vx2 = int(round(W * safe_r))
+            vband = lay.get("visual_band", [0.10, 0.62])
+            vx1 = int(round(W * 0.05))
+            vx2 = int(round(W * 0.95))
             vy1 = int(round(H * float(vband[0])))
             vy2 = int(round(H * float(vband[1])))
             self.visual_bbox = (vx1, vy1, vx2, vy2)
@@ -140,7 +140,7 @@ class MascotScene(SceneRenderer):
                                        description=self.sc.get("visual", ""), overscan=OVERSCAN)
         if ph:
             self.placeholders.append(self.assets.get("background"))
-        self._load_mascot(0.80 if not self.vertical else 0.36)
+        self._load_mascot(0.80 if not self.vertical else 0.38)
         self.prop, ph = prop_image(self.proj, self.assets.get("prop"))
         if ph:
             self.placeholders.append(self.assets.get("prop"))
@@ -150,23 +150,31 @@ class MascotScene(SceneRenderer):
         text = self.sc.get("text")
         self.text_img = None
         if text:
-            maxw = sw * (0.48 if not self.vertical else 0.80)
-            self.text_img = self._panel(self._headline(text, maxw, 70 if not self.vertical else 54))
+            maxw = sw * (0.48 if not self.vertical else 0.86)
+            self.text_img = self._panel(self._headline(text, maxw, 70 if not self.vertical else 56))
+            if self.text_img.width > int(sw * 0.94):
+                sc_r = (sw * 0.94) / self.text_img.width
+                self.text_img = self.text_img.resize((int(self.text_img.width * sc_r), int(self.text_img.height * sc_r)), Image.LANCZOS)
 
     def frame(self, t):
+        self.text_boxes = []
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "none"
         zoom, px, py = background_view(bgm, t, self.dur)
         bsw, bsh = self.bg.size
         cw, ch = bsw / zoom, bsh / zoom
         cx, cy = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
         stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
-        other_x = self.sw * (0.30 if self.mascot_side == "right" else 0.70)
+        other_x = self.sw / 2 if self.vertical else self.sw * (0.30 if self.mascot_side == "right" else 0.70)
         if self.prop is not None:
-            place(stage, self.prop, other_x, self.sh * 0.55,
-                  layer_motion("pop", t, self.sw, self.sh, delay=0.35, idle_float=True))
+            place(stage, self.prop, other_x, self.sh * (0.50 if self.vertical else 0.55),
+                  layer_motion("pop", t, self.sw, self.sh, delay=0.15, idle_float=True))
         if self.text_img is not None:
-            ty = self.sh * (0.24 if self.prop is not None else 0.36)
-            place(stage, self.text_img, other_x, ty, layer_motion("pop", t, self.sw, self.sh, delay=0.25))
+            ty = self.sh * (0.16 if self.vertical else (0.24 if self.prop is not None else 0.36))
+            place(stage, self.text_img, other_x, ty, layer_motion("pop", t, self.sw, self.sh, delay=0.10))
+            vx1, vy1 = (self.visual_bbox[0], self.visual_bbox[1]) if self.vertical else (0, 0)
+            tx1 = int(vx1 + other_x - self.text_img.width / 2)
+            ty1 = int(vy1 + ty - self.text_img.height / 2)
+            self.text_boxes.append((tx1, ty1, tx1 + self.text_img.width, ty1 + self.text_img.height))
         mm = self.motion if not self.motion.startswith(("kenburns", "pan")) else "slide_in_right"
         if mm == "none":
             mm = "slide_in_left" if self.mascot_side == "left" else "slide_in_right"
@@ -189,9 +197,12 @@ class ImageScene(SceneRenderer):
         if self.prop is not None:
             ph_ = int(sh * 0.5)
             self.prop = self.prop.resize((int(self.prop.width * ph_ / self.prop.height), ph_), Image.LANCZOS)
-        self._load_mascot(0.55 if not self.vertical else 0.28)
+        self._load_mascot(0.55 if not self.vertical else 0.36)
         text = self.sc.get("text")
-        self.text_img = self._panel(self._headline(text, sw * 0.8, 70 if not self.vertical else 52)) if text else None
+        self.text_img = self._panel(self._headline(text, sw * 0.84, 70 if not self.vertical else 54)) if text else None
+        if self.text_img is not None and self.text_img.width > int(sw * 0.94):
+            sc_r = (sw * 0.94) / self.text_img.width
+            self.text_img = self.text_img.resize((int(self.text_img.width * sc_r), int(self.text_img.height * sc_r)), Image.LANCZOS)
 
     def frame(self, t):
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "kenburns_in"
@@ -243,7 +254,10 @@ class BigNumberScene(SceneRenderer):
         self.colour = C.rgb(n.get("color", "gold"))
         self.count_s = 0.55 if self.vertical else min(1.15, max(0.6, self.dur * 0.35))
         final = fmt_number(self.value, self.dec, self.prefix, self.suffix)
-        self.big = fit_font(final, "title", int(sw * 0.86), int(220 * self.s if self.vertical else 260 * self.s))
+        # In vertical Shorts, big number >= 160 px tall at 1080p
+        max_big = int(240 * self.s if self.vertical else 260 * self.s)
+        min_big = int(160 * self.s) if self.vertical else 48
+        self.big = fit_font(final, "title", int(sw * 0.90), max_big, min_big)
         self.final_w = text_size(final, self.big, int(7 * self.s))[0]
         lab = n.get("label") or self.sc.get("text") or ""
         self.label_img = None
@@ -304,8 +318,8 @@ class CompareScene(SceneRenderer):
         self.bg = navy_background(sw, sh)
         title = c.get("title") or self.sc.get("text")
         self.title_img = self._headline(title, sw * 0.88, 52 if self.vertical else 64) if title else None
-        pw = int(sw * (0.40 if not self.vertical else 0.88))
-        ph = int(sh * (0.52 if not self.vertical else 0.34))
+        pw = int(sw * (0.40 if not self.vertical else 0.92))
+        ph = int(sh * (0.52 if not self.vertical else 0.36))
         self.panel_size = (pw, ph)
         self.vs = render_text("VS", font("title", int(52 * self.s if self.vertical else 70 * self.s)), C.rgb("navy"))
         src = c.get("source")

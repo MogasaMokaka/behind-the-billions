@@ -45,9 +45,9 @@ class ChartBase:
         self.vertical = H > W
         self.bg = navy_background(W, H)
         s = self.s
-        # plot rectangle (reference coords scaled); keep bottom 20% free for source + captions
+        # plot rectangle (reference coords scaled); keep bottom free for source + captions
         if self.vertical:
-            self.plot = (int(0.09 * W), int(0.24 * H), int(0.91 * W), int(0.62 * H))
+            self.plot = (int(0.05 * W), int(0.16 * H), int(0.95 * W), int(0.84 * H))
         else:
             right = int(W * (0.915 - right_reserve))
             self.plot = (int(0.083 * W), int(230 * s), right, int(790 * s))
@@ -113,7 +113,7 @@ class BarChart(ChartBase):
         n = len(self.values)
         self.grow = 0.7
         self.stagger = min(0.18, max(0.06, (dur * 0.45) / max(n, 1)))
-        self.lab_font = font("label_semibold", int((34 if n <= 8 else 26) * self.s))
+        self.lab_font = font("label_semibold", int((34 if (self.vertical or n <= 8) else 28) * self.s))
         val_sz = int((44 if n <= 8 else 32) * self.s)
         slot_w = (self.plot[2] - self.plot[0]) / max(n, 1)
         widest_val = max((fmt_number(v, self.dec, self.prefix, self.suffix) for v in self.values), key=len)
@@ -166,10 +166,10 @@ class LineChart(ChartBase):
         self.values = [float(v) for v in spec["values"]]
         self.labels = [str(x) for x in spec["labels"]]
         self.dec = spec.get("decimals", _auto_decimals(self.values))
-        self.draw_s = min(2.6, max(1.2, dur * 0.6))
+        self.draw_s = min(1.2, max(0.6, dur * 0.45))
         up = self.values[-1] >= self.values[0]
         self.colour = _col(spec.get("color", "green" if up else "red"))
-        self.lab_font = font("label_semibold", int(30 * self.s))
+        self.lab_font = font("label_semibold", int((34 if self.vertical else 30) * self.s))
         self.val_font = font("title", int(46 * self.s))
 
     def _points(self):
@@ -206,7 +206,7 @@ class LineChart(ChartBase):
         for i in range(0, n, step):
             lt = render_text(self.labels[i], self.lab_font, _col("white"))
             img.paste(lt, (int(pts[i][0] - lt.width / 2), int(bot + 16 * s)), lt)
-        p = E.ease_in_out_cubic((t - 0.35) / self.draw_s)
+        p = E.ease_in_out_cubic(max(0.05, (t - 0.05) / self.draw_s))
         if p <= 0:
             return img
         # partial polyline up to progress p
