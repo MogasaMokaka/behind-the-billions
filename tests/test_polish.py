@@ -267,3 +267,37 @@ def test_step6_chapters_weak_source_exclusion_and_long_caption_spacing(tmp_path:
     assert cbox is not None
     cap_top = cbox[1]
     assert cap_top - src_bottom >= 24, f"Chart source bottom ({src_bottom}) too close to caption top ({cap_top})"
+
+
+def test_step7_ci_workflow_hygiene_and_bank_union_merge():
+    import yaml
+    from btb import config as C
+    from btb import git_sync
+
+    wf = C.ROOT / ".github" / "workflows" / "daily_channel.yml"
+    data = yaml.safe_load(wf.read_text(encoding="utf-8"))
+    assert data["concurrency"]["group"] == "daily-channel"
+    assert data["concurrency"]["cancel-in-progress"] is False
+    job = data["jobs"]["post-daily-fact"]
+    assert job["timeout-minutes"] == 5
+    assert (C.ROOT / "requirements-ci.txt").is_file()
+    wf_txt = wf.read_text(encoding="utf-8")
+    assert "requirements-ci.txt" in wf_txt
+    assert "git pull --rebase" in wf_txt
+
+    # Union merge of facts_bank.json never un-posts a posted fact
+    local = {"facts": [
+        {"id": "BF1", "posted": True, "posted_at": "2026-12-15T15:00:00Z", "verified": True},
+        {"id": "BF2", "posted": False, "verified": True},
+        {"id": "BF3", "posted": False, "verified": True},
+    ]}
+    remote = {"facts": [
+        {"id": "BF1", "posted": False, "verified": True},
+        {"id": "BF2", "posted": True, "posted_at": "2026-12-16T15:00:00Z", "verified": True},
+    ]}
+    merged = git_sync.merge_facts_bank_dicts(local, remote)
+    by_id = {f["id"]: f for f in merged["facts"]}
+    assert set(by_id.keys()) == {"BF1", "BF2", "BF3"}
+    assert by_id["BF1"]["posted"] is True
+    assert by_id["BF2"]["posted"] is True
+    assert by_id["BF3"]["posted"] is False

@@ -195,6 +195,12 @@ def mark_published(slug: str, youtube_url: str, root: Path | None = None,
             break
 
     pub_date = time.strftime("%Y-%m-%d")
+    if not dry_run:
+        try:
+            from . import git_sync
+            git_sync.pull_rebase_with_bank_merge()
+        except Exception:
+            pass
     ST.mark_stage(slug, "published", root=base, youtube_url=youtube_url, published_at=pub_date)
     TR.upsert_row(slug, {"title": title, "publish_date": pub_date, "url": youtube_url}, csv_path=csv_path)
 

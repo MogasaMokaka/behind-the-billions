@@ -154,6 +154,12 @@ def run(dry_run: bool = False) -> bool:
             all_ok = False
     for key, is_set in C.env_status().items():
         rows.append((f".env {key}", "set" if is_set else "not set", "(value hidden)" if is_set else ""))
+    try:
+        from . import git_sync
+        git_ok, git_detail = git_sync.check_behind_origin(dry_run=dry_run)
+        rows.append(("Git main vs origin", "PASS" if git_ok else "WARN", git_detail))
+    except Exception:
+        pass
     if not dry_run:
         if os.environ.get("GEMINI_API_KEY", "").strip():
             ok, detail = _check_gemini_live()

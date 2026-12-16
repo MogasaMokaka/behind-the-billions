@@ -90,39 +90,20 @@ def trim_alpha(img: Image.Image, pad: int = 4) -> Image.Image:
 
 def _flood_remove_white_bg(img: Image.Image, thresh: int = 228) -> Image.Image:
     """Remove border-connected near-white background cleanly without touching interior whites (eyes/collar)."""
-    from collections import deque
-
     rgba = img.convert("RGBA")
     arr = np.asarray(rgba).copy()
-    h, w = arr.shape[:2]
     is_white = (arr[:, :, 0] >= thresh) & (arr[:, :, 1] >= thresh) & (arr[:, :, 2] >= thresh)
-    visited = np.zeros((h, w), dtype=bool)
-    q: deque[tuple[int, int]] = deque()
-
-    # Seed from all four borders where pixel is near-white
-    for x in range(w):
-        if is_white[0, x] and not visited[0, x]:
-            visited[0, x] = True
-            q.append((0, x))
-        if is_white[h - 1, x] and not visited[h - 1, x]:
-            visited[h - 1, x] = True
-            q.append((h - 1, x))
-    for y in range(h):
-        if is_white[y, 0] and not visited[y, 0]:
-            visited[y, 0] = True
-            q.append((y, 0))
-        if is_white[y, w - 1] and not visited[y, w - 1]:
-            visited[y, w - 1] = True
-            q.append((y, w - 1))
-
-    while q:
-        cy, cx = q.popleft()
-        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
-            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_white[ny, nx]:
-                visited[ny, nx] = True
-                q.append((ny, nx))
-
-    arr[visited, 3] = 0
+    try:
+        from scipy.ndimage import label
+        labeled, _ = label(is_white)
+        border_labels = np.unique(np.concatenate([
+            labeled[0, :], labeled[-1, :], labeled[:, 0], labeled[:, -1]
+        ]))
+        border_labels = border_labels[border_labels > 0]
+        bg_mask = np.isin(labeled, border_labels)
+    except Exception:
+        bg_mask = is_white
+    arr[bg_mask, 3] = 0
     return Image.fromarray(arr)
 
 
