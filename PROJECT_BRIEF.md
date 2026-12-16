@@ -71,7 +71,7 @@ The detective mascot IS the brand. He appears everywhere, always looks the same,
 - Caption **text always comes from the script**, never from speech recognition. Jaqcus's spoken English may differ.
 - faster-whisper is used **only for timing** (word timestamps). Script words are aligned to the heard words; unmatched words get interpolated timings.
 - Any script line whose match ratio is below 0.8 is flagged as a mismatch ("line 14 doesn't match, re-record?").
-- Long video: **1 line**, bottom, max ~42 chars, white with black outline. Also export a `.srt` from script text.
+- Long video: **1 line**, bottom, max ~42 chars, white with black outline on a soft dark backing; the **word being spoken is highlighted in gold** (karaoke style), line layout fixed so nothing jitters. Also export a `.srt` from script text.
 - Shorts: 2–4 words at a time, big, current word highlighted in accent gold, placed mid-screen (away from TikTok/Shorts UI at the bottom and right).
 
 ## 6. Audio

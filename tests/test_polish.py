@@ -161,3 +161,39 @@ def test_step3_shorts_caption_band_and_zero_visual_overlap():
         assert vy2 < cap_top, f"Scene {sc['id']} visual layer overlaps caption band!"
         im = r.frame(1.0)
         assert im.size == (W, H)
+
+
+def test_step4_company_logo_in_thumbnail_bounds_and_no_overlap(tmp_path: Path):
+    from PIL import Image, ImageDraw
+    from btb.thumbs import compose as THUMBS
+
+    GSTEPS.run_make("logo-demo", "How Costco makes money", dry_run=True, root=tmp_path)
+    pdir = tmp_path / "logo-demo"
+
+    # Without logo file -> renders cleanly with logo_box=None
+    res_no = THUMBS.generate_thumbnails("logo-demo", root=tmp_path)
+    assert res_no["variants"][0]["logo_box"] is None
+
+    # Create a clean placeholder logo in projects/logo-demo/assets/logo.png
+    assets_dir = pdir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+    logo = Image.new("RGBA", (320, 120), (0, 0, 0, 0))
+    d = ImageDraw.Draw(logo)
+    d.rounded_rectangle([4, 4, 315, 115], radius=16, fill=(227, 24, 55, 255))
+    logo.save(assets_dir / "logo.png")
+
+    res = THUMBS.generate_thumbnails("logo-demo", root=tmp_path)
+    var_a = res["variants"][0]  # use_logo=True
+    assert var_a["logo_box"] is not None
+    lx1, ly1, lx2, ly2 = var_a["logo_box"]
+    tx1, ty1, tx2, ty2 = var_a["text_box"]
+    mx1, my1, mx2, my2 = var_a["mascot_box"]
+
+    # Logo width <= 18% of 1280px (230px)
+    assert (lx2 - lx1) <= int(1280 * 0.18) + 1
+    # No overlap with text box
+    assert not (lx1 < tx2 and lx2 > tx1 and ly1 < ty2 and ly2 > ty1), f"Logo {var_a['logo_box']} overlaps text {var_a['text_box']}"
+    # No overlap with mascot face/body box
+    assert not (lx1 < mx2 and lx2 > mx1 and ly1 < my2 and ly2 > my1), f"Logo {var_a['logo_box']} overlaps mascot {var_a['mascot_box']}"
+    # Detective stays larger than logo
+    assert (mx2 - mx1) * (my2 - my1) > (lx2 - lx1) * (ly2 - ly1)

@@ -93,18 +93,56 @@ def _fit_thumb_text(words_text: str, max_w: int, max_h: int) -> tuple[list[str],
     return wrap(clean, f, max_w)[:2], f, 6
 
 
+def _load_company_logo(proj: S.Project) -> Image.Image | None:
+    """Load optional unaltered user-supplied logo from `projects/<slug>/assets/logo.{png,svg}`."""
+    assets_dir = proj.dir / "assets"
+    png_path = assets_dir / "logo.png"
+    if png_path.is_file():
+        return Image.open(png_path).convert("RGBA")
+    svg_path = assets_dir / "logo.svg"
+    if svg_path.is_file():
+        try:
+            import io
+            import cairosvg
+            png_bytes = cairosvg.svg2png(url=str(svg_path), output_width=512)
+            return Image.open(io.BytesIO(png_bytes)).convert("RGBA")
+        except Exception as exc:
+            print(f"[thumbs] Found {svg_path.name} but could not convert SVG ({exc}); supply logo.png instead.")
+    return None
+
+
+def _build_logo_card(logo: Image.Image, max_card_w: int, max_card_h: int) -> Image.Image:
+    """Place unaltered logo (preserving aspect ratio & clear space) on a white rounded card."""
+    pad = max(12, int(round(max_card_w * 0.10)))
+    inner_w = max(20, max_card_w - pad * 2)
+    inner_h = max(20, max_card_h - pad * 2)
+    scale = min(inner_w / max(1, logo.width), inner_h / max(1, logo.height))
+    lw = max(1, int(round(logo.width * scale)))
+    lh = max(1, int(round(logo.height * scale)))
+    res = logo.resize((lw, lh), Image.LANCZOS)
+
+    cw, ch = lw + pad * 2, lh + pad * 2
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    d.rounded_rectangle([0, 0, cw - 1, ch - 1], radius=18, fill=(255, 255, 255, 255),
+                        outline=(11, 31, 58, 255), width=4)
+    card.alpha_composite(res, (pad, pad))
+    return card
+
+
 def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) -> dict[str, Any]:
-    """Compose a single 1280x720 thumbnail PNG and return metadata including text bounding box."""
+    """Compose a single 1280x720 thumbnail PNG and return metadata including text/logo/mascot boxes."""
     vid = str(concept.get("id") or "A")
     accent = str(concept.get("accent_color") or "gold")
     if accent not in C.brand()["colors"]:
         accent = "gold"
     text = str(concept.get("text") or "HOW IT WORKS")
     pose = str(concept.get("mascot_pose") or "mascot/pose_shocked.png")
+    use_logo = bool(concept.get("use_logo", False))
 
     frame = _load_thumb_bg(proj, vid, accent)
 
-    # Mascot on the right side
+    # Mascot on the right side (stays the largest visual element)
     m_img, _ = mascot_image(proj, pose)
     mh = int(THUMB_H * 0.90)
     mw = int(m_img.width * mh / m_img.height)
@@ -112,7 +150,10 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
         mw = int(THUMB_W * 0.48)
         mh = int(m_img.height * mw / m_img.width)
     m_res = m_img.resize((mw, mh), Image.LANCZOS)
-    place(frame, m_res, THUMB_W * 0.78, THUMB_H * 1.02, anchor="bottom")
+    mx_center = int(round(THUMB_W * 0.78))
+    my_bottom = int(round(THUMB_H * 1.02))
+    place(frame, m_res, mx_center, my_bottom, anchor="bottom")
+    mascot_box = [mx_center - mw // 2, my_bottom - mh, mx_center + mw // 2, my_bottom]
 
     # Optional prop cutout
     prop_rel = concept.get("prop")
@@ -126,21 +167,38 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
     # Bold arrow pointing toward mascot
     _draw_accent_arrow(frame, accent)
 
-    # Left-side bold text (2-4 words) strictly inside safe canvas box
+    # Left-side bold text (2-4 words) strictly inside safe canvas box (top-left zone)
     margin_x = 56
-    margin_y = 64
-    max_w = int(THUMB_W * 0.54)
-    max_h = int(THUMB_H * 0.54)
+    margin_y = 56
+    max_w = int(THUMB_W * 0.52)
+    max_h = int(THUMB_H * 0.48)
     lines, f, stroke = _fit_thumb_text(text, max_w, max_h)
 
     txt_img = render_lines(lines, f, C.rgb("white"), stroke=stroke, stroke_fill=(0, 0, 0),
                            shadow=10, align="left")
-    # Highlight badge behind first line if accent is gold/green
     tx = margin_x
     ty = margin_y + max(0, (max_h - txt_img.height) // 2)
     tx2 = tx + txt_img.width
     ty2 = ty + txt_img.height
     frame.paste(txt_img, (tx, ty), txt_img)
+
+    # Optional unaltered company logo in bottom-left corner (max 18% width, away from text & mascot)
+    logo_box: list[int] | None = None
+    if use_logo:
+        logo_im = _load_company_logo(proj)
+        if logo_im is None:
+            print(f"[thumbs] Note: thumb_{vid} has use_logo=true, but no logo found at {proj.dir / 'assets' / 'logo.png'} — rendered without logo.")
+        else:
+            max_lw = int(THUMB_W * 0.18)  # <= 230 px
+            max_lh = int(THUMB_H * 0.22)  # <= 158 px
+            card = _build_logo_card(logo_im, max_lw, max_lh)
+            lx1 = margin_x
+            ly2 = THUMB_H - 42
+            ly1 = max(ty2 + 16, ly2 - card.height)
+            if ly1 + card.height > THUMB_H - 24:
+                ly1 = THUMB_H - 24 - card.height
+            frame.paste(card, (lx1, ly1), card)
+            logo_box = [lx1, ly1, lx1 + card.width, ly1 + card.height]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame.save(out_path, format="PNG")
@@ -150,6 +208,8 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
         "size": [THUMB_W, THUMB_H],
         "text": " ".join(lines),
         "text_box": [tx, ty, tx2, ty2],
+        "mascot_box": mascot_box,
+        "logo_box": logo_box,
     }
 
 
