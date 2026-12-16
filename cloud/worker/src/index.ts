@@ -453,7 +453,16 @@ async function handleStatus(env: Env, chatId: string): Promise<void> {
   const pcLine = hb.online
     ? `🟢 PC Worker: ONLINE (last seen ${hb.lastSeen})`
     : `⚪ PC Worker: OFFLINE (${hb.lastSeen ? `last seen ${hb.lastSeen}` : "stopped"})`;
-  const bufLine = `📦 Ready buffer: ${bufRow?.value ?? "?"}/3`;
+  let readyCount: number | string = bufRow?.value ?? "?";
+  try {
+    const { entries } = await ghGetSchedule(env);
+    const waiting = entries.filter((e) => e.status === "waiting_url").length;
+    readyCount = waiting;
+    await dbSetState(env, "buffer_count", String(waiting));
+  } catch {
+    // keep cached D1 value on transient GitHub API error
+  }
+  const bufLine = `📦 Ready buffer: ${readyCount}/3`;
   const usedNeurons = await getNeuronsUsedToday(env);
   const leftNeurons = Math.max(0, DAILY_NEURON_SAFETY_CAP - usedNeurons);
   const episodesLeft = Math.floor(leftNeurons / EPISODE_IMAGE_NEURONS);
@@ -975,6 +984,23 @@ export default {
           }
         }
         return Response.json({ ok: true, ...health, notified });
+      }
+
+      if (request.method === "POST" && path === "/pc/dispatch") {
+        const body = (await request.json().catch(() => ({}))) as { command?: string; slug?: string; args?: string };
+        const command = String(body.command || "").trim().toLowerCase();
+        const slug = String(body.slug || "").trim();
+        const extra = String(body.args || "").trim();
+        if (!command) {
+          return Response.json({ ok: false, error: "command is required" }, { status: 400 });
+        }
+        const combinedArgs = [slug, extra].filter(Boolean).join(" ");
+        const row = await env.DB.prepare(
+          "INSERT INTO jobs (command, args, status, created_at, started_at) VALUES (?, ?, 'running', ?, ?) RETURNING id"
+        ).bind(command, combinedArgs, nowIso(), nowIso()).first<{ id: number }>();
+        const id = row?.id ?? 0;
+        await ghDispatchCloudJob(env, command, slug, extra, id);
+        return Response.json({ ok: true, id, command, slug });
       }
 
       if (request.method === "POST" && path === "/pc/heartbeat") {

@@ -189,6 +189,144 @@ def _extract_facts_from_text(raw_text: str) -> list[dict[str, Any]]:
     return facts
 
 
+def count_ready_buffer(*, drive: DriveClient | None = None, root: Path | None = None) -> int:
+    """Count finished episodes ready to upload (final video in Drive Review/ or waiting_url in release/schedule.yaml)."""
+    base = Path(root) if root else C.ROOT
+    found_slugs: set[str] = set()
+
+    if drive and drive.is_configured():
+        try:
+            for item in drive.list_files(["Review"]):
+                if item.get("mimeType") == "application/vnd.google-apps.folder":
+                    slug = str(item.get("name", "")).strip()
+                    if not slug:
+                        continue
+                    sub_files = drive.list_files(["Review", slug])
+                    if any(str(f.get("name", "")).lower().endswith(".mp4") for f in sub_files):
+                        found_slugs.add(slug)
+        except Exception:
+            pass
+
+    sched_path = base / "release" / "schedule.yaml"
+    if sched_path.is_file():
+        try:
+            import yaml
+            doc = yaml.safe_load(sched_path.read_text(encoding="utf-8")) or {}
+            for entry in doc.get("releases") or []:
+                if str(entry.get("status", "")).strip() == "waiting_url":
+                    s = str(entry.get("slug", "")).strip()
+                    if s:
+                        found_slugs.add(s)
+        except Exception:
+            pass
+
+    return len(found_slugs)
+
+
+def prepare_build_project(slug: str, *, root: Path | None = None) -> dict[str, Any]:
+    """Run Claude script import + FACT_CHECK approvals, preserve existing scenes.json, and ensure GEMINI_IMAGE_PACK.md."""
+    from .. import script_import as SI
+    from ..gemini import steps as GSTEPS
+
+    base = Path(root) if root else C.ROOT
+    projects_root = base / "projects"
+    proj_dir = projects_root / slug
+    if not proj_dir.is_dir():
+        raise FileNotFoundError(f"Project folder not found: {proj_dir}")
+
+    info: dict[str, Any] = {
+        "slug": slug,
+        "imported_script": False,
+        "kept_existing_scenes": False,
+        "ran_chain": False,
+        "generated_gemini_pack": False,
+        "claude_verified_facts": [],
+    }
+
+    # 1. Import Claude script + apply FACT_CHECK Approved: line if script_claude_v*.md exists
+    if SI.find_latest_claude_script(proj_dir) is not None:
+        imp = SI.import_claude_script(slug, root=projects_root, run_chain=False)
+        info["imported_script"] = True
+        info["claude_verified_facts"] = list(imp.get("claude_verified_facts") or [])
+    else:
+        # Even without script_claude_v*.md, still apply FACT_CHECK approvals if present
+        info["claude_verified_facts"] = SI.apply_claude_fact_approvals(proj_dir)
+
+    # 2. Keep existing scenes.json if Claude wrote it; otherwise run scenes -> imageprompts -> package
+    scenes_path = proj_dir / "scenes.json"
+    if scenes_path.is_file() and scenes_path.stat().st_size > 20:
+        info["kept_existing_scenes"] = True
+    else:
+        GSTEPS.run_scenes(slug, root=projects_root)
+        GSTEPS.run_imageprompts(slug, root=projects_root)
+        GSTEPS.run_package(slug, root=projects_root, allow_unverified=True)
+        info["ran_chain"] = True
+
+    # 3. Generate GEMINI_IMAGE_PACK.md if missing
+    gem_pack = proj_dir / "GEMINI_IMAGE_PACK.md"
+    if not gem_pack.is_file() and (proj_dir / "image_prompts.md").is_file():
+        GSTEPS.write_gemini_image_pack(proj_dir)
+        info["generated_gemini_pack"] = gem_pack.is_file()
+
+    return info
+
+
+def _build_preview_contact_sheet(proj_dir: Path, mp4_path: Path, out_jpg: Path) -> Path | None:
+    """Sample up to 30 evenly spaced scene midpoints into a 6x5 contact sheet."""
+    from PIL import Image
+
+    plan_path = proj_dir / "build" / "plan.json"
+    if not plan_path.is_file() or not mp4_path.is_file():
+        return None
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    scenes = plan.get("scenes", [])
+    if not scenes:
+        return None
+    n = len(scenes)
+    count = min(30, n)
+    idxs = [round(i * (n - 1) / max(1, count - 1)) for i in range(count)]
+    tmp = proj_dir / "build" / "preview_frames"
+    tmp.mkdir(parents=True, exist_ok=True)
+    tiles: list[Image.Image] = []
+    for k, idx in enumerate(idxs):
+        sc = scenes[idx]
+        mid = (float(sc["start"]) + float(sc["end"])) / 2.0
+        out_f = tmp / f"f_{k:02d}.jpg"
+        subprocess.run(
+            ["ffmpeg", "-y", "-ss", f"{mid:.3f}", "-i", str(mp4_path), "-frames:v", "1", "-vf", "scale=480:270", "-q:v", "3", str(out_f)],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        tiles.append(Image.open(out_f).convert("RGB"))
+    cols = 6
+    rows = (len(tiles) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * 480, rows * 270), (11, 20, 38))
+    for k, im in enumerate(tiles):
+        sheet.paste(im, ((k % cols) * 480, (k // cols) * 270))
+    out_jpg.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_jpg, quality=86)
+    return out_jpg
+
+
+async def _send_logo_approval_tg(slug: str, logo_path: Path, meta: dict[str, Any]) -> None:
+    C.load_env()
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("ADMIN_CHAT_ID", "").strip() or os.environ.get("OWNER_CHAT_ID", "").strip()
+    if not token or not chat_id or not logo_path.is_file():
+        return
+    from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup
+    company = meta.get("company") or slug.split("-")[0].title()
+    qid = meta.get("wikidata_id") or "?"
+    lic = meta.get("licence") or "?"
+    cap = f"🏷️ Official logo fetched for {company} ({qid}, {lic}).\nApprove for thumbnails?"
+    kb = InlineKeyboardMarkup([[
+        InlineKeyboardButton("✅ Approve logo", callback_data=f"logo_ok:{slug}"),
+        InlineKeyboardButton("❌ Reject", callback_data=f"logo_no:{slug}"),
+    ]])
+    async with Bot(token=token) as bot:
+        with open(logo_path, "rb") as f:
+            await bot.send_photo(chat_id=int(chat_id), photo=f, caption=cap[:1024], reply_markup=kb)
+
+
 def run_cloud_job(
     command: str,
     slug: str = "",
@@ -242,7 +380,17 @@ def run_cloud_job(
             facts = _extract_facts_from_text(raw_text)
             proj_dir = base / "projects" / slug
             proj_dir.mkdir(parents=True, exist_ok=True)
-            (proj_dir / "facts.json").write_text(json.dumps({"slug": slug, "facts": facts}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            topic = slug.replace("-", " ").title()
+            proj_meta = proj_dir / "project.json"
+            if proj_meta.is_file():
+                try:
+                    topic = json.loads(proj_meta.read_text(encoding="utf-8")).get("title") or topic
+                except Exception:
+                    pass
+            (proj_dir / "facts.json").write_text(
+                json.dumps({"slug": slug, "topic": topic, "facts": facts}, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
             msg = f"✅ {len(facts)} facts imported for '{slug}' (saved to research/{company}/research.md and projects/{slug}/facts.json)."
             _send_tg_message(msg)
             _report_worker_done(job_id, "done", msg)
@@ -252,18 +400,16 @@ def run_cloud_job(
             if drive.is_configured():
                 drive.sync_assets_down(base)
                 drive.sync_work_down(slug, base)
-            from ..images.flux import generate_all_flux_images
-            res = generate_all_flux_images(slug, root=base)
-            # Cloud Lanczos upscale to 1920x1080
+            from .. import images_auto as IA
+            res = IA.run_auto_images(slug, root=base / "projects", send_telegram=True)
             proj_dir = base / "projects" / slug
-            flux_dir = proj_dir / "images_flux"
-            img_dir = proj_dir / "images"
-            img_dir.mkdir(parents=True, exist_ok=True)
-            for fp in sorted(flux_dir.glob("IMG*.png")):
-                upscale_image_lanczos(fp, img_dir / f"{fp.stem}.png")
             if drive.is_configured():
+                drive.upload_folder(proj_dir / "images_flux", ["Work", slug, "images_flux"])
                 drive.sync_work_up(slug, base)
-            msg = f"🎨 Cloud FLUX images ready for '{slug}' ({res.get('generated', 0)} generated, upscaled 1080p Lanczos) in {int(time.time()-t0)}s."
+            msg = (
+                f"🎨 Cloud FLUX images ready for '{slug}' "
+                f"({res.get('count', 0)} image(s), ~{res.get('total_neurons_est', 0)} neurons) in {int(time.time()-t0)}s."
+            )
             _report_worker_done(job_id, "done", msg)
             return "done", msg
 
@@ -373,10 +519,16 @@ def run_cloud_job(
             if drive.is_configured():
                 drive.sync_assets_down(base)
                 drive.sync_work_down(slug, base)
+            prep = prepare_build_project(slug, root=base)
+
             from ..render.pipeline import render_project
             proj_dir = base / "projects" / slug
             prev_mp4 = proj_dir / "out" / f"{slug}_preview.mp4"
             render_project(slug, preview=True, out_path=prev_mp4)
+
+            sheet_jpg = proj_dir / "build" / f"{slug}_preview_sheet.jpg"
+            _build_preview_contact_sheet(proj_dir, prev_mp4, sheet_jpg)
+
             clip = proj_dir / "build" / f"{slug}_60s_preview.mp4"
             subprocess.run(
                 ["ffmpeg", "-y", "-i", str(prev_mp4), "-t", "60", "-vf", "scale=854:480",
@@ -386,17 +538,83 @@ def run_cloud_job(
             )
             if drive.is_configured():
                 drive.upload_file(prev_mp4, ["Work", slug], f"{slug}_preview.mp4")
-            _send_tg_message(
-                f"✅ Cloud 720p preview ready for '{slug}' ({int(time.time()-t0)}s).",
-                reply_markup={"inline_keyboard": [[
-                    {"text": "🎨 Make images", "callback_data": f"autoimages:{slug}"},
-                    {"text": "✍️ Fix with note", "callback_data": f"fixnote:{slug}"},
-                ]]},
+
+            photos = [(sheet_jpg, f"{slug} — 30-frame 720p preview contact sheet")] if sheet_jpg.is_file() else []
+            asyncio.run(_send_tg_media(photos, (clip, f"{slug} — 60s 720p preview clip")))
+
+            # Fetch company logo if missing/unapproved and send approve button
+            logo_note = ""
+            logo_src = proj_dir / "assets" / "logo_source.json"
+            logo_approved = False
+            if logo_src.is_file():
+                try:
+                    logo_approved = bool(json.loads(logo_src.read_text(encoding="utf-8")).get("approved"))
+                except Exception:
+                    pass
+            if not logo_approved:
+                try:
+                    from ..thumbs import logo as LOGO
+                    company = slug.split("-")[0].title()
+                    lres = LOGO.fetch_company_logo(slug, company, root=base / "projects")
+                    lp = proj_dir / "assets" / "logo.png"
+                    if lp.is_file():
+                        meta = json.loads(logo_src.read_text(encoding="utf-8")) if logo_src.is_file() else {"company": company}
+                        asyncio.run(_send_logo_approval_tg(slug, lp, meta))
+                        logo_note = f" Logo fetched ({meta.get('wikidata_id', '?')})."
+                except Exception as lerr:
+                    logo_note = f" (Logo fetch skipped: {lerr})"
+
+            # Automatically generate FLUX images & send contact sheet with approve buttons
+            img_note = ""
+            if (proj_dir / "image_prompts.md").is_file():
+                from .. import images_auto as IA
+                ires = IA.run_auto_images(slug, root=base / "projects", send_telegram=True)
+                img_note = f" FLUX images: {ires.get('count', 0)} ready (~{ires.get('total_neurons_est', 0)} neurons)."
+                if drive.is_configured():
+                    drive.upload_folder(proj_dir / "images_flux", ["Work", slug, "images_flux"])
+                    drive.sync_work_up(slug, base)
+
+            msg = (
+                f"✅ Cloud build done for '{slug}' in {int(time.time()-t0)}s "
+                f"(imported={prep['imported_script']}, kept_scenes={prep['kept_existing_scenes']}, "
+                f"approved_facts={len(prep['claude_verified_facts'])}).{logo_note}{img_note}"
             )
-            asyncio.run(_send_tg_media([], (clip, f"{slug} — 60s preview clip")))
-            msg = f"✅ Cloud build preview done for '{slug}' in {int(time.time()-t0)}s."
             _report_worker_done(job_id, "done", msg)
             return "done", msg
+
+        if cmd == "callback":
+            data_str = f"{slug} {args}".strip() if args else slug
+            if data_str.startswith(("logo_ok:", "logo_no:")):
+                approved = data_str.startswith("logo_ok:")
+                target_slug = data_str.split(":", 1)[1].strip()
+                from ..thumbs import logo as LOGO
+                LOGO.approve_logo(target_slug, approved=approved, root=base / "projects")
+                msg = f"{'✅ Approved' if approved else '❌ Rejected'} official logo for '{target_slug}'."
+                _report_worker_done(job_id, "done", msg)
+                return "done", msg
+            if data_str.startswith("flux_use_all:"):
+                target_slug = data_str.split(":", 1)[1].strip()
+                if drive.is_configured():
+                    drive.download_folder(["Work", target_slug, "images_flux"], base / "projects" / target_slug / "images_flux")
+                pdir = base / "projects" / target_slug
+                flux_dir = pdir / "images_flux"
+                img_dir = pdir / "images"
+                th_dir = pdir / "thumbs_src"
+                img_dir.mkdir(parents=True, exist_ok=True)
+                th_dir.mkdir(parents=True, exist_ok=True)
+                copied = 0
+                import shutil
+                for fp in sorted(flux_dir.iterdir()) if flux_dir.is_dir() else []:
+                    if fp.is_file() and fp.suffix.lower() == ".png":
+                        dest = (th_dir if fp.stem.lower().startswith("thumb_") else img_dir) / f"{fp.stem}.png"
+                        shutil.copy2(fp, dest)
+                        copied += 1
+                if drive.is_configured():
+                    drive.sync_work_up(target_slug, base)
+                msg = f"✅ Applied {copied} FLUX images for '{target_slug}'. Ready for /render {target_slug}!"
+                _report_worker_done(job_id, "done", msg)
+                return "done", msg
+            return "done", f"Callback handled: {data_str}"
 
         return "failed", f"Unknown cloud command: {cmd}"
     except DriveAuthExpiredError as exc:

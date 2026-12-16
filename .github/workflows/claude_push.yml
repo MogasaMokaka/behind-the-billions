@@ -1,0 +1,60 @@
+name: Claude Push Trigger (Auto-Build & Prompt Delivery)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'research/*/PROMPT_deep_research.md'
+      - 'projects/*/script_claude_v*.md'
+      - 'projects/*/FACT_CHECK.md'
+      - 'projects/*/scenes.json'
+      - 'projects/*/CASE.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  route-push:
+    if: ${{ github.repository == 'MogasaMokaka/behind-the-billions' && !contains(github.event.head_commit.message, '[skip ci]') && !contains(github.event.head_commit.message, '[ci skip]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repo (with parent commit for diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Install lightweight deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-ci.txt
+
+      - name: Detect changed files and trigger cloud actions
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          CLOUD_WORKER_URL: ${{ secrets.CLOUD_WORKER_URL }}
+          PC_WORKER_KEY: ${{ secrets.PC_WORKER_KEY }}
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          export CHANGED="$(git diff --name-only HEAD~1 HEAD || true)"
+          echo "Changed files:"
+          echo "$CHANGED"
+          python -c '
+          import os
+          from btb.cloud.push_trigger import handle_push_events
+          changed = [l.strip() for l in os.environ.get("CHANGED", "").splitlines() if l.strip()]
+          res = handle_push_events(changed, commit_message=os.environ.get("COMMIT_MSG", ""))
+          print("Push trigger result:", res)
+          '
+        shell: bash

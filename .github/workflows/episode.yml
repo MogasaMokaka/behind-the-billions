@@ -91,7 +91,7 @@ jobs:
         run: |
           git config user.name "btb-cloud-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add projects/*/project.json projects/*/scenes.json projects/*/facts.json research/ release/ handoff/ 2>/dev/null || true
+          git add projects/*/project.json projects/*/scenes.json projects/*/facts.json projects/*/script.json projects/*/script.md projects/*/RECORD_ME.md projects/*/image_prompts.md projects/*/GEMINI_IMAGE_PACK.md projects/*/assets/logo_source.json research/ release/ handoff/ 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No text changes to commit."
             exit 0
