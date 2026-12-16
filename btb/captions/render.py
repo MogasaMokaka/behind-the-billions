@@ -48,6 +48,15 @@ class LongCaptions:
         self._cache[idx] = im
         return im
 
+    def caption_box(self, t: float) -> tuple[int, int, int, int] | None:
+        idx = self._active_index(t)
+        if idx is None:
+            return None
+        im = self._render_chunk(idx)
+        x = (self.W - im.width) // 2
+        y = self.bottom_y - im.height
+        return (x, y, x + im.width, y + im.height)
+
     def overlay(self, frame: Image.Image, t: float) -> Image.Image:
         idx = self._active_index(t)
         if idx is None:

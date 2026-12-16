@@ -83,8 +83,19 @@ class ChartBase:
                 y = ty + tl.height + int(14 * s)
                 d.rectangle([self.W // 2 - uw // 2, y, self.W // 2 + uw // 2, y + int(7 * s)], fill=_col("gold"))
         if self.source_img is not None:
-            sy = int(0.665 * self.H) if self.vertical else int(838 * s)
-            img.paste(self.source_img, (int(0.042 * self.W), sy), self.source_img)
+            if self.vertical:
+                sy = int(0.92 * self.H) - self.source_img.height
+            else:
+                lay = C.brand().get("layout", {}).get("long", {})
+                cap_top = int(round(self.H * float(lay.get("caption_band", [0.87, 0.96])[0])))
+                gap = max(24, int(round(float(lay.get("source_gap_px", 24)) * s)))
+                max_sy = cap_top - gap - self.source_img.height
+                sy = min(int(838 * s), max_sy)
+            sx = int(0.042 * self.W)
+            self.source_box = (sx, sy, sx + self.source_img.width, sy + self.source_img.height)
+            img.paste(self.source_img, (sx, sy), self.source_img)
+        else:
+            self.source_box = None
         return img
 
     def frame(self, t: float) -> Image.Image:  # pragma: no cover - abstract

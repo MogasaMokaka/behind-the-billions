@@ -88,8 +88,66 @@ def trim_alpha(img: Image.Image, pad: int = 4) -> Image.Image:
     return img.crop((max(0, l - pad), max(0, t - pad), min(img.width, r + pad), min(img.height, b + pad)))
 
 
+def _flood_remove_white_bg(img: Image.Image, thresh: int = 228) -> Image.Image:
+    """Remove border-connected near-white background cleanly without touching interior whites (eyes/collar)."""
+    from collections import deque
+
+    rgba = img.convert("RGBA")
+    arr = np.asarray(rgba).copy()
+    h, w = arr.shape[:2]
+    is_white = (arr[:, :, 0] >= thresh) & (arr[:, :, 1] >= thresh) & (arr[:, :, 2] >= thresh)
+    visited = np.zeros((h, w), dtype=bool)
+    q: deque[tuple[int, int]] = deque()
+
+    # Seed from all four borders where pixel is near-white
+    for x in range(w):
+        if is_white[0, x] and not visited[0, x]:
+            visited[0, x] = True
+            q.append((0, x))
+        if is_white[h - 1, x] and not visited[h - 1, x]:
+            visited[h - 1, x] = True
+            q.append((h - 1, x))
+    for y in range(h):
+        if is_white[y, 0] and not visited[y, 0]:
+            visited[y, 0] = True
+            q.append((y, 0))
+        if is_white[y, w - 1] and not visited[y, w - 1]:
+            visited[y, w - 1] = True
+            q.append((y, w - 1))
+
+    while q:
+        cy, cx = q.popleft()
+        for ny, nx in ((cy - 1, cx), (cy + 1, cx), (cy, cx - 1), (cy, cx + 1)):
+            if 0 <= ny < h and 0 <= nx < w and not visited[ny, nx] and is_white[ny, nx]:
+                visited[ny, nx] = True
+                q.append((ny, nx))
+
+    arr[visited, 3] = 0
+    return Image.fromarray(arr)
+
+
+def _decontaminate_cutout(img: Image.Image) -> Image.Image:
+    """Apply 1-2 px alpha erosion + white-fringe decontamination to remove rembg halos."""
+    from PIL import ImageFilter
+
+    rgba = img.convert("RGBA")
+    _, _, _, a = rgba.split()
+    a_eroded = a.filter(ImageFilter.MinFilter(3))
+    arr = np.asarray(rgba).copy()
+    a_arr = np.asarray(a_eroded).copy()
+
+    a_edge = np.asarray(a_eroded.filter(ImageFilter.MinFilter(5)))
+    near_edge = (a_arr > 0) & (a_edge < 245)
+    near_white = (arr[:, :, 0] > 200) & (arr[:, :, 1] > 200) & (arr[:, :, 2] > 200)
+    fringe = (near_edge & near_white) | ((a_arr < 180) & near_white)
+    a_arr[fringe] = 0
+    a_arr[a_arr < 24] = 0
+    arr[:, :, 3] = a_arr
+    return Image.fromarray(arr)
+
+
 def cutout(path: Path, cache_dir: Path) -> tuple[Image.Image, str]:
-    """Background-removed mascot. Uses rembg once per file and caches in build/cutouts/.
+    """Background-removed mascot: rembg alpha matting + white-backdrop flood-fill + edge erosion + fringe removal.
 
     Returns (image, note). Images that already have transparency are used as-is.
     """
@@ -98,20 +156,41 @@ def cutout(path: Path, cache_dir: Path) -> tuple[Image.Image, str]:
         return trim_alpha(img), "already transparent"
     digest = hashlib.sha1(path.read_bytes()).hexdigest()[:12]
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cached = cache_dir / f"{path.stem}_{digest}.png"
+    cached = cache_dir / f"v3_{path.stem}_{digest}.png"
     if cached.exists():
         return trim_alpha(load_rgba(cached)), "cached cutout"
+
+    flood = _flood_remove_white_bg(img)
+    note = "flood cutout"
+    out = flood
     try:
         from rembg import remove
-        out = remove(img)
-        if not isinstance(out, Image.Image):
+        try:
+            rm = remove(
+                img,
+                alpha_matting=True,
+                alpha_matting_foreground_threshold=240,
+                alpha_matting_background_threshold=15,
+                alpha_matting_erode_size=8,
+            )
+        except Exception:
+            rm = remove(img)
+        if not isinstance(rm, Image.Image):
             import io
-            out = Image.open(io.BytesIO(out))
-        out = out.convert("RGBA")
-        out.save(cached)
-        return trim_alpha(out), "rembg cutout"
-    except Exception as e:  # never crash the render because of rembg
-        return trim_alpha(img), f"rembg failed ({e.__class__.__name__}); used original"
+            rm = Image.open(io.BytesIO(rm))
+        rm = rm.convert("RGBA")
+        # Intersect rembg alpha with flood-fill alpha so trapped white pockets (e.g. between magnifying glass & cheek) vanish
+        f_arr = np.asarray(flood).copy()
+        r_arr = np.asarray(rm)
+        f_arr[:, :, 3] = np.minimum(f_arr[:, :, 3], r_arr[:, :, 3])
+        out = Image.fromarray(f_arr)
+        note = "rembg+flood cutout"
+    except Exception:
+        pass
+
+    out = _decontaminate_cutout(out)
+    out.save(cached)
+    return trim_alpha(out), note
 
 
 def mascot_image(proj, rel: str | None) -> tuple[Image.Image, bool]:

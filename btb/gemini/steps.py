@@ -553,12 +553,18 @@ def _validate_packaging(data: dict[str, Any]) -> list[str]:
 
 
 def _build_sources_block(facts: list[dict[str, Any]]) -> str:
+    from .. import research_import as RI
+
     seen: set[str] = set()
     lines: list[str] = []
     for f in facts:
-        src = str(f.get("source", "")).strip()
+        if f.get("weak_source") is True:
+            continue
+        src = str(f.get("source") or f.get("source_title") or "").strip()
         url = str(f.get("source_url", "")).strip()
         if not src:
+            continue
+        if url and RI.is_weak_source(url, src, str(f.get("status", ""))):
             continue
         key = f"{src}|{url}"
         if key in seen:
@@ -569,6 +575,78 @@ def _build_sources_block(facts: list[dict[str, Any]]) -> str:
         else:
             lines.append(f"- {src}")
     return "\n".join(lines) if lines else "- Primary public company filings (SEC EDGAR / annual reports)"
+
+
+def _fmt_chapter_ts(seconds: float) -> str:
+    tot = max(0, int(round(seconds)))
+    m, s = divmod(tot, 60)
+    h, m = divmod(m, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def build_chapters_block(pdir: Path, chapter_titles: list[dict[str, Any]] | None = None) -> str:
+    """Build YouTube chapters from real section timings (first 0:00, >=3 chapters, each >=10 s)."""
+    from .. import timing as TM
+
+    sc_path = pdir / "scenes.json"
+    if not sc_path.is_file():
+        return ""
+    data = json.loads(sc_path.read_text(encoding="utf-8"))
+    sections = data.get("sections", [])
+    scenes = data.get("scenes", [])
+    if not sections or not scenes:
+        return ""
+
+    timings, _ = TM.compute_timings(scenes, pdir / "build" / "timings.json")
+    sec_starts: dict[str, float] = {}
+    sec_ends: dict[str, float] = {}
+    for sc, tm in zip(scenes, timings):
+        sid = sc.get("section", "")
+        if sid not in sec_starts:
+            sec_starts[sid] = float(tm["start"])
+        sec_ends[sid] = float(tm["end"])
+
+    title_map = {
+        str(ch.get("section", "")): str(ch.get("title", "")).strip()
+        for ch in (chapter_titles or [])
+        if isinstance(ch, dict) and ch.get("section") and ch.get("title")
+    }
+
+    raw_chapters: list[dict[str, Any]] = []
+    for sec in sections:
+        sid = sec["id"]
+        if sid not in sec_starts:
+            continue
+        raw_chapters.append({
+            "section": sid,
+            "start": sec_starts[sid],
+            "end": sec_ends[sid],
+            "title": title_map.get(sid) or str(sec.get("name") or sid).strip(),
+        })
+    if not raw_chapters:
+        return ""
+
+    # Force first chapter to start at 0:00 and merge chapters shorter than 10s
+    raw_chapters[0]["start"] = 0.0
+    merged: list[dict[str, Any]] = []
+    for ch in raw_chapters:
+        dur = ch["end"] - ch["start"]
+        if not merged:
+            merged.append(dict(ch))
+        elif (merged[-1]["end"] - merged[-1]["start"]) < 10.0:
+            # Previous chapter (e.g. <=8s Hook) is too short -> absorb into it, keeping the better title
+            merged[-1]["end"] = ch["end"]
+            if merged[-1]["title"].lower() == "hook":
+                merged[-1]["title"] = ch["title"]
+        elif dur < 10.0:
+            # Current chapter is too short -> merge into previous
+            merged[-1]["end"] = ch["end"]
+        else:
+            merged.append(dict(ch))
+
+    if len(merged) < 3:
+        return ""
+    return "\n".join(f"{_fmt_chapter_ts(ch['start'])} {ch['title']}" for ch in merged)
 
 
 def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
@@ -605,7 +683,10 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
     data, _ = cli.generate_json(prompt, step="packaging", validator=_validate_packaging)
 
     sources_block = _build_sources_block(facts)
+    chapters_block = build_chapters_block(pdir, data.get("chapters"))
     desc = str(data.get("description", "")).strip()
+    if chapters_block and "Chapters:" not in desc:
+        desc = f"{desc}\n\nChapters:\n{chapters_block}"
     if "Sources:" not in desc:
         desc = f"{desc}\n\nSources:\n{sources_block}\n\n{EDUCATIONAL_DISCLAIMER}"
     data["description"] = desc

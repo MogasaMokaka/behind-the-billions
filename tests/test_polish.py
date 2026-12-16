@@ -222,3 +222,48 @@ def test_step5_deep_research_import_costco_and_no_overwrite(tmp_path: Path):
     doc_after = GSTEPS.run_research("costco-ep1", "How Costco makes money", dry_run=True, root=tmp_path, force=False)
     assert len(doc_after["facts"]) == 42
     assert doc_after.get("research_source") == "deep_research"
+
+
+def test_step6_chapters_weak_source_exclusion_and_long_caption_spacing(tmp_path: Path):
+    from btb.captions.render import LongCaptions
+    from btb.charts.draw import make_chart
+
+    GSTEPS.run_make("chap-demo", "How Spotify makes money", dry_run=True, root=tmp_path)
+    pdir = tmp_path / "chap-demo"
+
+    # Inject a weak_source fact into facts.json and verify packaging excludes it from Sources
+    fdoc = json.loads((pdir / "facts.json").read_text(encoding="utf-8"))
+    fdoc["facts"].append({
+        "id": "F99",
+        "claim": "Blog rumor",
+        "value": 99,
+        "unit": "%",
+        "year": "2026",
+        "source": "Random Medium Blog",
+        "source_url": "https://medium.com/@someone/rumor",
+        "weak_source": True,
+        "verified": False,
+    })
+    (pdir / "facts.json").write_text(json.dumps(fdoc, indent=2), encoding="utf-8")
+
+    # Re-run package in dry-run -> description should have Chapters starting at 0:00 and exclude Medium blog
+    pkg = GSTEPS.run_package("chap-demo", dry_run=True, root=tmp_path)
+    desc = pkg["description"]
+    assert "Chapters:\n0:00 " in desc
+    assert "medium.com" not in desc.lower()
+
+    # Long-form chart source text must sit >= 24 px above LongCaptions caption box
+    W, H = 1920, 1080
+    ch = make_chart({
+        "kind": "bar", "title": "Fees", "labels": ["2024", "2025", "2026"],
+        "values": [4.8, 5.3, 5.9], "unit": "$B", "source": "Costco FY2026 10-K",
+    }, W, H, 4.0)
+    ch.frame(2.0)
+    assert ch.source_box is not None
+    src_bottom = ch.source_box[3]
+
+    caps = LongCaptions([{"word": "Costco", "start": 0.0, "end": 1.0}, {"word": "fees", "start": 1.0, "end": 2.0}], W, H)
+    cbox = caps.caption_box(0.5)
+    assert cbox is not None
+    cap_top = cbox[1]
+    assert cap_top - src_bottom >= 24, f"Chart source bottom ({src_bottom}) too close to caption top ({cap_top})"
