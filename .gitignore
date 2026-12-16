@@ -13,6 +13,7 @@ projects/*/out/
 
 # large media (project audio/images are local only; add exceptions explicitly)
 *.mp4
+!release/*/teaser.mp4
 *.mov
 *.mkv
 *.webm
