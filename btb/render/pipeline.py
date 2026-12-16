@@ -310,6 +310,12 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
             plan["review_backup"] = bkp
         except Exception:
             pass
+        try:
+            from .. import release as REL
+            rpack = REL.build_release_pack(proj.slug, root=root)
+            plan["release_pack"] = rpack
+        except Exception:
+            pass
 
     if not quiet:
         print(f"  Done: {rendered} ({rendered_dur:.2f}s, {audio_info.get('lufs')} LUFS)")

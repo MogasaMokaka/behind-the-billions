@@ -420,6 +420,70 @@ class BotController:
         else:
             await update.effective_message.reply_text(msg)
 
+    async def cmd_release(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        args = getattr(context, "args", []) or []
+        if len(args) < 4:
+            await update.effective_message.reply_text(
+                "Usage: /release <slug> <youtube_url> <YYYY-MM-DD> <HH:MM>\n"
+                "(Time is Africa/Dar_es_Salaam, same as YouTube Studio.)"
+            )
+            return
+        slug, url, d_str, t_str = args[0].strip(), args[1].strip(), args[2].strip(), args[3].strip()
+        from .. import release as REL
+        try:
+            entry = REL.schedule_release(slug, url, d_str, t_str, root=self.root)
+        except Exception as exc:
+            await update.effective_message.reply_text(f"Could not schedule release: {exc}")
+            return
+        # Commit release/<slug>/ + release/schedule.yaml and push
+        if not self.dry_run:
+            import subprocess
+            try:
+                subprocess.run(["git", "add", f"release/{slug}", "release/schedule.yaml"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "commit", "-m", f"chore(release): schedule {slug}"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "pull", "--rebase", "--autostash"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "push"], cwd=C.ROOT, check=False)
+            except Exception:
+                pass
+        preview = REL.render_post_caption(slug, url)
+        when_eat = REL.format_utc_as_eat(entry["publish_at"])
+        await update.effective_message.reply_text(
+            f"✅ Scheduled '{slug}' for {when_eat} ({entry['publish_at']}).\n\n"
+            f"Exact channel post preview:\n---\n{preview}"
+        )
+
+    async def cmd_releases(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        from .. import release as REL
+        await update.effective_message.reply_text(REL.format_releases_list())
+
+    async def cmd_unrelease(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        args = getattr(context, "args", []) or []
+        if not args:
+            await update.effective_message.reply_text("Usage: /unrelease <slug>")
+            return
+        slug = args[0].strip()
+        from .. import release as REL
+        ok = REL.unrelease(slug)
+        if not ok:
+            await update.effective_message.reply_text(f"No release entry found for '{slug}'.")
+            return
+        if not self.dry_run:
+            import subprocess
+            try:
+                subprocess.run(["git", "add", "release/schedule.yaml"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "commit", "-m", f"chore(release): unrelease {slug}"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "pull", "--rebase", "--autostash"], cwd=C.ROOT, check=False)
+                subprocess.run(["git", "push"], cwd=C.ROOT, check=False)
+            except Exception:
+                pass
+        await update.effective_message.reply_text(f"❌ Cancelled scheduled release for '{slug}'.")
+
     async def cmd_track(self, update, context) -> None:
         if not self._allowed(update):
             return
@@ -1034,6 +1098,9 @@ def build_application(token: str, admin_chat_id: int, root: Path | None = None, 
     app.add_handler(CommandHandler("import", ctrl.cmd_import))
     app.add_handler(CommandHandler("usescript", ctrl.cmd_usescript))
     app.add_handler(CommandHandler("pullimages", ctrl.cmd_pullimages))
+    app.add_handler(CommandHandler("release", ctrl.cmd_release))
+    app.add_handler(CommandHandler("releases", ctrl.cmd_releases))
+    app.add_handler(CommandHandler("unrelease", ctrl.cmd_unrelease))
     app.add_handler(CommandHandler("logo", ctrl.cmd_logo))
     app.add_handler(CommandHandler("skipimages", ctrl.cmd_skipimages))
     app.add_handler(CommandHandler("cancel", ctrl.cmd_cancel))

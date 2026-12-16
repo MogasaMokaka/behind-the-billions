@@ -1,0 +1,8 @@
+releases:
+- slug: costco-ep1
+  case: 'Case #001'
+  title: 'How Is Costco This Cheap? | Case #001'
+  youtube_url: https://youtu.be/DRY_RUN_TEST
+  publish_at: '2026-12-16T00:00:00Z'
+  status: scheduled
+  failures: 0

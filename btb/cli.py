@@ -149,6 +149,12 @@ def build_parser() -> argparse.ArgumentParser:
     im.add_argument("slug")
     _add_dry(im)
 
+    rl = sub.add_parser("release", help="build release pack or post due releases to Telegram channel")
+    rl.add_argument("action", choices=["pack", "post", "list"])
+    rl.add_argument("slug", nargs="?", default=None)
+    rl.add_argument("--thumb", default="A", help="thumbnail variant A/B/C (default A)")
+    _add_dry(rl)
+
     # Phase 07: Public Telegram channel (daily facts)
     ch = sub.add_parser("channel", help="manage daily Telegram channel facts bank and posting")
     ch.add_argument("action", choices=["build-bank", "post", "draft", "test-post"])
@@ -335,6 +341,23 @@ def main(argv: list[str] | None = None) -> int:
             if res.get("unmatched"):
                 print("Unmatched files (rename or send in Telegram):", ", ".join(res["unmatched"]))
             return 0 if res.get("ok") else 1
+    if args.command == "release":
+        from . import release as REL
+        if args.action == "pack":
+            if not args.slug:
+                print("Specify a project slug: python -m btb release pack <slug>")
+                return 2
+            res = REL.build_release_pack(args.slug, thumb=args.thumb)
+            print(f"Release pack ready in {res['release_dir']}: thumb={res['thumb_bytes']//1024}KB, "
+                  f"teaser={res['teaser_bytes']/(1024*1024):.2f}MB ({res['teaser_cut_s']}s+3s), caption={res['caption_chars']} chars")
+            return 0
+        if args.action == "post":
+            res = REL.post_due_releases(dry_run=True if dry else None)
+            print(res["message"])
+            return 0 if not res["failed"] else 1
+        if args.action == "list":
+            print(REL.format_releases_list())
+            return 0
     if args.command == "channel":
         from .channel import bank as ch_bank
         from .channel import poster as ch_post
