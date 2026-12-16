@@ -230,18 +230,21 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
     else:
         voice = _load_voice_audio(proj, audio_mode)
 
+    from .. import brand_assets as BA
+    render_scenes, timings, voice = BA.inject_brand_bookends(proj, proj.scenes, timings, voice, captions=captions, sr=AIO.SR)
+
     total_dur = max(timings[-1]["end"] if timings else 0.0, len(voice) / AIO.SR if len(voice) else 0.0)
     if timings and total_dur > timings[-1]["end"]:
         timings[-1]["end"] = round(total_dur, 3)
 
-    sfx_events = [(tm["start"], sc.get("sfx", "none")) for sc, tm in zip(proj.scenes, timings)]
+    sfx_events = [(tm["start"], sc.get("sfx", "none")) for sc, tm in zip(render_scenes, timings)]
     mix_arr, audio_info = MIX.build_mix(total_dur, voice if len(voice) else None, sfx_events)
     mix_wav = proj.build / "mix.wav"
     AIO.save(mix_wav, mix_arr)
 
     if not quiet:
         print(f"  Rendering {total_dur:.1f}s ({int(round(total_dur * out_fps))} frames)...")
-    src = engine.FrameSource(proj, proj.scenes, timings, W, H, out_fps, captions=captions)
+    src = engine.FrameSource(proj, render_scenes, timings, W, H, out_fps, captions=captions)
     rendered = engine.encode(src, mix_wav, out_file, preset=preset, crf=crf, duration=total_dur, quiet=quiet)
 
     rendered_dur = round(media.duration(rendered), 3)

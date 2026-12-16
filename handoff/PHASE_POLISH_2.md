@@ -6,6 +6,15 @@ Before starting: check `handoff/REPORT_POLISH.md` / `handoff/PROGRESS.md`. If St
 
 Run the steps in order as one queue. After each step: tests + dry-run, **fix all errors before moving on**, `git pull --rebase`, commit, push. At the end write `handoff/REPORT_POLISH_2.md`. If you run out of quota, write `handoff/PROGRESS.md` first.
 
+## Step 0 — Stop asking for permission (do this first)
+Jaqcus keeps getting "Run this command?" prompts. Configure **your own permission settings for this project** (your project-level settings file, e.g. the `settings.json` your approval prompt offers to persist to) so these run **without asking** inside `C:\Users\mokaka\behind-the billions`:
+- `git` (add, commit, pull, push, status, diff, log, rebase, stash), `gh`
+- `python`, `.venv\Scripts\python`, `pip` via `python -m pip`, `pytest`
+- `ffmpeg`, `ffprobe`, `winget install`
+- file create/edit/move inside the project folder
+Use broad prefix/wildcard rules (e.g. `git *`, `python *`), not exact full commands. Keep asking only for: deleting files outside the project, anything touching system folders, and `git push --force`.
+In the report, say exactly which file you changed and the rules you added, so Jaqcus can undo it.
+
 ## Step 9 — Brand identity: the detective everywhere (brief section 3b)
 1. `config/brand.yaml`: add `mascot: {name: "Detective Buck", catchphrase_open: "Let's investigate.", catchphrase_close: "Case closed.", reference: assets/mascot/sheet_reference.png}`. Empty name = skip name in text.
 2. **Case-file intro** (2–3 s, after the hook scene): navy background, detective slides in, red "CASE #NNN" rubber-stamp animation + episode title, `ding` SFX. Episode number from `data/tracking.csv` (next number) or `scenes.json` `episode`.

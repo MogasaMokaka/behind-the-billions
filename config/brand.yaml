@@ -1,6 +1,12 @@
 # Behind the Billions — brand config (source: PROJECT_BRIEF.md sections 3-6)
 name: Behind the Billions
 
+mascot:
+  name: "Detective Buck"
+  catchphrase_open: "Let's investigate."
+  catchphrase_close: "Case closed."
+  reference: assets/mascot/sheet_reference.png
+
 colors:
   navy: "#0B1F3A"      # background
   white: "#FFFFFF"

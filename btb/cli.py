@@ -141,6 +141,9 @@ def build_parser() -> argparse.ArgumentParser:
     ch.add_argument("--count", type=int, default=1, help="number of facts to post or draft")
     _add_dry(ch)
 
+    ba = sub.add_parser("brand-assets", help="export Detective Buck channel avatar, banner, watermark, bug_head")
+    _add_dry(ba)
+
     return ap
 
 
@@ -293,6 +296,12 @@ def main(argv: list[str] | None = None) -> int:
         elif args.action == "test-post":
             res = ch_post.test_channel_post()
             print(res["message"])
+        return 0
+    if args.command == "brand-assets":
+        from . import brand_assets as BA
+        out = BA.export_channel_brand_assets()
+        for k, v in out.items():
+            print(f"  {k}: {v}")
         return 0
     return 2
 

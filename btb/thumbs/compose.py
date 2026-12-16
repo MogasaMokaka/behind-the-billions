@@ -137,7 +137,7 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
     if accent not in C.brand()["colors"]:
         accent = "gold"
     text = str(concept.get("text") or "HOW IT WORKS")
-    pose = str(concept.get("mascot_pose") or "mascot/pose_shocked.png")
+    pose = str(concept.get("mascot_pose") or "").strip() or "mascot/pose_shocked.png"
     use_logo = bool(concept.get("use_logo", False))
 
     frame = _load_thumb_bg(proj, vid, accent)

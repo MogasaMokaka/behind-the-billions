@@ -1,0 +1,343 @@
+"""Phase Polish 2 Step 9 — Detective Buck brand identity: bug_head, intro/outro, channel assets."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from PIL import Image, ImageDraw
+
+from . import config as C
+from . import tracking as TR
+from .render import easing as E
+from .render.compose import place
+from .render.layers import cutout, mascot_image, navy_background
+from .render.motion import layer_motion
+from .render.text import fit_font, font, render_lines, render_text, wrap
+
+BUG_HEAD_PATH = C.MASCOT_DIR / "bug_head.png"
+INTRO_DURATION_S = 2.5
+OUTRO_DURATION_S = 6.0
+
+
+def _head_crop(im: Image.Image) -> Image.Image:
+    """Crop the upper ~56% (hat + face) of a detective pose into a centered square."""
+    w, h = im.size
+    side = min(w, int(round(h * 0.58)))
+    cx = w // 2
+    x1 = max(0, cx - side // 2)
+    y1 = 0
+    return im.crop((x1, y1, min(w, x1 + side), min(h, y1 + side)))
+
+
+def _circular_badge(head_rgba: Image.Image, size: int, ring_px: int = 8) -> Image.Image:
+    """Place detective head inside a navy circle with a crisp white ring."""
+    navy = C.rgb("navy")
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    # White outer ring + navy circle fill
+    d.ellipse([0, 0, size - 1, size - 1], fill=(255, 255, 255, 255))
+    d.ellipse([ring_px, ring_px, size - 1 - ring_px, size - 1 - ring_px], fill=navy + (255,))
+
+    inner = size - ring_px * 2 - 4
+    scale = (inner * 0.92) / max(1, max(head_rgba.width, head_rgba.height))
+    h_res = head_rgba.resize(
+        (max(1, int(round(head_rgba.width * scale))), max(1, int(round(head_rgba.height * scale)))),
+        Image.LANCZOS,
+    )
+    # Clip head cleanly to the inner circle
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse([ring_px, ring_px, size - 1 - ring_px, size - 1 - ring_px], fill=255)
+    head_layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    hx = (size - h_res.width) // 2
+    hy = ring_px + max(2, (inner - h_res.height) // 2)
+    head_layer.alpha_composite(h_res, (hx, hy))
+    out.paste(head_layer, (0, 0), mask)
+    return out
+
+
+def ensure_bug_head(out_path: Path | None = None, size: int = 256) -> Path:
+    """Create `assets/mascot/bug_head.png` from `pose_neutral.png` (circular crop + white ring)."""
+    dest = out_path or BUG_HEAD_PATH
+    if dest.is_file():
+        return dest
+    src = C.MASCOT_DIR / "pose_neutral.png"
+    if not src.is_file():
+        cands = sorted(C.MASCOT_DIR.glob("pose_*.png")) if C.MASCOT_DIR.is_dir() else []
+        if not cands:
+            raise FileNotFoundError("No mascot pose found in assets/mascot/")
+        src = cands[0]
+    cut, _ = cutout(src, C.ROOT / "data" / "cutouts")
+    head = _head_crop(cut)
+    badge = _circular_badge(head, size=size, ring_px=max(6, size // 28))
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    badge.save(dest, format="PNG")
+    return dest
+
+
+def export_channel_brand_assets(out_dir: Path | None = None) -> dict[str, Path]:
+    """Export avatar_800, banner_2560x1440, telegram_avatar_640, watermark_150 into `out/brand/`."""
+    dest_dir = out_dir or (C.ROOT / "out" / "brand")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+
+    src = C.MASCOT_DIR / "pose_smug.png"
+    if not src.is_file():
+        src = C.MASCOT_DIR / "pose_neutral.png"
+    cut, _ = cutout(src, C.ROOT / "data" / "cutouts")
+    head = _head_crop(cut)
+
+    # 1. avatar_800.png (circle-safe navy + detective head)
+    av_path = dest_dir / "avatar_800.png"
+    av = Image.new("RGB", (800, 800), C.rgb("navy"))
+    av_badge = _circular_badge(head, size=720, ring_px=18)
+    av.paste(av_badge, (40, 40), av_badge)
+    av.save(av_path, format="PNG")
+
+    # 2. telegram_avatar_640.png
+    tg_path = dest_dir / "telegram_avatar_640.png"
+    av.resize((640, 640), Image.LANCZOS).save(tg_path, format="PNG")
+
+    # 3. watermark_150.png (transparent circle badge for YouTube Studio)
+    wm_path = dest_dir / "watermark_150.png"
+    wm = _circular_badge(head, size=150, ring_px=6)
+    wm.save(wm_path, format="PNG")
+
+    # 4. banner_2560x1440.png (key content strictly inside centered 1546x423 safe area)
+    bn_path = dest_dir / "banner_2560x1440.png"
+    BW, BH = 2560, 1440
+    banner = navy_background(BW, BH)
+    d = ImageDraw.Draw(banner)
+    # Safe area bounds: x in [507..2053], y in [508..931]
+    sx1, sy1, sx2, sy2 = (BW - 1546) // 2, (BH - 423) // 2, (BW + 1546) // 2, (BH + 423) // 2
+    d.rounded_rectangle([sx1 + 12, sy1 + 12, sx2 - 12, sy2 - 12], radius=28,
+                        fill=C.rgb("navy_light"), outline=C.rgb("gold"), width=6)
+
+    # Detective inside left side of safe area
+    dh = 360
+    dw = int(cut.width * dh / max(1, cut.height))
+    det = cut.resize((dw, dh), Image.LANCZOS)
+    banner.paste(det, (sx1 + 60, sy2 - 16 - dh), det)
+
+    # Title + tagline inside safe area right of detective
+    tx = sx1 + 60 + dw + 48
+    t_img = render_text("BEHIND THE BILLIONS", font("title", 86), C.rgb("white"), stroke=6, stroke_fill=(0, 0, 0))
+    banner.paste(t_img, (tx, sy1 + 92), t_img)
+    sub_img = render_text("How companies really make money", font("title_bold", 48), C.rgb("gold"), stroke=3, stroke_fill=(0, 0, 0))
+    banner.paste(sub_img, (tx, sy1 + 216), sub_img)
+    m_name = str(C.brand().get("mascot", {}).get("name", "")).strip()
+    if m_name:
+        tag_img = render_text(f"Featuring {m_name}", font("label_semibold", 30), (210, 222, 238))
+        banner.paste(tag_img, (tx, sy1 + 302), tag_img)
+
+    banner.save(bn_path, format="PNG")
+    ensure_bug_head()
+    return {
+        "avatar_800": av_path,
+        "banner_2560x1440": bn_path,
+        "telegram_avatar_640": tg_path,
+        "watermark_150": wm_path,
+        "bug_head": BUG_HEAD_PATH,
+    }
+
+
+def next_episode_number(proj) -> int:
+    ep = proj.data.get("episode")
+    if isinstance(ep, int) and ep > 0:
+        return ep
+    try:
+        return len(TR.read_rows()) + 1
+    except Exception:
+        return 1
+
+
+def draw_case_intro_frame(proj, W: int, H: int, t: float, dur: float = INTRO_DURATION_S) -> Image.Image:
+    """Render 2-3 s Case-file intro: navy bg, detective slides in, red CASE #NNN rubber stamp + title."""
+    s = H / 1080.0
+    frame = navy_background(W, H)
+    d = ImageDraw.Draw(frame)
+
+    # Detective slides in from left
+    m_img, _ = mascot_image(proj, "mascot/pose_investigating.png")
+    mh = int(H * 0.78)
+    mw = int(m_img.width * mh / max(1, m_img.height))
+    m_res = m_img.resize((mw, mh), Image.LANCZOS)
+    xf_m = layer_motion("slide_in_left", t, W, H, delay=0.0, idle_float=True)
+    place(frame, m_res, W * 0.24, H * 1.02, xf_m, anchor="bottom")
+
+    # Right-side case-file card
+    cx1, cy1, cx2, cy2 = int(W * 0.44), int(H * 0.18), int(W * 0.94), int(H * 0.80)
+    d.rounded_rectangle([cx1, cy1, cx2, cy2], radius=int(28 * s), fill=C.rgb("navy_light"),
+                        outline=C.rgb("gold"), width=max(4, int(6 * s)))
+
+    # Episode title inside card
+    title = str(proj.data.get("title") or proj.slug)
+    tf = font("title", int(58 * s))
+    tlines = wrap(title, tf, int((cx2 - cx1) * 0.88))[:3]
+    t_img = render_lines(tlines, tf, C.rgb("white"), stroke=int(4 * s), stroke_fill=(0, 0, 0), align="left")
+    frame.paste(t_img, (cx1 + int(42 * s), cy1 + int(210 * s)), t_img)
+
+    # Catchphrase
+    mcfg = C.brand().get("mascot", {})
+    m_name = str(mcfg.get("name", "")).strip()
+    open_phrase = str(mcfg.get("catchphrase_open", "Let's investigate.")).strip()
+    sub_txt = f"{m_name}: {open_phrase}" if m_name else open_phrase
+    sub_img = render_text(sub_txt, font("title_bold", int(34 * s)), C.rgb("gold"), stroke=int(2 * s), stroke_fill=(0, 0, 0))
+    frame.paste(sub_img, (cx1 + int(42 * s), cy2 - int(95 * s)), sub_img)
+
+    # Red "CASE #NNN" rubber-stamp slam animation (starts at t=0.35s)
+    if t >= 0.30:
+        p = E.ease_out_cubic(min(1.0, (t - 0.30) / 0.28))
+        scale = 1.6 - 0.6 * p
+        ep = next_episode_number(proj)
+        stamp_txt = render_text(f"CASE #{ep:03d}", font("title", int(64 * s)), C.rgb("red"), stroke=0)
+        pad = int(20 * s)
+        sw, sh = stamp_txt.width + pad * 2, stamp_txt.height + pad * 2
+        stamp = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(stamp)
+        sd.rounded_rectangle([4, 4, sw - 5, sh - 5], radius=int(14 * s), outline=C.rgb("red") + (255,), width=max(5, int(8 * s)))
+        stamp.alpha_composite(stamp_txt, (pad, pad))
+        stamp = stamp.rotate(-6, expand=True, resample=Image.BICUBIC)
+        stamp = stamp.resize((max(1, int(stamp.width * scale)), max(1, int(stamp.height * scale))), Image.BILINEAR)
+        place(frame, stamp, cx1 + int(240 * s), cy1 + int(105 * s))
+
+    return frame
+
+
+def draw_case_outro_frame(proj, W: int, H: int, t: float, dur: float = OUTRO_DURATION_S) -> Image.Image:
+    """Render 5-8 s 'Case closed' outro leaving the right 40% completely free for YouTube end screens."""
+    s = H / 1080.0
+    frame = navy_background(W, H)
+
+    # Left 60% contains Detective Buck (pose_smug) + CASE CLOSED stamp + Next case line
+    m_img, _ = mascot_image(proj, "mascot/pose_smug.png")
+    mh = int(H * 0.68)
+    mw = int(m_img.width * mh / max(1, m_img.height))
+    m_res = m_img.resize((mw, mh), Image.LANCZOS)
+    xf_m = layer_motion("slide_in_left", t, W, H, delay=0.0, idle_float=True)
+    place(frame, m_res, W * 0.18, H * 1.02, xf_m, anchor="bottom")
+
+    # CASE CLOSED stamp in upper-left/mid-left (strictly inside x < 0.58 * W)
+    mcfg = C.brand().get("mascot", {})
+    close_txt = str(mcfg.get("catchphrase_close", "Case closed.")).upper().rstrip(".")
+    stamp_t = render_text(close_txt, font("title", int(68 * s)), C.rgb("gold"), stroke=int(4 * s), stroke_fill=(0, 0, 0))
+    pad = int(20 * s)
+    sw, sh = stamp_t.width + pad * 2, stamp_t.height + pad * 2
+    stamp = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(stamp)
+    sd.rounded_rectangle([4, 4, sw - 5, sh - 5], radius=int(16 * s),
+                         fill=C.rgb("navy_light") + (245,), outline=C.rgb("gold") + (255,), width=max(4, int(7 * s)))
+    stamp.alpha_composite(stamp_t, (pad, pad))
+    p = E.ease_out_cubic(min(1.0, t / 0.35))
+    sc = 1.25 - 0.25 * p
+    stamp = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
+    place(frame, stamp, W * 0.34, H * 0.22)
+
+    # "Next case:" line from packaging.json (or brand default), kept strictly inside x < 0.58 * W
+    next_case = "Watch the next breakdown on the right"
+    pkg_p = proj.dir / "packaging.json"
+    if pkg_p.is_file():
+        try:
+            pkg = json.loads(pkg_p.read_text(encoding="utf-8"))
+            if pkg.get("next_case"):
+                next_case = str(pkg["next_case"]).strip()
+        except Exception:
+            pass
+    nf = font("title_bold", int(36 * s))
+    nlines = wrap(f"Next case: {next_case}", nf, int(W * 0.30))[:3]
+    n_img = render_lines(nlines, nf, C.rgb("white"), stroke=int(3 * s), stroke_fill=(0, 0, 0), align="left")
+    frame.paste(n_img, (int(W * 0.31), int(H * 0.42)), n_img)
+
+    # Right 40% (x >= 0.60 * W) stays completely clean navy for YouTube end-screen video + subscribe widgets
+    return frame
+
+
+def inject_brand_bookends(
+    proj,
+    scenes: list[dict],
+    timings: list[dict],
+    voice,
+    captions=None,
+    sr: int = 48000,
+) -> tuple[list[dict], list[dict], Any]:
+    """For multi-section long videos, inject 2.5s Case-file intro after Hook and 6.0s Case-closed outro at end."""
+    import numpy as np
+
+    if proj.data.get("format", "long") != "long" or len(proj.sections) < 2 or not scenes:
+        return scenes, timings, voice
+    if any(sc.get("type") == "case_intro" for sc in scenes):
+        return scenes, timings, voice
+
+    first_sid = proj.sections[0]["id"]
+    hook_last_idx = -1
+    for i, sc in enumerate(scenes):
+        if sc.get("section") == first_sid:
+            hook_last_idx = i
+
+    new_scenes = list(scenes)
+    new_timings = [dict(tm) for tm in timings]
+    new_voice = voice
+
+    # 1. Insert 2.5s Case-file intro right after Hook section
+    if 0 <= hook_last_idx < len(new_scenes) - 1:
+        split_t = float(new_timings[hook_last_idx]["end"])
+        intro_dur = INTRO_DURATION_S
+        intro_sc = {
+            "id": "sc_case_intro",
+            "section": first_sid,
+            "line": "",
+            "type": "case_intro",
+            "motion": "none",
+            "sfx": "ding",
+            "transition": "cut",
+        }
+        intro_tm = {"id": "sc_case_intro", "start": round(split_t, 3), "end": round(split_t + intro_dur, 3)}
+        new_scenes.insert(hook_last_idx + 1, intro_sc)
+        shifted = [dict(tm) for tm in new_timings[:hook_last_idx + 1]] + [intro_tm]
+        for tm in new_timings[hook_last_idx + 1:]:
+            shifted.append({
+                "id": tm["id"],
+                "start": round(float(tm["start"]) + intro_dur, 3),
+                "end": round(float(tm["end"]) + intro_dur, 3),
+            })
+        new_timings = shifted
+
+        # Splice matching silence into voice array at split_t
+        if new_voice is not None and len(new_voice) > 0:
+            idx_samp = min(len(new_voice), max(0, int(round(split_t * sr))))
+            gap = np.zeros(int(round(intro_dur * sr)), dtype=np.float32)
+            new_voice = np.concatenate([new_voice[:idx_samp], gap, new_voice[idx_samp:]])
+
+        # Shift caption timestamps after split_t
+        if captions is not None and hasattr(captions, "shift_after"):
+            captions.shift_after(split_t, intro_dur)
+
+    # 2. Replace trailing subscribe/outro title card or append 6.0s Case-closed outro
+    last_sc = new_scenes[-1]
+    last_txt = (str(last_sc.get("text", "")) + " " + str(last_sc.get("line", ""))).lower()
+    is_old_outro = last_sc.get("type") == "title" and any(k in last_txt for k in ("subscribe", "behind the billions"))
+    if is_old_outro:
+        st_t = float(new_timings[-1]["start"])
+        new_scenes[-1] = {
+            "id": "sc_case_outro",
+            "section": last_sc.get("section", proj.sections[-1]["id"]),
+            "line": last_sc.get("line", ""),
+            "type": "case_outro",
+            "motion": "none",
+            "sfx": "ding",
+            "transition": "cut",
+        }
+        new_timings[-1] = {"id": "sc_case_outro", "start": round(st_t, 3), "end": round(max(float(new_timings[-1]["end"]), st_t + OUTRO_DURATION_S), 3)}
+    else:
+        end_t = float(new_timings[-1]["end"])
+        new_scenes.append({
+            "id": "sc_case_outro",
+            "section": proj.sections[-1]["id"],
+            "line": "",
+            "type": "case_outro",
+            "motion": "none",
+            "sfx": "ding",
+            "transition": "cut",
+        })
+        new_timings.append({"id": "sc_case_outro", "start": round(end_t, 3), "end": round(end_t + OUTRO_DURATION_S, 3)})
+
+    return new_scenes, new_timings, new_voice

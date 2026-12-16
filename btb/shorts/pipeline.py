@@ -196,17 +196,34 @@ def pick_shorts(slug: str, dry_run: bool = False, root: Path | None = None,
 
 
 def _build_hook_banner(text: str, W: int, H: int) -> Image.Image:
-    """Bold top hook badge inside the vertical safe zone (x <= 0.84*W, top 12%)."""
-    max_w = int(W * 0.76)
-    f = fit_font(text, "title", max_w, int(W * 0.056), int(W * 0.032))
+    """Bold top hook badge inside the vertical safe zone (9-17% H) with Detective Buck head icon."""
+    from .. import brand_assets as BA
+
+    max_w = int(W * 0.72)
+    f = fit_font(text, "title", max_w - int(W * 0.11), int(W * 0.052), int(W * 0.028))
     txt_img = render_text(text, f, C.rgb("navy"), stroke=0)
-    pad_x, pad_y = int(W * 0.035), int(H * 0.012)
-    bw, bh = txt_img.width + pad_x * 2, txt_img.height + pad_y * 2
+    pad_x, pad_y = int(W * 0.028), int(H * 0.011)
+    icon = None
+    icon_gap = 0
+    try:
+        bp = BA.ensure_bug_head()
+        ih = max(44, min(int(H * 0.062), txt_img.height + pad_y * 2))
+        icon = Image.open(bp).convert("RGBA").resize((ih, ih), Image.LANCZOS)
+        icon_gap = int(W * 0.018)
+    except Exception:
+        icon = None
+
+    bw = txt_img.width + pad_x * 2 + (icon.width + icon_gap if icon else 0)
+    bh = max(txt_img.height + pad_y * 2, (icon.height + 8 if icon else 0))
     card = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(card)
-    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=int(bh * 0.35),
+    d.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=int(bh * 0.45),
                         fill=C.rgb("gold") + (255,), outline=(0, 0, 0, 255), width=max(3, int(W * 0.005)))
-    card.alpha_composite(txt_img, (pad_x, pad_y))
+    cur_x = pad_x
+    if icon is not None:
+        card.alpha_composite(icon, (cur_x, (bh - icon.height) // 2))
+        cur_x += icon.width + icon_gap
+    card.alpha_composite(txt_img, (cur_x, (bh - txt_img.height) // 2))
     return card
 
 

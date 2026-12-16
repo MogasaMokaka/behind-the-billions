@@ -8,6 +8,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from .. import brand_assets as BA
 from .. import config as C
 from ..audio.io import ffmpeg_exe
 from . import easing as E
@@ -29,6 +30,27 @@ class FrameSource:
         self.cache: dict[int, object] = {}
         self.placeholders: set[str] = set()
         self.total = timings[-1]["end"] if timings else 0.0
+        # Step 9 corner bug: top-right, ~7% of frame width, 70% opacity, long videos only (not Shorts)
+        self.bug_opacity = 0.70
+        self.bug_img: Image.Image | None = None
+        self.bug_box: tuple[int, int, int, int] | None = None
+        if W > H:
+            try:
+                bp = BA.ensure_bug_head()
+                raw_bug = Image.open(bp).convert("RGBA")
+                bw = max(24, int(round(W * 0.07)))
+                bh = max(24, int(round(raw_bug.height * bw / max(1, raw_bug.width))))
+                bug = raw_bug.resize((bw, bh), Image.LANCZOS)
+                r, g, b, a = bug.split()
+                a = a.point(lambda v: int(round(v * self.bug_opacity)))
+                self.bug_img = Image.merge("RGBA", (r, g, b, a))
+                margin = max(16, int(round(W * 0.02)))
+                bx1 = W - margin - bw
+                by1 = margin
+                self.bug_box = (bx1, by1, bx1 + bw, by1 + bh)
+            except Exception:
+                self.bug_img = None
+                self.bug_box = None
 
     def renderer(self, i: int):
         r = self.cache.get(i)
@@ -68,6 +90,10 @@ class FrameSource:
             img = img.resize((self.W, self.H))
         if img.mode != "RGB":
             img = img.convert("RGB")
+        # Corner bug on every non-mascot scene in long videos (never during intro/outro or Shorts)
+        sc_type = self.scenes[i].get("type", "")
+        if self.bug_img is not None and self.bug_box is not None and sc_type not in ("mascot", "case_intro", "case_outro"):
+            img.paste(self.bug_img, (self.bug_box[0], self.bug_box[1]), self.bug_img)
         if self.captions is not None:
             self.captions.overlay(img, t)
         return img

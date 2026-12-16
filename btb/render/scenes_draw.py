@@ -408,9 +408,22 @@ class TitleScene(SceneRenderer):
         return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
+class CaseIntroScene(SceneRenderer):
+    def frame(self, t):
+        from .. import brand_assets as BA
+        return BA.draw_case_intro_frame(self.proj, self.W, self.H, t, dur=self.dur)
+
+
+class CaseOutroScene(SceneRenderer):
+    def frame(self, t):
+        from .. import brand_assets as BA
+        return BA.draw_case_outro_frame(self.proj, self.W, self.H, t, dur=self.dur)
+
+
 RENDERERS = {
     "mascot": MascotScene, "image": ImageScene, "chart": ChartScene,
     "bignumber": BigNumberScene, "compare": CompareScene, "title": TitleScene,
+    "case_intro": CaseIntroScene, "case_outro": CaseOutroScene,
 }
 
 

@@ -192,14 +192,29 @@ def validate(data) -> list[str]:
 
 
 def validate_warnings(data: dict) -> list[str]:
-    """Return non-fatal validator warnings (e.g. numeric scenes missing fact_ids)."""
+    """Return non-fatal validator warnings (numeric scenes missing fact_ids, mascot coverage)."""
     from . import gates
     if not isinstance(data, dict):
         return []
     scenes = data.get("scenes")
     if not isinstance(scenes, list):
         return []
-    return gates.scene_fact_warnings(scenes)
+    warns = list(gates.scene_fact_warnings(scenes))
+
+    # Step 9 coverage check: warn if any section has no mascot scene or mascot < 25% of scenes
+    if scenes:
+        mascot_count = sum(1 for sc in scenes if isinstance(sc, dict) and sc.get("type") == "mascot")
+        if (mascot_count / len(scenes)) < 0.25:
+            warns.append(f"Mascot coverage low: {mascot_count}/{len(scenes)} scenes ({mascot_count*100//len(scenes)}% < 25%)")
+        sections = data.get("sections") or []
+        for sec in sections:
+            if not isinstance(sec, dict) or not sec.get("id"):
+                continue
+            sid = sec["id"]
+            sec_scenes = [sc for sc in scenes if isinstance(sc, dict) and sc.get("section") == sid]
+            if sec_scenes and not any(sc.get("type") == "mascot" for sc in sec_scenes):
+                warns.append(f"Section {sid} ({sec.get('name', sid)}) has no mascot scene")
+    return warns
 
 
 def asset_refs(sc: dict) -> list[tuple[str, str]]:
