@@ -1,0 +1,52 @@
+{
+  "slug": "ryanair-ep3",
+  "episode": 3,
+  "playlist": "Case Files",
+  "next_case": "How Duolingo Makes Money From a Free App",
+  "titles": [
+    "How Ryanair Makes Money With €20 Flights | Case #003",
+    "Ryanair Loses Money on Your Ticket. Here's How It Still Wins | Case #003",
+    "Who Really Pays for Your €20 Ryanair Seat? | Case #003",
+    "Ryanair vs Wizz Air: Same Fees, Very Different Profits | Case #003",
+    "The Real Secret Behind Ryanair's Cheap Flights | Case #003"
+  ],
+  "thumbnails": [
+    {
+      "id": "A",
+      "mascot_pose": "mascot/pose_shocked.png",
+      "object": "a small blue cabin suitcase with a big blank gold price tag",
+      "text": "WHO PAYS FOR €20?",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "a quiet airport apron at dusk with a parked budget jet, navy tones, nothing in the center"
+    },
+    {
+      "id": "B",
+      "mascot_pose": "mascot/pose_smug.png",
+      "object": "a gold piggy bank shaped like a small airplane",
+      "text": "FEES = PROFIT?",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "a deep navy sky with soft clouds and a distant airplane, nothing in the center"
+    },
+    {
+      "id": "C",
+      "mascot_pose": "mascot/pose_investigating.png",
+      "object": "a blank boarding pass under a big magnifying glass",
+      "text": "RYANAIR'S SECRET",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "a long empty runway with lights at night, navy and gold tones, nothing in the center"
+    }
+  ],
+  "description": "Case #003 of Behind the Billions — Detective Buck investigates how Ryanair makes money with €20 flights.\n\nThe average Ryanair ticket doesn't even cover the cost of flying you, yet Ryanair made about €2 billion in profit. We open Ryanair's 2026 Annual Report to see where the money comes from, why extra fees are the profit, and why low costs are the real secret.\n\nNote: This video is for business education and informational purposes only. It is based on public filings and is not financial or investment advice.",
+  "tags": [
+    "Ryanair",
+    "how Ryanair makes money",
+    "budget airlines",
+    "airline business model",
+    "Wizz Air",
+    "business breakdown",
+    "Behind the Billions"
+  ]
+}

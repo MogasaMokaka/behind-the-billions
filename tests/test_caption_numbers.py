@@ -81,3 +81,15 @@ def test_spoken_prices_dollars_and_cents():
     # TTS speaks .99 prices naturally ("twelve ninety-nine")
     assert speech_text("Since February 2026, it costs $12.99.") == "Since February 2026, it costs twelve ninety-nine."
     assert speech_text("Since February 2026, it costs twelve ninety-nine.") == "Since February 2026, it costs twelve ninety-nine."
+
+
+def test_euro_amounts_display_with_euro_sign():
+    from btb.captions.numbers import display_tokens
+
+    def show(s):
+        w = [{"word": x, "start": i, "end": i + 1} for i, x in enumerate(s.split())]
+        return " ".join(t["word"] for t in display_tokens(w))
+
+    assert show("about fifteen point five billion euros.") == "about €15.5 billion."
+    assert show("spent about twenty-four euros on bags.") == "spent about €24 on bags."
+    assert show("about nineteen point four billion dollars.") == "about $19.4 billion."

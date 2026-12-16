@@ -64,7 +64,7 @@ def _parse_compound_ordinal(core: str) -> int | None:
             return TENS[parts[0]] + ORDINAL_LOW[parts[1]]
     return None
 UNIT_WORDS = {
-    "dollar", "dollars", "cent", "cents", "percent",
+    "dollar", "dollars", "euro", "euros", "cent", "cents", "percent",
     "thousand", "million", "billion", "trillion",
     "day", "days", "hour", "hours", "year", "years",
     "store", "stores", "member", "members", "item", "items",
@@ -284,11 +284,12 @@ def display_tokens(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 # Check trailing unit / currency word
                 next_core = cores[j] if (j < n and not parsed[j - 1][2]) else ""
 
-                # Case A: "... [scale] dollar(s)" -> "$303 billion" or "$33"
-                if next_core in ("dollar", "dollars"):
+                # Case A: "... [scale] dollar(s)/euro(s)" -> "$303 billion", "$33", "€15.5 billion", "€24"
+                if next_core in ("dollar", "dollars", "euro", "euros"):
                     end_p = parsed[j][2]
                     num_s = _fmt_num(val, is_dec)
-                    disp = f"${num_s} {scale_word}" if scale_word else f"${num_s}"
+                    sym = "€" if next_core.startswith("euro") else "$"
+                    disp = f"{sym}{num_s} {scale_word}" if scale_word else f"{sym}{num_s}"
                     out.append({
                         "word": f"{lead_p}{disp}{end_p}",
                         "start": words[i]["start"],
