@@ -8,6 +8,7 @@
 
 export interface Env {
   DB: D1Database;
+  AI: any;
   TELEGRAM_BOT_TOKEN: string;
   OWNER_CHAT_ID: string;
   WEBHOOK_SECRET: string;
@@ -18,6 +19,35 @@ export interface Env {
 
 const PC_ONLINE_WINDOW_MS = 2 * 60 * 1000;      // < 2 minutes = online
 const STALE_JOB_WINDOW_MS = 30 * 60 * 1000;     // 30 minutes without heartbeat -> re-queue
+const DAILY_NEURON_SAFETY_CAP = 9000;           // safety cap under 10,000 free daily neurons
+
+function todayNeuronKey(): string {
+  return `neurons_${new Date().toISOString().slice(0, 10)}`;
+}
+
+function estimateImageNeurons(model: string, width: number, height: number, steps: number): number {
+  const tiles = Math.max(1, (width * height) / (512 * 512));
+  const low = model.toLowerCase();
+  if (low.includes("flux-2-klein-4b")) return Math.ceil(tiles * 26.05);
+  if (low.includes("flux-2-klein-9b")) return Math.ceil(tiles * 58.0);
+  if (low.includes("flux-1-schnell")) return Math.ceil(tiles * (4.8 + 9.6 * Math.max(1, steps || 8)));
+  return Math.ceil(tiles * 40.0);
+}
+
+async function getNeuronsUsedToday(env: Env): Promise<number> {
+  const row = await env.DB.prepare("SELECT value FROM state WHERE key = ?").bind(todayNeuronKey()).first<{ value: string }>();
+  return Number(row?.value || 0) || 0;
+}
+
+async function addNeuronsUsedToday(env: Env, delta: number): Promise<number> {
+  const key = todayNeuronKey();
+  const cur = await getNeuronsUsedToday(env);
+  const next = cur + Math.max(0, Math.round(delta));
+  await env.DB.prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind(key, String(next))
+    .run();
+  return next;
+}
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -214,6 +244,9 @@ async function handleStatus(env: Env, chatId: string): Promise<void> {
     ? `🟢 PC Worker: ONLINE (last seen ${hb.lastSeen})`
     : `🔴 PC Worker: OFFLINE (${hb.lastSeen ? `last seen ${hb.lastSeen}` : "never seen"})`;
   const bufLine = `📦 Ready buffer: ${bufRow?.value ?? "?"}/3`;
+  const usedNeurons = await getNeuronsUsedToday(env);
+  const leftNeurons = Math.max(0, 10000 - usedNeurons);
+  const neuronLine = `⚡ AI neurons today: ${usedNeurons} / 10,000 (${leftNeurons} left, cap ${DAILY_NEURON_SAFETY_CAP})`;
   const jobLines = (jobs.results || []).map((j) => {
     const icon = j.status === "done" ? "✅" : j.status === "failed" ? "❌" : j.status === "running" ? "⏳" : "📋";
     return `${icon} #${j.id} /${j.command}${j.args ? " " + j.args : ""} (${j.status})`;
@@ -222,6 +255,7 @@ async function handleStatus(env: Env, chatId: string): Promise<void> {
     "🤖 Behind the Billions — 24/7 Cloud Bot",
     pcLine,
     bufLine,
+    neuronLine,
     "",
     "Last 5 jobs:",
     ...(jobLines.length ? jobLines : ["(none yet)"]),
@@ -315,6 +349,7 @@ async function handleTelegramUpdate(env: Env, update: any): Promise<void> {
       "• /release <slug> <youtube_url> <YYYY-MM-DD> <HH:MM>\n" +
       "• /unrelease <slug>\n\n" +
       "PC jobs (auto-queued if PC is offline):\n" +
+      "• /autoimages <slug>, /reimage <slug> IMGxx [note]\n" +
       "• /pullimages <slug>, /usescript <slug>, /render <slug>, /thumbs <slug>, /build <slug>, /clean <slug>"
     );
     return;
@@ -483,6 +518,88 @@ export default {
           await sendText(env, env.OWNER_CHAT_ID, String(body.text));
         }
         return Response.json({ ok: true });
+      }
+
+      if (request.method === "POST" && path === "/pc/image") {
+        const body = (await request.json().catch(() => ({}))) as {
+          model?: string; prompt?: string; width?: number; height?: number; steps?: number; seed?: number;
+        };
+        const model = String(body.model || "@cf/black-forest-labs/flux-2-klein-4b").trim();
+        const prompt = String(body.prompt || "").trim();
+        const width = Math.max(256, Math.min(2048, Number(body.width || 1536)));
+        const height = Math.max(256, Math.min(2048, Number(body.height || 864)));
+        const steps = Math.max(1, Math.min(8, Number(body.steps || 4)));
+        const seed = typeof body.seed === "number" ? Math.floor(body.seed) : undefined;
+        if (!prompt) {
+          return Response.json({ ok: false, error: "prompt is required" }, { status: 400 });
+        }
+
+        const est = estimateImageNeurons(model, width, height, steps);
+        const used = await getNeuronsUsedToday(env);
+        if (used + est > DAILY_NEURON_SAFETY_CAP) {
+          return Response.json(
+            {
+              ok: false,
+              error: `Daily neuron safety cap reached (${used} + ${est} > ${DAILY_NEURON_SAFETY_CAP}). Resets 00:00 UTC.`,
+              neurons_used: used,
+              neurons_est: est,
+              neurons_limit: DAILY_NEURON_SAFETY_CAP,
+            },
+            { status: 429 }
+          );
+        }
+
+        let aiRes: any;
+        try {
+          if (model.toLowerCase().includes("flux-2")) {
+            const form = new FormData();
+            form.append("prompt", prompt);
+            form.append("width", String(width));
+            form.append("height", String(height));
+            const formResp = new Response(form);
+            const ct = formResp.headers.get("content-type") || "multipart/form-data";
+            aiRes = await env.AI.run(model, {
+              multipart: {
+                body: formResp.body,
+                contentType: ct,
+              },
+            });
+          } else {
+            const payload: Record<string, unknown> = { prompt, num_steps: steps };
+            if (seed !== undefined) payload.seed = seed;
+            aiRes = await env.AI.run(model, payload);
+          }
+        } catch (aiErr: any) {
+          return Response.json(
+            { ok: false, error: `Workers AI error (${model}): ${aiErr?.message || String(aiErr)}` },
+            { status: 502 }
+          );
+        }
+
+        const newTotal = await addNeuronsUsedToday(env, est);
+        let bytes: Uint8Array;
+        if (aiRes && typeof aiRes === "object" && typeof aiRes.image === "string") {
+          const bin = atob(aiRes.image);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else if (aiRes instanceof Uint8Array) {
+          bytes = aiRes;
+        } else if (aiRes instanceof ReadableStream) {
+          bytes = new Uint8Array(await new Response(aiRes).arrayBuffer());
+        } else {
+          return Response.json({ ok: false, error: "Unexpected Workers AI response format" }, { status: 502 });
+        }
+
+        const isJpeg = bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xd8;
+        return new Response(bytes, {
+          status: 200,
+          headers: {
+            "Content-Type": isJpeg ? "image/jpeg" : "image/png",
+            "X-Neurons-Est": String(est),
+            "X-Neurons-Used": String(newTotal),
+            "X-Neurons-Limit": String(DAILY_NEURON_SAFETY_CAP),
+          },
+        });
       }
 
       return new Response("Not Found", { status: 404 });

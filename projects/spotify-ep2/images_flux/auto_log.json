@@ -1,0 +1,227 @@
+{
+  "slug": "spotify-ep2",
+  "model": "@cf/black-forest-labs/flux-2-klein-4b",
+  "seed": 478752422,
+  "elapsed_s": 109.5,
+  "total_neurons_est": 2295,
+  "neurons_used_today": 2532,
+  "saved_to_flux_dir": true,
+  "images": [
+    {
+      "filename": "IMG01.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG01.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 369,
+      "redone": null
+    },
+    {
+      "filename": "IMG02.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG02.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 501,
+      "redone": null
+    },
+    {
+      "filename": "IMG03.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG03.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 633,
+      "redone": null
+    },
+    {
+      "filename": "IMG04.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG04.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 765,
+      "redone": null
+    },
+    {
+      "filename": "IMG05.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG05.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 897,
+      "redone": null
+    },
+    {
+      "filename": "IMG06.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG06.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1029,
+      "redone": null
+    },
+    {
+      "filename": "IMG07.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG07.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1161,
+      "redone": null
+    },
+    {
+      "filename": "IMG08.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG08.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1293,
+      "redone": null
+    },
+    {
+      "filename": "IMG09.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG09.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1425,
+      "redone": null
+    },
+    {
+      "filename": "IMG10.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG10.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1557,
+      "redone": null
+    },
+    {
+      "filename": "IMG11.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG11.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1689,
+      "redone": null
+    },
+    {
+      "filename": "IMG12.png",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\IMG12.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 1821,
+      "redone": null
+    },
+    {
+      "filename": "thumb_obj_A.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_obj_A.PNG",
+      "size": [
+        566,
+        708
+      ],
+      "seed": 478752422,
+      "neurons_est": 105,
+      "neurons_used_today": 1926,
+      "redone": null
+    },
+    {
+      "filename": "thumb_bg_A.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_bg_A.PNG",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 2058,
+      "redone": null
+    },
+    {
+      "filename": "thumb_obj_B.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_obj_B.PNG",
+      "size": [
+        950,
+        476
+      ],
+      "seed": 478752422,
+      "neurons_est": 105,
+      "neurons_used_today": 2163,
+      "redone": null
+    },
+    {
+      "filename": "thumb_bg_B.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_bg_B.PNG",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 2295,
+      "redone": null
+    },
+    {
+      "filename": "thumb_obj_C.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_obj_C.PNG",
+      "size": [
+        667,
+        785
+      ],
+      "seed": 478752422,
+      "neurons_est": 105,
+      "neurons_used_today": 2400,
+      "redone": null
+    },
+    {
+      "filename": "thumb_bg_C.PNG",
+      "dest": "C:\\Users\\mokaka\\behind-the billions\\projects\\spotify-ep2\\images_flux\\thumb_bg_C.PNG",
+      "size": [
+        1920,
+        1080
+      ],
+      "seed": 478752422,
+      "neurons_est": 132,
+      "neurons_used_today": 2532,
+      "redone": null
+    }
+  ]
+}

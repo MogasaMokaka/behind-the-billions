@@ -31,6 +31,7 @@ assets/fonts/*-VF.ttf
 *.onnx
 .cache/
 .wrangler/
+tools/
 logs/
 
 # OS

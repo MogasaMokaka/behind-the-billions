@@ -154,9 +154,12 @@ def build_parser() -> argparse.ArgumentParser:
     cl.add_argument("--yes", action="store_true", help="skip interactive confirmation")
     _add_dry(cl)
 
-    im = sub.add_parser("images", help="pull Gemini-generated images from Google Drive Inbox/<slug>/")
-    im.add_argument("action", choices=["pull"])
+    im = sub.add_parser("images", help="pull Gemini images from Drive Inbox or auto-generate via Workers AI FLUX")
+    im.add_argument("action", choices=["pull", "auto", "redo"])
     im.add_argument("slug")
+    im.add_argument("target", nargs="?", default=None, help="target image name for redo (e.g. IMG05)")
+    im.add_argument("note", nargs="*", help="optional redo note")
+    im.add_argument("--only", default=None, help="comma-separated subset for auto (e.g. IMG01,thumb_obj_A)")
     _add_dry(im)
 
     rl = sub.add_parser("release", help="build release pack or post due releases to Telegram channel")
@@ -364,13 +367,29 @@ def main(argv: list[str] | None = None) -> int:
         print(orchestrator.clean_project(args.slug, confirmed=confirmed))
         return 0
     if args.command == "images":
-        from . import drive as DRV
         if args.action == "pull":
+            from . import drive as DRV
             res = DRV.pull_inbox_images(args.slug)
             print(res["message"])
             if res.get("unmatched"):
                 print("Unmatched files (rename or send in Telegram):", ", ".join(res["unmatched"]))
             return 0 if res.get("ok") else 1
+        if args.action == "auto":
+            from . import images_auto as IA
+            only = [x.strip() for x in args.only.split(",") if x.strip()] if getattr(args, "only", None) else None
+            res = IA.run_auto_images(args.slug, only=only)
+            print(f"Auto-images for {args.slug}: {res['count']} image(s), ~{res['total_neurons_est']} neurons "
+                  f"(today: {res['neurons_used_today']}/10000) in {res['elapsed_s']}s -> {res['contact_sheet']}")
+            return 0
+        if args.action == "redo":
+            from . import images_auto as IA
+            if not args.target:
+                print("Specify an image name: python -m btb images redo <slug> IMG05 [note]")
+                return 2
+            note = " ".join(args.note or []).strip()
+            res = IA.run_auto_images(args.slug, only=[args.target], extra_note=note, seed_offset=int(time.time()) % 997 + 1)
+            print(f"Redone {args.target} for {args.slug}: ~{res['total_neurons_est']} neurons")
+            return 0
     if args.command == "release":
         from . import release as REL
         if args.action == "pack":

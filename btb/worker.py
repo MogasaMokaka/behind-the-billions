@@ -124,6 +124,24 @@ def execute_job(
                 asyncio.run(_send_photo_tg(Path(sheet), msg))
             return ("done" if res.get("ok") else "failed"), msg
 
+        if cmd == "autoimages":
+            if not slug:
+                return "failed", "Missing slug: /autoimages <slug>"
+            _note(f"⏳ Job #{jid} started: generating FLUX images for '{slug}'...")
+            from . import images_auto as IA
+            res = IA.run_auto_images(slug, root=root, send_telegram=send_media)
+            return "done", f"Generated {res['count']} FLUX images for '{slug}' (~{res['total_neurons_est']} neurons, today {res['neurons_used_today']}/10,000)."
+
+        if cmd == "reimage":
+            if len(parts) < 2:
+                return "failed", "Usage: /reimage <slug> <IMGxx> [note]"
+            target_img = parts[1]
+            note = " ".join(parts[2:]).strip()
+            _note(f"⏳ Job #{jid} started: redoing {target_img} for '{slug}'...")
+            from . import images_auto as IA
+            res = IA.run_auto_images(slug, only=[target_img], extra_note=note, seed_offset=int(time.time()) % 997 + 1, root=root, send_telegram=send_media)
+            return "done", f"Redone {target_img} for '{slug}' (~{res['total_neurons_est']} neurons)."
+
         if cmd == "usescript":
             if not slug:
                 return "failed", "Missing slug: /usescript <slug>"
@@ -178,6 +196,25 @@ def execute_job(
                 from .thumbs import logo as LOGO
                 LOGO.set_logo_approved(lslug, approved=(action == "logo_ok"), root=root)
                 return "done", f"Logo for '{lslug}' marked {'approved' if action == 'logo_ok' else 'rejected'}."
+            if data.startswith("flux_use_all:"):
+                fslug = data.split(":", 1)[1].strip()
+                pdir = (root or C.PROJECTS) / fslug
+                fdir = pdir / "images_flux"
+                if fdir.is_dir():
+                    import shutil
+                    for fp in fdir.glob("*.png"):
+                        sub = "thumbs_src" if fp.name.lower().startswith("thumb_") else "images"
+                        (pdir / sub).mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(fp, pdir / sub / fp.name)
+                return "done", f"Approved all FLUX images for '{fslug}' ✅"
+            if data.startswith("flux_redo:"):
+                _, fslug, flbl = data.split(":", 2)
+                from . import images_auto as IA
+                res = IA.run_auto_images(fslug, only=[flbl], seed_offset=int(time.time()) % 997 + 1, root=root, send_telegram=send_media)
+                return "done", f"Redone {flbl} for '{fslug}' (~{res['total_neurons_est']} neurons)."
+            if data.startswith("flux_note:"):
+                fslug = data.split(":", 1)[1].strip()
+                return "done", f"Send `/reimage {fslug} IMG05 <your note>` to redo any image with custom changes."
             return "done", f"Recorded button action: {data}"
 
         return "failed", f"Unsupported PC command '/{cmd}'."

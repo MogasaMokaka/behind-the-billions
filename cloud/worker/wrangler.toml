@@ -9,3 +9,7 @@ GITHUB_REPO = "MogasaMokaka/behind-the-billions"
 binding = "DB"
 database_name = "btb-bot-db"
 database_id = "4ec75dba-ae2d-4f02-b3d9-9b0652e59fdf"
+
+[ai]
+binding = "AI"
+
