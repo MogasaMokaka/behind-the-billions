@@ -11,11 +11,12 @@ A YouTube + TikTok channel called **Behind the Billions** that explains how comp
 This repo is the **video pipeline**: it turns a topic into a finished 10–15 minute 16:9 video,
 3–4 vertical Shorts, captions, thumbnails, titles and a description. Jaqcus uploads by hand.
 
-**Hybrid mode (current):**
-- Automated: topic ideas, research notes, script, scene list, charts, rendering, audio cleanup,
-  captions, Shorts, thumbnails layout, titles, descriptions.
-- Jaqcus does: picks topic, checks numbers, records voice (per section), generates images in the
-  Gemini app from the prompt list the pipeline gives him, watches the final video, uploads.
+**Hybrid mode (current standard workflow):**
+- **Research & Script:** Gemini Pro Deep Research export (`/import <slug>` / `btb research-import`) → **Claude writes the script** (`projects/<slug>/script_claude_vN.md` + `FACT_CHECK.md`) → `/usescript <slug>` (`btb script-import`) builds scenes, image prompts, packaging, and `RECORD_ME.md`. (Gemini `script` remains available as a backup when Claude isn't available.)
+- Automated: topic ideas, scene list, charts, rendering, audio cleanup,
+  captions, Shorts, thumbnails layout, official logo fetch, titles, descriptions.
+- Jaqcus does: picks topic, exports Deep Research, ticks facts, records real voice (per section), generates cartoon images in the
+  Gemini app from `image_prompts.md`, approves logo, watches the final video, uploads.
 - Telegram bot = Jaqcus's control panel.
 
 ## 2. Machine and environment

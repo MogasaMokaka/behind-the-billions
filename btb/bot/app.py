@@ -39,6 +39,7 @@ HELP_TEXT = (
     "/projects — list all projects\n"
     "/resume <slug> — switch to and resume a project\n"
     "/import <slug> — import a Gemini Deep Research export (.md/.txt/.docx)\n"
+    "/usescript <slug> — load Claude's script_claude_vN.md & build scenes/prompts/packaging\n"
     "/logo <slug> [company] — fetch official logo from Wikidata/Commons or upload PNG/SVG\n"
     "/skipimages — continue with branded placeholders for missing images\n"
     "/buffer — list finished-but-unpublished videos\n"
@@ -278,6 +279,36 @@ class BotController:
         await update.effective_message.reply_text(
             f"Ready to import Deep Research for '{slug}'. Send the `.md`, `.txt`, or `.docx` file now."
         )
+
+    async def cmd_usescript(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        args = getattr(context, "args", []) or []
+        slug = args[0].strip() if args else (ST.get_active_slug() or "")
+        if not slug:
+            await update.effective_message.reply_text("Usage: /usescript <slug>")
+            return
+        ST.set_active_slug(slug)
+        await update.effective_message.reply_text(f"Importing Claude's script for '{slug}' and building scenes, image prompts & packaging...")
+        self._spawn(
+            f"usescript:{slug}",
+            self._run_usescript_flow(update.effective_chat.id, context.bot, slug),
+            update.effective_chat.id,
+            context.bot,
+        )
+
+    async def _run_usescript_flow(self, chat_id: int, bot, slug: str) -> None:
+        from .. import script_import as SI
+        res = await asyncio.to_thread(SI.import_claude_script, slug, root=self.root, run_chain=True, dry_run=self.dry_run, allow_unverified=True)
+        ST.mark_stage(slug, "scripted", root=self.root, topic=res["title"])
+        await bot.send_message(
+            chat_id=chat_id,
+            text=(
+                f"Loaded `{res['source_file']}` ✅ ({res['sections_count']} sections, {res['total_words']} words, "
+                f"Flesch {res['flesch']}).\nBuilt {res.get('scenes_count', 0)} scenes + image_prompts.md + packaging.json."
+            ),
+        )
+        await self._send_script_check(chat_id, bot, slug)
 
     async def cmd_logo(self, update, context) -> None:
         if not self._allowed(update):
@@ -538,6 +569,17 @@ class BotController:
             await context.bot.send_message(chat_id=chat_id, text=f"Logo for '{slug}': {status}")
             return
 
+        if data.startswith("gemini_script:"):
+            slug = data.split(":", 1)[1]
+            await q.edit_message_text(f"Generating Gemini backup script + scenes for '{slug}'...")
+            self._spawn(
+                f"regen:{slug}",
+                self._regen_script(chat_id, context.bot, slug),
+                chat_id,
+                context.bot,
+            )
+            return
+
         if data.startswith("logo_pick:"):
             _, slug, qid = data.split(":", 2)
             from telegram import InlineKeyboardButton, InlineKeyboardMarkup
@@ -635,6 +677,7 @@ class BotController:
         pa = st_cur.get("pending_action") or {}
         ext_low = Path(fname).suffix.lower()
         if pa.get("type") == "import" and ext_low in {".md", ".txt", ".docx"}:
+            from telegram import InlineKeyboardButton, InlineKeyboardMarkup
             from .. import research_import as RI
             pdir.mkdir(parents=True, exist_ok=True)
             dest = pdir / f"research_deep{ext_low}"
@@ -642,10 +685,13 @@ class BotController:
             await tg_file.download_to_drive(str(dest))
             res = await asyncio.to_thread(RI.import_deep_research, slug, dest, None, self.root)
             ST.mark_stage(slug, "researched", root=self.root, topic=res["topic"], pending_action=None)
+            kb = InlineKeyboardMarkup([[
+                InlineKeyboardButton("⚡ Use Gemini backup script", callback_data=f"gemini_script:{slug}"),
+            ]])
             await msg.reply_text(
-                f"Imported Deep Research for '{slug}' ✅\n"
-                f"Facts mapped: {res['facts_count']} (weak/unconfirmed: {res['weak_source_count']})\n"
-                f"Topic: {res['topic']}"
+                f"Research imported ✅ ({res['facts_count']} facts, {res['weak_source_count']} weak).\n"
+                f"Next: ask Claude to write the script for `{slug}`, then send `/usescript {slug}`.",
+                reply_markup=kb,
             )
             return
 
@@ -739,10 +785,31 @@ class BotController:
             for chunk in H.chunk_text(txt):
                 await bot.send_message(chat_id=chat_id, text=chunk)
 
+        # Prefer Claude's FACT_CHECK.md table when present; else send raw facts.json list
+        from .. import script_import as SI
+        fc_rows = SI.parse_fact_check_md(pdir)
         facts_path = pdir / "facts.json"
+        facts_by_id: dict[str, dict] = {}
         if facts_path.is_file():
-            facts = json.loads(facts_path.read_text(encoding="utf-8")).get("facts", [])
-            for f in facts:
+            raw_f = json.loads(facts_path.read_text(encoding="utf-8"))
+            flist = raw_f if isinstance(raw_f, list) else raw_f.get("facts", [])
+            facts_by_id = {str(f.get("id", "")).upper(): f for f in flist if isinstance(f, dict) and f.get("id")}
+
+        if fc_rows:
+            for row in fc_rows:
+                fids = row["fact_ids"]
+                primary_fid = fids[0]
+                fobj = facts_by_id.get(primary_fid, {})
+                url = f"\n{fobj['source_url']}" if fobj.get("source_url") else ""
+                note = f"\nNote: {row['note']}" if row.get("note") else ""
+                ftxt = f"{', '.join(fids)}: {row['spoken']}{note}{url}"
+                kb = InlineKeyboardMarkup([[
+                    InlineKeyboardButton("✅ Verified", callback_data=f"fact_ok:{slug}:{primary_fid}"),
+                    InlineKeyboardButton("✏️ Needs fix", callback_data=f"fact_fix:{slug}:{primary_fid}"),
+                ]])
+                await bot.send_message(chat_id=chat_id, text=ftxt, reply_markup=kb)
+        elif facts_path.is_file():
+            for f in facts_by_id.values():
                 fid = f.get("id", "F?")
                 val = f"{f.get('value')} {f.get('unit', '')}".strip()
                 url = f"\n{f['source_url']}" if f.get("source_url") else ""
@@ -945,6 +1012,7 @@ def build_application(token: str, admin_chat_id: int, root: Path | None = None, 
     app.add_handler(CommandHandler("projects", ctrl.cmd_projects))
     app.add_handler(CommandHandler("resume", ctrl.cmd_resume))
     app.add_handler(CommandHandler("import", ctrl.cmd_import))
+    app.add_handler(CommandHandler("usescript", ctrl.cmd_usescript))
     app.add_handler(CommandHandler("logo", ctrl.cmd_logo))
     app.add_handler(CommandHandler("skipimages", ctrl.cmd_skipimages))
     app.add_handler(CommandHandler("cancel", ctrl.cmd_cancel))

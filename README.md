@@ -14,10 +14,10 @@ Automated 2D explainer video pipeline for **Behind the Billions** (YouTube 16:9 
 
 ## Full Weekly Workflow (Jaqcus — Plain Steps)
 
-1. **Start a video from Telegram (`/new`)**
-   - Tap `/new` in `@BehindBillionsBot` on your phone.
-   - Pick one of the 5 business-model ideas (or tap **More ideas**).
-   - The pipeline runs research, plain-English scriptwriting (checked with `textstat` + `config/jargon.yaml`), scene planning (`scenes.json`), image prompts, and titles/thumbnails/description (`packaging.json`).
+1. **Research & Claude Script (Standard Flow)**
+   - Run Deep Research in Gemini Pro, export `.md`/`.docx`, and import via `/import <slug>` (or `python -m btb research-import <slug> <file>`).
+   - Ask Claude to write `projects/<slug>/script_claude_v1.md` (and `FACT_CHECK.md`).
+   - Send `/usescript <slug>` (or `python -m btb script-import <slug>`) — this loads Claude's script without rewriting it, generates `RECORD_ME.md`, scenes, `image_prompts.md`, and `packaging.json`. (Tap **⚡ Use Gemini backup script** if Claude isn't available.)
 2. **Verify numbers & approve the script**
    - Review each section and tap **✅ Verified** or **✏️ Needs fix** on every fact from primary filings (SEC EDGAR / annual reports / World Bank).
    - Tap **✅ Approve script** (or **🔄 Regenerate script**).

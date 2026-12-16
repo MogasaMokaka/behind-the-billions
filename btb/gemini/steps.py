@@ -248,9 +248,19 @@ def _write_script_md(pdir: Path, title: str, sections: list[dict], report: dict)
 
 
 def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
-               client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
-    cli = client or GC.get_client(dry_run=dry_run)
+               client: GC.GeminiClient | GC.DryRunClient | None = None,
+               force: bool = False) -> dict[str, Any]:
     pdir = _proj_dir(slug, root=root)
+    existing_sp = pdir / "script.json"
+    if not force and existing_sp.is_file():
+        try:
+            existing_doc = json.loads(existing_sp.read_text(encoding="utf-8"))
+            if existing_doc.get("source") == "claude":
+                print(f"[script] Skipping Gemini script for '{slug}' — Claude script already imported (use --force to overwrite).")
+                return existing_doc
+        except Exception:
+            pass
+    cli = client or GC.get_client(dry_run=dry_run)
     facts_path = pdir / "facts.json"
     if not facts_path.is_file():
         raise FileNotFoundError(f"facts.json not found at {facts_path}; run research first")
@@ -285,18 +295,24 @@ def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
             sec["id"] = f"s{i:02d}"
         sec["audio"] = f"audio/{sec['id']}.m4a"
 
-    # Plain-language check + single rewrite pass for flagged sections
+    # Plain-language + rounding + length checks (for backup Gemini script)
+    from ..script_import import check_rounding_issues
     report = PL.check_script_sections(sections)
-    if report["flagged_count"] > 0:
+    rounding_hits = check_rounding_issues(sections)
+    if report["flagged_count"] > 0 or (rounding_hits and not dry_run):
         rep_map = {r["id"]: r for r in report["sections"]}
         for sec in sections:
             r = rep_map.get(sec["id"])
-            if r and not r["ok"]:
+            sec_round = [h for h in rounding_hits if h.startswith(f"{sec['id']}:")]
+            probs = list(r["problems"]) if (r and not r["ok"]) else []
+            if sec_round and not dry_run:
+                probs.extend([f"Round this number for speaking: {h}" for h in sec_round])
+            if probs:
                 rw_prompt = PR.render_template("rewrite_plain", {
                     "section_id": sec["id"],
                     "section_name": sec["name"],
                     "original_script": sec["script"],
-                    "problems": "\n".join(f"- {p}" for p in r["problems"]),
+                    "problems": "\n".join(f"- {p}" for p in probs),
                 })
                 try:
                     rw_data, _ = cli.generate_json(rw_prompt, step="rewrite_plain")
@@ -306,13 +322,25 @@ def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
                 except Exception:
                     pass
         report = PL.check_script_sections(sections)
+        rounding_hits = check_rounding_issues(sections)
+
+    length_warnings: list[str] = []
+    if report["total_words"] < 1300 or report["total_words"] > 1900:
+        length_warnings.append(f"⚠️ Word count is {report['total_words']} (target 1,300-1,900 words for 8+ min video)")
+    if len(sections) < 8:
+        length_warnings.append(f"⚠️ Only {len(sections)} sections (target >= 8 sections)")
+    if sections and PL.word_count(sections[0]["script"]) > 22:
+        length_warnings.append(f"⚠️ Hook s01 has {PL.word_count(sections[0]['script'])} words (target <= 22 words)")
 
     script_doc = {
         "slug": slug,
         "topic": topic,
         "title": str(data["title"]).strip(),
+        "source": "gemini",
         "hook_style": str(data.get("hook_style", "")).strip(),
         "structure": str(data.get("structure", "")).strip(),
+        "length_warnings": length_warnings,
+        "rounding_issues": rounding_hits,
         "readability": report,
         "sections": sections,
     }
@@ -740,7 +768,7 @@ def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = N
              allow_unverified: bool = True, force: bool = False) -> dict[str, Any]:
     cli = client or GC.get_client(dry_run=dry_run)
     facts_doc = run_research(slug, topic, dry_run=dry_run, root=root, client=cli, force=force)
-    script_doc = run_script(slug, dry_run=dry_run, root=root, client=cli)
+    script_doc = run_script(slug, dry_run=dry_run, root=root, client=cli, force=force)
     scenes_doc = run_scenes(slug, dry_run=dry_run, root=root, client=cli)
     img_path = run_imageprompts(slug, dry_run=dry_run, root=root, client=cli)
     # Initial draft `make` produces unverified facts before human review; allow_unverified defaults True here,

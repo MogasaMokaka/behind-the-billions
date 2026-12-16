@@ -66,9 +66,16 @@ def build_parser() -> argparse.ArgumentParser:
     ri.add_argument("--topic", default=None, help="override inferred topic")
     _add_dry(ri)
 
-    sc = sub.add_parser("script", help="generate spoken script + readability check")
+    sc = sub.add_parser("script", help="generate spoken script + readability check (backup when Claude script not used)")
     sc.add_argument("slug")
+    sc.add_argument("--force", action="store_true", help="overwrite an imported Claude script")
     _add_dry(sc)
+
+    si = sub.add_parser("script-import", help="import Claude's script_claude_vN.md -> scenes -> imageprompts -> package")
+    si.add_argument("slug")
+    si.add_argument("--no-chain", action="store_true", help="only import script.json + RECORD_ME.md without running scenes/imageprompts/package")
+    si.add_argument("--allow-unverified", action="store_true", default=True, help="allow unverified facts during initial draft packaging")
+    _add_dry(si)
 
     sn = sub.add_parser("scenes", help="generate scenes.json from script + facts")
     sn.add_argument("slug")
@@ -201,9 +208,25 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "script":
         from .gemini import steps
-        doc = steps.run_script(args.slug, dry_run=dry)
+        doc = steps.run_script(args.slug, dry_run=dry, force=bool(getattr(args, "force", False)))
         rep = doc.get("readability", {})
         print(f"Script saved for {args.slug} ({len(doc.get('sections', []))} sections, Flesch={rep.get('overall_flesch')}, flagged={rep.get('flagged_count')})")
+        return 0
+    if args.command == "script-import":
+        from . import script_import as SI
+        res = SI.import_claude_script(
+            args.slug,
+            run_chain=not bool(getattr(args, "no_chain", False)),
+            dry_run=dry,
+            allow_unverified=bool(getattr(args, "allow_unverified", True)),
+        )
+        print(
+            f"Imported Claude script {res['source_file']} for {res['slug']}: "
+            f"{res['sections_count']} sections, {res['total_words']} words, Flesch={res['flesch']}, "
+            f"flagged={res['flagged_count']}, rounding_issues={len(res['rounding_issues'])}"
+        )
+        if res.get("scenes_count"):
+            print(f"  Chain complete: {res['scenes_count']} scenes, {res['titles_count']} titles, RECORD_ME.md ready")
         return 0
     if args.command == "scenes":
         from .gemini import steps
