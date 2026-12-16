@@ -3,7 +3,49 @@
   "episode": 2,
   "playlist": "Case Files",
   "next_case": "How Ryanair Makes Money With €20 Flights",
-  "titles": [],
-  "thumbnails": [],
-  "description": ""
+  "titles": [
+    "How Spotify Makes Money Paying Artists | Case #002",
+    "Where Your $12.99 Spotify Fee Goes | Case #002",
+    "Spotify Paid $11B — Why Artists Feel Broke | Case #002",
+    "How Spotify Lost $4B and Still Won | Case #002",
+    "The Hidden Secret Behind Spotify's Payouts | Case #002"
+  ],
+  "thumbnails": [
+    {
+      "id": "A",
+      "mascot_pose": "mascot/pose_thinking.png",
+      "object": "studio headphones resting on a stack of gold coins",
+      "text": "WHO GETS YOUR $12.99?",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "simple music studio background in deep navy and green tones, nothing in the center"
+    },
+    {
+      "id": "B",
+      "mascot_pose": "mascot/pose_shocked.png",
+      "object": "a giant swimming pool overflowing with gold coins and music notes",
+      "text": "$11 BILLION... WHERE?",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "simple concert stage background in dark navy tones, nothing in the center"
+    },
+    {
+      "id": "C",
+      "mascot_pose": "mascot/pose_investigating.png",
+      "object": "a smartphone emitting glowing green sound waves under a magnifying glass",
+      "text": "SPOTIFY'S SECRET",
+      "accent_color": "gold",
+      "use_logo": true,
+      "bg_prompt": "simple record-label tower background in gray-navy tones, nothing in the center"
+    }
+  ],
+  "description": "Case #002 of Behind the Billions — Detective Buck investigates how Spotify makes money paying artists.\n\nLast year, Spotify paid the music industry more than $11 billion — yet many artists say they earn almost nothing. We open Spotify's Form 20-F to see where every $100 goes, how it survived 8 straight losing years, and who really holds the power.\n\nNote: This video is for business education and informational purposes only. It is based on public filings and is not financial or investment advice.",
+  "tags": [
+    "Spotify",
+    "how Spotify makes money",
+    "music streaming",
+    "artist payouts",
+    "business breakdown",
+    "Behind the Billions"
+  ]
 }

@@ -345,7 +345,69 @@ class BarRace(ChartBase):
         return img
 
 
-KINDS = {"bar": BarChart, "line": LineChart, "counter": CounterChart, "bar_race": BarRace}
+class HBarChart(ChartBase):
+    """Horizontal bar chart (supports log_scale=True for wide-range counts like 80 / 1,540 / 81,100)."""
+
+    def __init__(self, spec, W, H, dur, right_reserve=0.0):
+        super().__init__(spec, W, H, dur, right_reserve)
+        self.values = [float(v) for v in spec["values"]]
+        self.labels = [str(x) for x in spec["labels"]]
+        self.dec = spec.get("decimals", 0)
+        self.log_scale = bool(spec.get("log_scale", False))
+        self.highlight = spec.get("highlight")
+        self.stagger = min(0.18, 0.5 / max(len(self.values), 1))
+        self.grow = 0.55
+        self.lab_font = font("title_bold", int((34 if self.vertical else 42) * self.s))
+        self.val_font = font("title", int((36 if self.vertical else 46) * self.s))
+
+    def frame(self, t: float) -> Image.Image:
+        import math
+        img = self.base(t)
+        d = ImageDraw.Draw(img)
+        x0, y0, x1, y1 = self.plot
+        s = self.s
+        n = len(self.values)
+        lab_w = int((x1 - x0) * 0.28)
+        bx0 = x0 + lab_w
+        max_bar_w = max(80, int((x1 - bx0) * 0.78))
+        slot = (y1 - y0) / max(n, 1)
+        bh = min(slot * 0.58, 110 * s)
+
+        def _norm(v: float) -> float:
+            if self.log_scale:
+                return math.log10(max(1.0, abs(v)) + 1.0)
+            return max(0.0, abs(v))
+
+        vmax = max((_norm(v) for v in self.values), default=1.0) or 1.0
+        for i, (v, lab) in enumerate(zip(self.values, self.labels)):
+            p = 1.0 if self.spec.get("instant_final") else E.ease_out_cubic((t - 0.05 - i * self.stagger) / self.grow)
+            cy = y0 + slot * (i + 0.5)
+            frac = _norm(v) / vmax
+            w = max(14 * s, max_bar_w * frac * p) if p > 0 else 0
+            colour = _col("gold") if i == self.highlight else _col("green")
+            lt = render_text(lab, self.lab_font, _col("white"))
+            img.paste(lt, (int(bx0 - lt.width - 24 * s), int(cy - lt.height / 2)), lt)
+            if p > 0:
+                d.rounded_rectangle(
+                    [bx0, cy - bh / 2, bx0 + w, cy + bh / 2],
+                    radius=int(12 * s),
+                    fill=colour,
+                    outline=(0, 0, 0),
+                    width=max(2, int(4 * s)),
+                )
+                vt = render_text(
+                    fmt_number(v * p, self.dec, self.prefix, self.suffix),
+                    self.val_font,
+                    _col("white"),
+                    stroke=max(1, int(3 * s)),
+                    stroke_fill=(0, 0, 0),
+                )
+                img.paste(vt, (int(bx0 + w + 18 * s), int(cy - vt.height / 2)), vt)
+        d.line([(bx0, y0), (bx0, y1)], fill=_col("white"), width=max(2, int(4 * s)))
+        return img
+
+
+KINDS = {"bar": BarChart, "hbar": HBarChart, "line": LineChart, "counter": CounterChart, "bar_race": BarRace}
 
 
 def make_chart(spec: dict, W: int, H: int, dur: float, right_reserve: float = 0.0) -> ChartBase:

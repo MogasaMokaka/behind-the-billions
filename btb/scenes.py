@@ -11,7 +11,7 @@ SCENE_TYPES = {"mascot", "image", "chart", "bignumber", "compare", "title"}
 MOTIONS = {"none", "slide_in_left", "slide_in_right", "slide_in_up", "pop", "bounce",
            "kenburns_in", "kenburns_out", "pan_left", "pan_right", "shake", "float"}
 SFX = {"none", "whoosh", "pop", "ding", "cash"}
-CHART_KINDS = {"bar", "line", "counter", "bar_race"}
+CHART_KINDS = {"bar", "hbar", "line", "counter", "bar_race"}
 TRANSITIONS = {"auto", "slide", "zoom", "cut"}
 FORMATS = {"long", "short"}
 
@@ -75,7 +75,7 @@ def _validate_chart(sid: str, ch, errs: list[str]) -> None:
     if kind not in CHART_KINDS:
         errs.append(f"{p}.kind '{kind}' unknown (use one of {sorted(CHART_KINDS)})")
         return
-    if kind in ("bar", "line"):
+    if kind in ("bar", "hbar", "line"):
         labels, values = ch.get("labels"), ch.get("values")
         if not isinstance(labels, list) or not labels:
             errs.append(f"{p}.labels must be a non-empty list")

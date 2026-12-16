@@ -882,6 +882,70 @@ def _append_thumbnail_prompts(pdir: Path, thumbnails: list[dict[str, Any]]) -> N
             lines.append(f"{bg}, {suffix}")
             lines.append("")
     ip_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    write_gemini_image_pack(pdir)
+
+
+def write_gemini_image_pack(pdir: Path) -> Path | None:
+    """Auto-generate `projects/<slug>/GEMINI_IMAGE_PACK.md` (single-paste Gemini app image workflow)."""
+    ip_path = pdir / "image_prompts.md"
+    if not ip_path.is_file():
+        return None
+    raw = ip_path.read_text(encoding="utf-8")
+    items: list[tuple[str, str]] = []
+    cur_name: str | None = None
+    cur_lines: list[str] = []
+    for line in raw.splitlines():
+        m = re.match(r"^##\s+((?:IMG\d+|THUMB_(?:OBJ|BG)_[A-C])\.png)\b", line.strip(), flags=re.IGNORECASE)
+        if m:
+            if cur_name and cur_lines:
+                items.append((cur_name, " ".join(cur_lines).strip()))
+            cur_name = m.group(1)
+            cur_lines = []
+        elif cur_name is not None:
+            s = line.strip()
+            if s.startswith("---") or s.startswith("# "):
+                if cur_lines:
+                    items.append((cur_name, " ".join(cur_lines).strip()))
+                cur_name = None
+                cur_lines = []
+            elif s:
+                cur_lines.append(s)
+    if cur_name and cur_lines:
+        items.append((cur_name, " ".join(cur_lines).strip()))
+    if not items:
+        return None
+
+    # Strip trailing style suffix from each item so the pack stays concise & punchy
+    style_marker = "flat 2D cartoon illustration"
+    clean_items: list[tuple[str, str]] = []
+    for fname, desc in items:
+        idx = desc.lower().find(style_marker.lower())
+        short = desc[:idx].rstrip(" ,.") if idx > 0 else desc
+        if fname.upper().startswith("THUMB_OBJ_"):
+            short = f"{short} (square, white background)"
+        clean_items.append((fname, short))
+
+    out_lines = [
+        f"You are my image maker for a YouTube channel. Make {len(clean_items)} images for me, ONE image per reply, in the exact order below.",
+        "",
+        "STYLE (use for every image, no exceptions):",
+        "flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, colors navy #0B1F3A, white, green #22C55E, gold #F5B700 (red #EF4444 only as a tiny accent), strictly NOT photorealistic. NO people, NO detective, NO hands, NO text, NO letters, NO numbers, NO logos, NO brand names anywhere in the image.",
+        "",
+        "RULES:",
+        '- Make image 1 now. After each image, write only its file name (example: "IMG01.png") and wait.',
+        '- When I type "next", make the next image in the list.',
+        '- When I type "again", remake the same image, fixing what I say.',
+        "- IMG01 to IMG12 and all THUMB_BG images: wide landscape 16:9.",
+        "- THUMB_OBJ images: square 1:1, the object alone on a plain solid white background.",
+        "",
+        "LIST:",
+    ]
+    for i, (fname, short) in enumerate(clean_items, start=1):
+        out_lines.append(f"{i}. {fname}: {short}")
+    out_lines.extend(["", "Start now with image 1."])
+    out_p = pdir / "GEMINI_IMAGE_PACK.md"
+    out_p.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+    return out_p
 
 
 def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
