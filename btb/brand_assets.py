@@ -299,9 +299,18 @@ def _rubber_stamp(label: str, target_w: int, s: float, angle: float = -8.0) -> I
 
 
 def _next_case_title(proj) -> str:
-    """Pick actual next topic title from config/next_case.yaml, packaging.json, or unused data/topics.json.
-    NEVER uses project folder names or test projects."""
-    # 1. config/next_case.yaml (primary explicit override)
+    """Pick actual next topic title: per-project packaging.json['next_case'] FIRST (so old episodes
+    never change), then config/next_case.yaml, then unused data/topics.json. Never folder names or tests."""
+    # 1. Per-project packaging.json explicit next_case (locks old episodes)
+    pkg_p = proj.dir / "packaging.json"
+    if pkg_p.is_file():
+        try:
+            pkg = json.loads(pkg_p.read_text(encoding="utf-8"))
+            if pkg.get("next_case"):
+                return str(pkg["next_case"]).strip()
+        except Exception:
+            pass
+    # 2. Global config/next_case.yaml
     nc_p = C.CONFIG_DIR / "next_case.yaml"
     if nc_p.is_file():
         try:
@@ -309,15 +318,6 @@ def _next_case_title(proj) -> str:
             nc = yaml.safe_load(nc_p.read_text(encoding="utf-8")) or {}
             if nc.get("title"):
                 return str(nc["title"]).strip()
-        except Exception:
-            pass
-    # 2. packaging.json explicit next_case
-    pkg_p = proj.dir / "packaging.json"
-    if pkg_p.is_file():
-        try:
-            pkg = json.loads(pkg_p.read_text(encoding="utf-8"))
-            if pkg.get("next_case"):
-                return str(pkg["next_case"]).strip()
         except Exception:
             pass
     # 3. First unused item in data/topics.json (excluding current slug and test projects)

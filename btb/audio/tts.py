@@ -121,7 +121,8 @@ def synth_sentences_wav(
     """Synthesize text sentence-by-sentence with natural pauses, de-essing, and normalization."""
     vc = C.voice_config()
     spause = float(sentence_pause_s if sentence_pause_s is not None else vc["sentence_pause_s"])
-    sents = split_sentences(text)
+    from ..captions.numbers import speech_text
+    sents = split_sentences(speech_text(text))
     if not sents:
         return np.zeros(int(sr * 0.2), dtype=np.float32)
     gap = np.zeros(int(round(spause * sr)), dtype=np.float32)

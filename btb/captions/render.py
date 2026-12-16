@@ -8,6 +8,7 @@ from PIL import Image
 from .. import config as C
 from ..render.layers import navy_background
 from ..render.text import font_file, render_text, text_size
+from .numbers import display_tokens
 from .srt import chunk_long_captions, chunk_short_captions
 
 
@@ -23,7 +24,7 @@ class LongCaptions:
     def __init__(self, words: list[dict], W: int, H: int, max_chars: int | None = None):
         self.W, self.H = W, H
         cfg = C.brand()["captions"]["long"]
-        self.chunks = chunk_long_captions(words, max_chars=max_chars or cfg["max_chars"])
+        self.chunks = chunk_long_captions(display_tokens(words), max_chars=max_chars or cfg["max_chars"])
         self._ensure_word_timings()
         self.font_path = str(C.ROOT / cfg["font"])
         self.base_size = max(14, int(round(H * float(cfg["size_ratio"]))))
@@ -237,7 +238,7 @@ class ShortsCaptions:
         c_band = lay.get("caption_band", [0.66, 0.78])
         safe_right = float(lay.get("safe_right", 0.85))
 
-        self.chunks = chunk_short_captions(words, cfg["words_min"], cfg["words_max"])
+        self.chunks = chunk_short_captions(display_tokens(words), cfg["words_min"], cfg["words_max"])
         self.font_path = str(C.ROOT / cfg["font"])
         self.base_size = max(18, int(round(H * float(cfg["size_ratio"]))))
         self.stroke = max(2, int(round(float(cfg["outline_px"]) * (W / 1080.0))))
