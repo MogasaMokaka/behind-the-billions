@@ -112,9 +112,17 @@ def build_parser() -> argparse.ArgumentParser:
     wk.add_argument("--once", action="store_true", help="poll once, run at most one job, and exit")
     _add_dry(wk)
 
-    clw = sub.add_parser("cloud", help="manage Cloudflare Worker Telegram webhook")
-    clw.add_argument("action", choices=["webhook-on", "webhook-off"])
+    clw = sub.add_parser("cloud", help="manage Cloudflare Worker Telegram webhook & Google Drive OAuth")
+    clw.add_argument("action", choices=["webhook-on", "webhook-off", "gdrive-auth"])
+    clw.add_argument("--client-secret", default=None, help="path to Google OAuth client_secret_*.json")
     _add_dry(clw)
+
+    cj = sub.add_parser("cloud-job", help="execute a cloud pipeline job inside GitHub Actions")
+    cj.add_argument("--command", required=True)
+    cj.add_argument("--slug", default="")
+    cj.add_argument("--args", default="")
+    cj.add_argument("--job-id", type=int, default=0)
+    _add_dry(cj)
 
     # Phase 05: Shorts and thumbnails
     sh = sub.add_parser("shorts", help="pick and render 3-4 vertical 9:16 Shorts")
@@ -309,6 +317,19 @@ def main(argv: list[str] | None = None) -> int:
             res = WKR.webhook_off()
             print(f"Webhook OFF -> ok={res.get('ok')}")
             return 0 if res.get("ok") else 1
+        if args.action == "gdrive-auth":
+            if not args.client_secret:
+                print("ERROR: --client-secret <path/to/client_secret.json> is required")
+                return 2
+            from pathlib import Path
+            from .cloud.drive_api import run_local_oauth_flow
+            run_local_oauth_flow(Path(args.client_secret), set_gh_secrets=not dry)
+            return 0
+    if args.command == "cloud-job":
+        from .cloud.runner import run_cloud_job
+        status, msg = run_cloud_job(args.command, slug=args.slug, args=args.args, job_id=args.job_id)
+        print(msg)
+        return 0 if status == "done" else 1
     if args.command == "shorts":
         from .shorts import pipeline as sh_pipe
         res = sh_pipe.generate_shorts(args.slug, dry_run=dry, preview=args.preview)

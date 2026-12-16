@@ -1,0 +1,6 @@
+# Dependencies for GitHub Actions cloud episode runner (.github/workflows/episode.yml)
+-r requirements-ci.txt
+edge-tts>=7.0.0
+rembg>=2.0.60
+onnxruntime>=1.20.0
+google-genai>=1.0.0

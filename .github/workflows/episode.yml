@@ -1,0 +1,210 @@
+name: Cloud Episode Pipeline (Behind the Billions)
+
+on:
+  repository_dispatch:
+    types: [btb_job]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'Command (newcase, research, build, autoimages, render, dry_run_drive, dry_run_clip)'
+        required: true
+        default: 'dry_run_drive'
+      slug:
+        description: 'Episode slug (e.g. costco-ep1, ryanair-ep3)'
+        required: false
+        default: ''
+      args:
+        description: 'Extra command arguments'
+        required: false
+        default: ''
+      job_id:
+        description: 'Cloudflare Worker D1 job ID'
+        required: false
+        default: '0'
+
+concurrency:
+  group: btb-${{ github.event.inputs.slug || github.event.client_payload.slug || 'global' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  BTB_CMD: ${{ github.event.inputs.command || github.event.client_payload.command }}
+  BTB_SLUG: ${{ github.event.inputs.slug || github.event.client_payload.slug }}
+  BTB_ARGS: ${{ github.event.inputs.args || github.event.client_payload.args }}
+  BTB_JOB_ID: ${{ github.event.inputs.job_id || github.event.client_payload.job_id || '0' }}
+
+jobs:
+  # Single-runner path for all commands except full 4-chunk 1080p render
+  run-job:
+    if: ${{ (github.event.inputs.command || github.event.client_payload.command) != 'render' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+
+      - name: Cache rembg & ML models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.u2net
+            ~/.cache/huggingface
+          key: btb-models-${{ runner.os }}-v1
+
+      - name: Install ffmpeg, fonts, and cloud deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig
+          mkdir -p ~/.local/share/fonts
+          cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
+          fc-cache -f
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-cloud.txt
+
+      - name: Run cloud job
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          CLOUD_WORKER_URL: ${{ secrets.CLOUD_WORKER_URL }}
+          PC_WORKER_KEY: ${{ secrets.PC_WORKER_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python -m btb cloud-job \
+            --command "$BTB_CMD" \
+            --slug "$BTB_SLUG" \
+            --args "$BTB_ARGS" \
+            --job-id "$BTB_JOB_ID"
+
+      - name: Commit small text outputs ([skip ci])
+        run: |
+          git config user.name "btb-cloud-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add projects/*/project.json projects/*/scenes.json projects/*/facts.json research/ release/ handoff/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No text changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(cloud): $BTB_CMD $BTB_SLUG [skip ci]"
+          git pull --rebase --autostash
+          git push || (git pull --rebase --autostash && git push)
+
+  # Parallel 4-chunk 1080p render path (split at scene boundaries)
+  render-chunk:
+    if: ${{ (github.event.inputs.command || github.event.client_payload.command) == 'render' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: true
+      matrix:
+        chunk: [0, 1, 2, 3]
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+
+      - name: Cache rembg & ML models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.u2net
+            ~/.cache/huggingface
+          key: btb-models-${{ runner.os }}-v1
+
+      - name: Install ffmpeg, fonts, and cloud deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig
+          mkdir -p ~/.local/share/fonts
+          cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
+          fc-cache -f
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-cloud.txt
+
+      - name: Render chunk ${{ matrix.chunk }} of 4
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          CLOUD_WORKER_URL: ${{ secrets.CLOUD_WORKER_URL }}
+          PC_WORKER_KEY: ${{ secrets.PC_WORKER_KEY }}
+        run: |
+          python -m btb cloud-job \
+            --command render_chunk \
+            --slug "$BTB_SLUG" \
+            --args "${{ matrix.chunk }} 4" \
+            --job-id "$BTB_JOB_ID"
+
+  render-concat:
+    needs: render-chunk
+    if: ${{ (github.event.inputs.command || github.event.client_payload.command) == 'render' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+
+      - name: Install ffmpeg, fonts, and cloud deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig
+          mkdir -p ~/.local/share/fonts
+          cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
+          fc-cache -f
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-cloud.txt
+
+      - name: Concatenate 4 chunks, normalize -14 LUFS, thumbnails, release pack & Upload Kit
+        env:
+          GDRIVE_CLIENT_ID: ${{ secrets.GDRIVE_CLIENT_ID }}
+          GDRIVE_CLIENT_SECRET: ${{ secrets.GDRIVE_CLIENT_SECRET }}
+          GDRIVE_REFRESH_TOKEN: ${{ secrets.GDRIVE_REFRESH_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          CLOUD_WORKER_URL: ${{ secrets.CLOUD_WORKER_URL }}
+          PC_WORKER_KEY: ${{ secrets.PC_WORKER_KEY }}
+        run: |
+          python -m btb cloud-job \
+            --command render_concat \
+            --slug "$BTB_SLUG" \
+            --args "4" \
+            --job-id "$BTB_JOB_ID"
+
+      - name: Commit release pack & schedule.yaml ([skip ci])
+        run: |
+          git config user.name "btb-cloud-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add release/ projects/*/out/UPLOAD_KIT.txt 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No release pack changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(cloud): render & release pack $BTB_SLUG [skip ci]"
+          git pull --rebase --autostash
+          git push || (git pull --rebase --autostash && git push)

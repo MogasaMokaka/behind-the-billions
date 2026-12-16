@@ -20,6 +20,32 @@ export interface Env {
 const PC_ONLINE_WINDOW_MS = 2 * 60 * 1000;      // < 2 minutes = online
 const STALE_JOB_WINDOW_MS = 30 * 60 * 1000;     // 30 minutes without heartbeat -> re-queue
 const DAILY_NEURON_SAFETY_CAP = 9000;           // safety cap under 10,000 free daily neurons
+const EPISODE_IMAGE_NEURONS = 940;              // ~18 FLUX images per episode
+
+const CASE_IDEAS: Array<{ slug: string; title: string }> = [
+  { slug: "ryanair-ep3", title: "How Ryanair Makes Money With €20 Flights" },
+  { slug: "duolingo-ep4", title: "How Duolingo Makes Money From a Free App" },
+  { slug: "ikea-ep5", title: "How IKEA Keeps Furniture So Cheap" },
+  { slug: "visa-ep6", title: "How Visa Makes Billions Without Lending Money" },
+  { slug: "mcdonalds-ep7", title: "How McDonald's Really Makes Its Money" },
+  { slug: "rolex-ep8", title: "How Rolex Controls the Luxury Watch Market" },
+  { slug: "nvidia-ep9", title: "How Nvidia Built a Trillion-Dollar AI Tollbooth" },
+  { slug: "zara-ep10", title: "How Zara Turns Runway Trends Into Billions" },
+  { slug: "netflix-ep11", title: "How Netflix Makes Money Spending $17B on Shows" },
+  { slug: "starbucks-ep12", title: "How Starbucks Runs a $1.8 Billion Unofficial Bank" },
+];
+
+async function getRunnerMode(env: Env): Promise<"cloud" | "pc"> {
+  const row = await env.DB.prepare("SELECT value FROM state WHERE key = 'runner_mode'").first<{ value: string }>();
+  const v = String(row?.value || "cloud").trim().toLowerCase();
+  return v === "pc" ? "pc" : "cloud";
+}
+
+async function setRunnerMode(env: Env, mode: "cloud" | "pc"): Promise<void> {
+  await env.DB.prepare("INSERT INTO state (key, value) VALUES ('runner_mode', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind(mode)
+    .run();
+}
 
 function todayNeuronKey(): string {
   return `neurons_${new Date().toISOString().slice(0, 10)}`;
@@ -71,11 +97,109 @@ async function tgCall(token: string, method: string, payload: Record<string, unk
   return res.json().catch(() => ({}));
 }
 
-async function sendText(env: Env, chatId: string | number, text: string): Promise<void> {
-  await tgCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", {
+async function sendText(env: Env, chatId: string | number, text: string, replyMarkup?: Record<string, unknown>): Promise<void> {
+  const payload: Record<string, unknown> = {
     chat_id: chatId,
     text: text.slice(0, 4000),
+  };
+  if (replyMarkup) payload.reply_markup = replyMarkup;
+  await tgCall(env.TELEGRAM_BOT_TOKEN, "sendMessage", payload);
+}
+
+async function ghDispatchCloudJob(
+  env: Env,
+  command: string,
+  slug: string,
+  args: string,
+  jobId: number
+): Promise<void> {
+  if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN secret is not configured on Worker.");
+  const repo = env.GITHUB_REPO || "MogasaMokaka/behind-the-billions";
+  const res = await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
+    method: "POST",
+    headers: {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      "Content-Type": "application/json",
+      "User-Agent": "btb-bot-worker",
+    },
+    body: JSON.stringify({
+      event_type: "btb_job",
+      client_payload: {
+        command,
+        slug,
+        args,
+        job_id: String(jobId),
+      },
+    }),
   });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => "");
+    throw new Error(`GitHub dispatch failed (${res.status}): ${txt.slice(0, 140)}`);
+  }
+}
+
+async function ghCommitTextFile(env: Env, repoPath: string, textContent: string, commitMsg: string): Promise<void> {
+  if (!env.GITHUB_TOKEN) throw new Error("GITHUB_TOKEN secret is not configured on Worker.");
+  const repo = env.GITHUB_REPO || "MogasaMokaka/behind-the-billions";
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    "User-Agent": "btb-bot-worker",
+  };
+  let sha: string | undefined;
+  const check = await fetch(`https://api.github.com/repos/${repo}/contents/${repoPath}`, { headers });
+  if (check.ok) {
+    const existing = (await check.json()) as { sha?: string };
+    sha = existing.sha;
+  }
+  const body: Record<string, unknown> = {
+    message: commitMsg,
+    content: btoa(unescape(encodeURIComponent(textContent))),
+  };
+  if (sha) body.sha = sha;
+  const put = await fetch(`https://api.github.com/repos/${repo}/contents/${repoPath}`, {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!put.ok) {
+    const txt = await put.text().catch(() => "");
+    throw new Error(`GitHub commit failed (${put.status}): ${txt.slice(0, 140)}`);
+  }
+}
+
+async function ghNextScriptVersion(env: Env, slug: string): Promise<number> {
+  const repo = env.GITHUB_REPO || "MogasaMokaka/behind-the-billions";
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "btb-bot-worker",
+  };
+  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  const res = await fetch(`https://api.github.com/repos/${repo}/contents/projects/${slug}`, { headers });
+  if (!res.ok) return 1;
+  const items = (await res.json()) as Array<{ name: string }>;
+  let maxV = 0;
+  for (const it of items) {
+    const m = /^script_(?:claude_)?v(\d+)\.md$/i.exec(it.name || "");
+    if (m) maxV = Math.max(maxV, Number(m[1]));
+  }
+  return maxV + 1;
+}
+
+function validateScriptGuards(md: string): string[] {
+  const issues: string[] = [];
+  const words = (md.match(/\b[\w'-]+\b/g) || []).length;
+  if (words < 150) issues.push(`Too short (${words} words; expected >= 150)`);
+  if (words > 3200) issues.push(`Too long (${words} words; target <= 2,200)`);
+  const headings = (md.match(/^#{1,3}\s+.+/gm) || []).length;
+  if (headings < 3) issues.push(`Only ${headings} heading(s); expected >= 3 section headings`);
+  const longDec = md.match(/\$?\d+\.\d{3,}/g) || [];
+  if (longDec.length) issues.push(`Unrounded decimals: ${longDec.slice(0, 4).join(", ")}`);
+  if (/\b(buy this stock|sell this stock|strong buy|price target|financial advice)\b/i.test(md)) {
+    issues.push("Possible investment-advice phrasing detected");
+  }
+  return issues;
 }
 
 async function getHeartbeatInfo(env: Env): Promise<{ online: boolean; lastSeen: string | null }> {
@@ -234,28 +358,36 @@ async function ghSaveSchedule(env: Env, entries: ScheduleEntry[], sha: string | 
 // -- Telegram command handlers ------------------------------------------------
 
 async function handleStatus(env: Env, chatId: string): Promise<void> {
+  const runner = await getRunnerMode(env);
   const hb = await getHeartbeatInfo(env);
   const bufRow = await env.DB.prepare("SELECT value FROM state WHERE key = 'buffer_count'").first<{ value: string }>();
   const jobs = await env.DB.prepare("SELECT id, command, args, status FROM jobs ORDER BY id DESC LIMIT 5").all<{
     id: number; command: string; args: string; status: string;
   }>();
 
+  const repo = env.GITHUB_REPO || "MogasaMokaka/behind-the-billions";
+  const runnerLine = runner === "cloud"
+    ? "☁️ Runner: CLOUD (GitHub Actions — PC can stay off)"
+    : "🖥️ Runner: PC (local Windows worker)";
   const pcLine = hb.online
     ? `🟢 PC Worker: ONLINE (last seen ${hb.lastSeen})`
-    : `🔴 PC Worker: OFFLINE (${hb.lastSeen ? `last seen ${hb.lastSeen}` : "never seen"})`;
+    : `⚪ PC Worker: OFFLINE (${hb.lastSeen ? `last seen ${hb.lastSeen}` : "stopped"})`;
   const bufLine = `📦 Ready buffer: ${bufRow?.value ?? "?"}/3`;
   const usedNeurons = await getNeuronsUsedToday(env);
-  const leftNeurons = Math.max(0, 10000 - usedNeurons);
-  const neuronLine = `⚡ AI neurons today: ${usedNeurons} / 10,000 (${leftNeurons} left, cap ${DAILY_NEURON_SAFETY_CAP})`;
+  const leftNeurons = Math.max(0, DAILY_NEURON_SAFETY_CAP - usedNeurons);
+  const episodesLeft = Math.floor(leftNeurons / EPISODE_IMAGE_NEURONS);
+  const neuronLine = `⚡ FLUX neurons today: ${usedNeurons} / ${DAILY_NEURON_SAFETY_CAP} (${leftNeurons} left ≈ ${episodesLeft} episode(s))`;
   const jobLines = (jobs.results || []).map((j) => {
     const icon = j.status === "done" ? "✅" : j.status === "failed" ? "❌" : j.status === "running" ? "⏳" : "📋";
     return `${icon} #${j.id} /${j.command}${j.args ? " " + j.args : ""} (${j.status})`;
   });
   const txt = [
     "🤖 Behind the Billions — 24/7 Cloud Bot",
+    runnerLine,
     pcLine,
     bufLine,
     neuronLine,
+    `🔗 Cloud runs: https://github.com/${repo}/actions/workflows/episode.yml`,
     "",
     "Last 5 jobs:",
     ...(jobLines.length ? jobLines : ["(none yet)"]),
@@ -297,6 +429,50 @@ async function handleCancel(env: Env, chatId: string, args: string): Promise<voi
 }
 
 async function enqueueJob(env: Env, chatId: string, command: string, args: string): Promise<number> {
+  const runner = await getRunnerMode(env);
+  const parts = args.trim().split(/\s+/).filter(Boolean);
+  const slug = parts[0] || "";
+  const restArgs = parts.slice(1).join(" ");
+
+  if (runner === "cloud") {
+    // Check FLUX budget before dispatching /autoimages
+    if (command === "autoimages") {
+      const used = await getNeuronsUsedToday(env);
+      if (used + EPISODE_IMAGE_NEURONS > DAILY_NEURON_SAFETY_CAP) {
+        const qRow = await env.DB.prepare(
+          "INSERT INTO jobs (command, args, status, created_at) VALUES (?, ?, 'queued', ?) RETURNING id"
+        ).bind(command, args, nowIso()).first<{ id: number }>();
+        const qid = qRow?.id ?? 0;
+        await sendText(
+          env,
+          chatId,
+          `⏳ Daily FLUX budget full (${used}/${DAILY_NEURON_SAFETY_CAP}). Queued job #${qid} — resets at 00:00 UTC (03:00 Dar es Salaam).`
+        );
+        return qid;
+      }
+    }
+
+    const row = await env.DB.prepare(
+      "INSERT INTO jobs (command, args, status, created_at, started_at) VALUES (?, ?, 'running', ?, ?) RETURNING id"
+    ).bind(command, args, nowIso(), nowIso()).first<{ id: number }>();
+    const id = row?.id ?? 0;
+    try {
+      await ghDispatchCloudJob(env, command, slug, restArgs, id);
+      const repo = env.GITHUB_REPO || "MogasaMokaka/behind-the-billions";
+      await sendText(
+        env,
+        chatId,
+        `☁️ Started in the cloud (job #${id}): /${command}${args ? " " + args : ""}\nI'll message you when it's done.\nhttps://github.com/${repo}/actions/workflows/episode.yml`
+      );
+    } catch (err: any) {
+      await env.DB.prepare("UPDATE jobs SET status = 'failed', finished_at = ?, result_text = ? WHERE id = ?")
+        .bind(nowIso(), String(err?.message || err), id)
+        .run();
+      await sendText(env, chatId, `⚠️ Cloud dispatch failed for job #${id}: ${err?.message || err}`);
+    }
+    return id;
+  }
+
   const row = await env.DB.prepare(
     "INSERT INTO jobs (command, args, status, created_at) VALUES (?, ?, 'queued', ?) RETURNING id"
   ).bind(command, args, nowIso()).first<{ id: number }>();
@@ -310,6 +486,59 @@ async function enqueueJob(env: Env, chatId: string, command: string, args: strin
   return id;
 }
 
+async function handleDocumentUpload(env: Env, chatId: string, msg: any): Promise<void> {
+  const doc = msg.document;
+  const fileName = String(doc?.file_name || "");
+  const caption = String(msg.caption || "").trim();
+  const m = /^(script|factcheck)\s+([a-z0-9-]+)$/i.exec(caption);
+  if (!m) {
+    await sendText(env, chatId, "To import a .md file, add caption: script <slug>  OR  factcheck <slug>");
+    return;
+  }
+  const kind = m[1].toLowerCase();
+  const slug = m[2].toLowerCase();
+  if (!/\.(md|txt)$/i.test(fileName)) {
+    await sendText(env, chatId, `Please upload a .md or .txt file (got '${fileName}').`);
+    return;
+  }
+  try {
+    const fInfo = await tgCall(env.TELEGRAM_BOT_TOKEN, "getFile", { file_id: doc.file_id });
+    const filePath = fInfo?.result?.file_path;
+    if (!filePath) throw new Error("Telegram getFile returned no file_path");
+    const dl = await fetch(`https://api.telegram.org/file/bot${env.TELEGRAM_BOT_TOKEN}/${filePath}`);
+    if (!dl.ok) throw new Error(`File download failed (${dl.status})`);
+    const content = await dl.text();
+
+    if (kind === "factcheck") {
+      const repoPath = `projects/${slug}/FACT_CHECK.md`;
+      await ghCommitTextFile(env, repoPath, content, `upload: ${repoPath} from Telegram [skip ci]`);
+      await sendText(env, chatId, `✅ Saved ${repoPath} (${content.length} chars).`, {
+        inline_keyboard: [[{ text: `🔨 Build ${slug}`, callback_data: `run_cmd:build:${slug}` }]],
+      });
+      return;
+    }
+
+    const nextV = await ghNextScriptVersion(env, slug);
+    const repoPath = `projects/${slug}/script_v${nextV}.md`;
+    const issues = validateScriptGuards(content);
+    await ghCommitTextFile(env, repoPath, content, `upload: ${repoPath} from Telegram [skip ci]`);
+    if (issues.length === 0) {
+      await sendText(env, chatId, `✅ Committed ${repoPath} — all script guards passed!`, {
+        inline_keyboard: [[{ text: `🔨 Build ${slug}`, callback_data: `run_cmd:build:${slug}` }]],
+      });
+    } else {
+      await sendText(
+        env,
+        chatId,
+        `⚠️ Committed ${repoPath}, but script guards flagged:\n• ${issues.join("\n• ")}`,
+        { inline_keyboard: [[{ text: `🔨 Build ${slug} anyway`, callback_data: `run_cmd:build:${slug}` }]] }
+      );
+    }
+  } catch (err: any) {
+    await sendText(env, chatId, `⚠️ File upload failed: ${err?.message || err}`);
+  }
+}
+
 async function handleTelegramUpdate(env: Env, update: any): Promise<void> {
   const ownerId = String(env.OWNER_CHAT_ID || "").trim();
 
@@ -319,16 +548,38 @@ async function handleTelegramUpdate(env: Env, update: any): Promise<void> {
     const chatId = String(cq.message?.chat?.id ?? cq.from?.id ?? "");
     if (chatId !== ownerId) return; // Ignore non-owners silently
     const data = String(cq.data || "");
-    await tgCall(env.TELEGRAM_BOT_TOKEN, "answerCallbackQuery", { callback_query_id: cq.id, text: "Queued for PC ✅" });
+    await tgCall(env.TELEGRAM_BOT_TOKEN, "answerCallbackQuery", { callback_query_id: cq.id, text: "Started ✅" });
+    if (data.startsWith("run_cmd:")) {
+      const [, c, ...rest] = data.split(":");
+      await enqueueJob(env, chatId, c, rest.join(" "));
+      return;
+    }
+    if (data.startsWith("autoimages:")) {
+      await enqueueJob(env, chatId, "autoimages", data.slice("autoimages:".length));
+      return;
+    }
+    if (data.startsWith("idea_newcase:")) {
+      const idx = Number(data.slice("idea_newcase:".length));
+      const idea = CASE_IDEAS[idx];
+      if (idea) {
+        await enqueueJob(env, chatId, "newcase", `${idea.slug} ${idea.title}`);
+        return;
+      }
+    }
     await enqueueJob(env, chatId, "callback", data);
     return;
   }
 
-  // 2. Normal messages
+  // 2. Uploaded .md documents (script <slug> / factcheck <slug>)
   const msg = update.message;
-  if (!msg || !msg.text) return;
+  if (!msg) return;
   const chatId = String(msg.chat?.id ?? "");
   if (chatId !== ownerId) return; // Ignore non-owners silently
+  if (msg.document) {
+    await handleDocumentUpload(env, chatId, msg);
+    return;
+  }
+  if (!msg.text) return;
 
   const raw = String(msg.text).trim();
   if (!raw.startsWith("/")) return;
@@ -341,17 +592,67 @@ async function handleTelegramUpdate(env: Env, update: any): Promise<void> {
       env,
       chatId,
       "🤖 Behind the Billions (24/7 Cloud Bot)\n\n" +
-      "Instant commands (work when PC is off):\n" +
-      "• /status — PC online/offline, buffer, last 5 jobs\n" +
-      "• /queue — queued & running jobs\n" +
-      "• /cancel <id> — cancel a queued job\n" +
-      "• /releases — list scheduled channel posts\n" +
-      "• /release <slug> <youtube_url> <YYYY-MM-DD> <HH:MM>\n" +
-      "• /unrelease <slug>\n\n" +
-      "PC jobs (auto-queued if PC is offline):\n" +
-      "• /autoimages <slug>, /reimage <slug> IMGxx [note]\n" +
-      "• /pullimages <slug>, /usescript <slug>, /render <slug>, /thumbs <slug>, /build <slug>, /clean <slug>"
+      "Instant commands:\n" +
+      "• /status — runner mode, cloud jobs, FLUX neurons left\n" +
+      "• /runner cloud | pc — switch between GitHub Actions & PC\n" +
+      "• /ideas — 10 next-case ideas with 1-tap /newcase buttons\n" +
+      "• /uploads — finished episodes waiting for YouTube upload\n" +
+      "• /releases, /release <slug> <url> <YYYY-MM-DD> <HH:MM>, /unrelease <slug>\n" +
+      "• /queue, /cancel <id>\n\n" +
+      "Phone-only episode pipeline (runs in the cloud):\n" +
+      "• /newcase <slug> <title>\n" +
+      "• /research <slug> <Google Doc link>\n" +
+      "• Upload .md file with caption: script <slug> or factcheck <slug>\n" +
+      "• /build <slug> → /autoimages <slug> → /render <slug>"
     );
+    return;
+  }
+  if (cmd === "runner") {
+    const mode = args.trim().toLowerCase();
+    if (mode !== "cloud" && mode !== "pc") {
+      const cur = await getRunnerMode(env);
+      await sendText(env, chatId, `Current runner: ${cur.toUpperCase()}\nUsage: /runner cloud  OR  /runner pc`);
+      return;
+    }
+    await setRunnerMode(env, mode);
+    await sendText(
+      env,
+      chatId,
+      mode === "cloud"
+        ? "☁️ Runner switched to CLOUD (GitHub Actions). Your PC can stay off."
+        : "🖥️ Runner switched to PC (local Windows worker)."
+    );
+    return;
+  }
+  if (cmd === "uploads") {
+    try {
+      const { entries } = await ghGetSchedule(env);
+      const waiting = entries.filter((e) => e.status === "waiting_url");
+      if (!waiting.length) {
+        await sendText(env, chatId, "📦 Upload buffer is empty (all finished episodes are scheduled or posted).");
+        return;
+      }
+      const lines = [`📦 Finished episodes waiting for YouTube upload (${waiting.length}):`];
+      for (const e of waiting) {
+        lines.push(`• ${e.case} — ${e.slug}: ${e.title}`);
+      }
+      lines.push("", "After uploading in YouTube Studio, send: /release <slug> <youtube_url> <YYYY-MM-DD> <HH:MM>");
+      await sendText(env, chatId, lines.join("\n"));
+    } catch (err: any) {
+      await sendText(env, chatId, `⚠️ Could not read upload buffer: ${err?.message || err}`);
+    }
+    return;
+  }
+  if (cmd === "ideas") {
+    const lines = ["💡 10 Next-Case Ideas (tap a button to start /newcase):"];
+    const buttons: Array<Array<{ text: string; callback_data: string }>> = [];
+    CASE_IDEAS.forEach((idea, i) => {
+      lines.push(`${i + 1}. ${idea.title} (${idea.slug})`);
+      const rowIdx = Math.floor(i / 2);
+      if (!buttons[rowIdx]) buttons[rowIdx] = [];
+      buttons[rowIdx].push({ text: `${i + 1}. ${idea.slug.split("-")[0].toUpperCase()}`, callback_data: `idea_newcase:${i}` });
+    });
+    await sendText(env, chatId, lines.join("\n"), { inline_keyboard: buttons });
     return;
   }
   if (cmd === "status") {
@@ -483,15 +784,19 @@ export default {
       if (request.method === "GET" && path === "/pc/next") {
         await requeueStaleJobs(env);
         await touchHeartbeat(env);
+        const runner = await getRunnerMode(env);
+        if (runner === "cloud") {
+          return Response.json({ job: null, runner: "cloud" });
+        }
         // Atomic claim of the oldest queued job (only 1 running job at a time)
         const running = await env.DB.prepare("SELECT id FROM jobs WHERE status = 'running' LIMIT 1").first<{ id: number }>();
         if (running) {
-          return Response.json({ job: null });
+          return Response.json({ job: null, runner: "pc" });
         }
         const job = await env.DB.prepare(
           "UPDATE jobs SET status = 'running', started_at = ? WHERE id = (SELECT id FROM jobs WHERE status = 'queued' ORDER BY id ASC LIMIT 1) RETURNING *"
         ).bind(nowIso()).first();
-        return Response.json({ job: job || null });
+        return Response.json({ job: job || null, runner: "pc" });
       }
 
       if (request.method === "POST" && path === "/pc/done") {
