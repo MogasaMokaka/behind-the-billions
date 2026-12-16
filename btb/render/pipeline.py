@@ -251,6 +251,14 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
     plan["placeholders_used"] = sorted(src.placeholders)
     (proj.build / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
 
+    if not preview:
+        try:
+            from .. import orchestrator
+            bkp = orchestrator.backup_review(proj.slug, root=root)
+            plan["review_backup"] = bkp
+        except Exception:
+            pass
+
     if not quiet:
         print(f"  Done: {rendered} ({rendered_dur:.2f}s, {audio_info.get('lufs')} LUFS)")
     return plan

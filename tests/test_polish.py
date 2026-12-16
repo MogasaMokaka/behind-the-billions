@@ -301,3 +301,44 @@ def test_step7_ci_workflow_hygiene_and_bank_union_merge():
     assert by_id["BF1"]["posted"] is True
     assert by_id["BF2"]["posted"] is True
     assert by_id["BF3"]["posted"] is False
+
+
+def test_step8_review_then_published_backup_tiers(tmp_path: Path):
+    from btb import orchestrator as ORCH
+
+    proj_root = tmp_path / "projects"
+    backup_root = tmp_path / "drive_backup"
+    csv_path = tmp_path / "tracking.csv"
+
+    ORCH.run_pipeline("bkp-demo", topic="How IKEA makes money", dry_run=True, root=proj_root, quiet=True)
+    pdir = proj_root / "bkp-demo"
+    (pdir / "audio").mkdir(exist_ok=True)
+    (pdir / "audio" / "s01.m4a").write_bytes(b"fake-audio")
+    (pdir / "images").mkdir(exist_ok=True)
+    (pdir / "images" / "IMG01.png").write_bytes(b"fake-img")
+
+    # 1. After final render -> Review/<slug>/ has out/ + packaging.json, NO build/
+    rev = ORCH.backup_review("bkp-demo", root=proj_root, backup_dir=backup_root)
+    assert rev["ok"] is True
+    assert (backup_root / "Review" / "bkp-demo" / "packaging.json").is_file()
+    assert (backup_root / "Review" / "bkp-demo" / "out" / "thumbs" / "thumbs_small.png").is_file()
+    assert not (backup_root / "Review" / "bkp-demo" / "build").exists()
+
+    # 2. On /published -> Review/<slug>/ moved to Published/<slug>/ + raw sources added
+    pub = ORCH.mark_published("bkp-demo", "https://youtu.be/xyz", root=proj_root, dry_run=True,
+                              csv_path=csv_path, backup_dir=backup_root)
+    assert pub["backup"]["ok"] is True
+    assert not (backup_root / "Review" / "bkp-demo").exists()
+    pub_dir = backup_root / "Published" / "bkp-demo"
+    assert (pub_dir / "script.md").is_file()
+    assert (pub_dir / "facts.json").is_file()
+    assert (pub_dir / "research.md").is_file()
+    assert (pub_dir / "audio" / "s01.m4a").is_file()
+    assert (pub_dir / "images" / "IMG01.png").is_file()
+    assert not (pub_dir / "build").exists()
+    assert not (pub_dir / ".git").exists()
+    assert not (pub_dir / ".venv").exists()
+
+    # 3. Unset BACKUP_DIR skips cleanly with warning
+    skipped = ORCH.backup_review("bkp-demo", root=proj_root, backup_dir=Path(""))
+    assert skipped["skipped"] is True

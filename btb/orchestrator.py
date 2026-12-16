@@ -141,12 +141,20 @@ def run_pipeline(slug: str, topic: str | None = None, force: bool = False,
     }
 
 
-def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None = None) -> dict[str, Any]:
-    """Copy final outputs, scripts, audio, and images to BACKUP_DIR/<slug>/."""
+def _resolve_backup_root(backup_dir: Path | str | None) -> Path | None:
+    if backup_dir is not None:
+        s = str(backup_dir).strip()
+        return Path(s) if (s and s != ".") else None
     C.load_env()
-    dest_root_str = str(backup_dir) if backup_dir is not None else os.environ.get("BACKUP_DIR", "").strip()
-    if not dest_root_str:
-        msg = "BACKUP_DIR is not set in .env — skipping backup."
+    s = os.environ.get("BACKUP_DIR", "").strip()
+    return Path(s) if s else None
+
+
+def backup_review(slug: str, root: Path | None = None, backup_dir: Path | None = None) -> dict[str, Any]:
+    """Copy `out/` (video, Shorts, thumbnails, srt) + `packaging.json` to `BACKUP_DIR/Review/<slug>/`."""
+    broot = _resolve_backup_root(backup_dir)
+    if broot is None:
+        msg = "BACKUP_DIR is not set in .env — skipping Review backup."
         log.warning(msg)
         return {"ok": False, "skipped": True, "message": msg}
 
@@ -154,11 +162,50 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
     if not src.is_dir():
         raise FileNotFoundError(f"Project folder not found: {src}")
 
-    dest = Path(dest_root_str) / slug
+    dest = broot / "Review" / slug
     dest.mkdir(parents=True, exist_ok=True)
+    copied = 0
+
+    out_dir = src / "out"
+    if out_dir.is_dir():
+        shutil.copytree(out_dir, dest / "out", dirs_exist_ok=True)
+        copied += sum(1 for p in out_dir.rglob("*") if p.is_file())
+    pkg = src / "packaging.json"
+    if pkg.is_file():
+        shutil.copy2(pkg, dest / "packaging.json")
+        copied += 1
+
+    return {"ok": True, "skipped": False, "dest": str(dest), "files_copied": copied,
+            "message": f"Backed up {copied} review file(s) to {dest}"}
+
+
+def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None = None) -> dict[str, Any]:
+    """Move `BACKUP_DIR/Review/<slug>/` -> `BACKUP_DIR/Published/<slug>/` and add scripts, research, audio, images."""
+    broot = _resolve_backup_root(backup_dir)
+    if broot is None:
+        msg = "BACKUP_DIR is not set in .env — skipping Published backup."
+        log.warning(msg)
+        return {"ok": False, "skipped": True, "message": msg}
+
+    src = (root or C.PROJECTS) / slug
+    if not src.is_dir():
+        raise FileNotFoundError(f"Project folder not found: {src}")
+
+    review_dir = broot / "Review" / slug
+    dest = broot / "Published" / slug
+    dest.parent.mkdir(parents=True, exist_ok=True)
+
+    # Move existing Review/<slug> into Published/<slug> first
+    if review_dir.is_dir():
+        if dest.is_dir():
+            shutil.copytree(review_dir, dest, dirs_exist_ok=True)
+            shutil.rmtree(review_dir)
+        else:
+            shutil.move(str(review_dir), str(dest))
+    else:
+        dest.mkdir(parents=True, exist_ok=True)
 
     copied = 0
-    # Copy key project text/json files
     for fname in ("research.md", "facts.json", "script.md", "script.json", "scenes.json",
                   "image_prompts.md", "packaging.json", "shorts.json", "state.json", "RECORD_ME.md"):
         f = src / fname
@@ -166,7 +213,7 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
             shutil.copy2(f, dest / fname)
             copied += 1
 
-    # Copy out/, audio/, images/
+    # Copy out/, audio/, images/ — NEVER .venv, .git, or build/
     for sub in ("out", "audio", "images"):
         sdir = src / sub
         if sdir.is_dir():
@@ -176,7 +223,8 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
     st = ST.load_state(slug, root=root)
     st["backed_up"] = True
     ST.save_state(slug, st, root=root)
-    return {"ok": True, "skipped": False, "dest": str(dest), "files_copied": copied, "message": f"Backed up {copied} files to {dest}"}
+    return {"ok": True, "skipped": False, "dest": str(dest), "files_copied": copied,
+            "message": f"Backed up {copied} files to {dest}"}
 
 
 def mark_published(slug: str, youtube_url: str, root: Path | None = None,

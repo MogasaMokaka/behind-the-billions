@@ -85,12 +85,12 @@ def test_backup_copy_and_clean_published_only(tmp_path: Path):
     refusal = ORCH.clean_project("pub-test", root=proj_root, confirmed=True)
     assert "Refusing" in refusal
 
-    # Mark published -> triggers backup
+    # Mark published -> triggers backup to Published/<slug>/
     pub = ORCH.mark_published("pub-test", "https://youtu.be/abc", root=proj_root, dry_run=True,
                               csv_path=csv_path, backup_dir=backup_root)
     assert pub["backup"]["ok"] is True
-    assert (backup_root / "pub-test" / "scenes.json").is_file()
-    assert (backup_root / "pub-test" / "out" / "thumbs" / "thumbs_small.png").is_file()
+    assert (backup_root / "Published" / "pub-test" / "scenes.json").is_file()
+    assert (backup_root / "Published" / "pub-test" / "out" / "thumbs" / "thumbs_small.png").is_file()
 
     # Now clean deletes build/
     assert (proj_root / "pub-test" / "build").is_dir()
