@@ -3,53 +3,53 @@
 Generate each image in the Gemini app and send back as a file with the exact filename below.
 Mascot poses are already in `assets/mascot/` and reused automatically.
 
-## IMG01.png (16:9 — scenes: sc001, sc002, sc003, sc039, sc040, sc041)
+## IMG01.png (16:9 — scenes: sc001, sc002, sc079, sc080)
 
-A giant warehouse storefront with rows of shopping carts lined up outside under a wide open sky, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A bright warehouse store entrance with a large counter for quick food items, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG02.png (16:9 — scenes: sc004, sc005, sc017)
+## IMG02.png (16:9 — scenes: sc004, sc005, sc006, sc032, sc033, sc041, sc042, sc060, sc087)
 
-Interior view of massive warehouse racks stacked high with oversized cardboard boxes and wooden pallets, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A wide concrete warehouse aisle stacked high with wooden pallets and bulk goods, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG03.png (16:9 — scenes: sc006, sc007)
+## IMG03.png (16:9 — scenes: sc009, sc010)
 
-A checkout register conveyor belt piled high with bulk groceries and oversized food containers, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A shopping cart filled with giant cardboard boxes and bulk items inside a retail store, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG04.png (16:9 — scenes: sc008, sc011)
+## IMG04.png (16:9 — scenes: sc011, sc021, sc085)
 
-A stack of official financial documents and open ledger books on a clean wooden desk, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A plastic membership card resting on a wooden checkout counter inside a retail store, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG05.png (16:9 — scenes: sc012, sc015)
+## IMG05.png (16:9 — scenes: sc017)
 
-A close up of a simple calculator resting on top of corporate tax and profit forms, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A large warehouse tire service center and gas station pumps outside under an open sky, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG06.png (16:9 — scenes: sc018, sc021)
+## IMG06.png (16:9 — scenes: sc028)
 
-A blank supermarket price tag hanging on a store shelf displaying low numbers, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A dark membership card with gold lettering resting on a sleek dark surface, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG07.png (16:9 — scenes: sc022, sc024)
+## IMG07.png (16:9 — scenes: sc043)
 
-A forklift moving wooden pallets loaded with goods inside an industrial wholesale depot, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A forklift loading heavy wooden pallets directly onto warehouse storage racks, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG08.png (16:9 — scenes: sc025)
+## IMG08.png (16:9 — scenes: sc046, sc048)
 
-Aerial view of a massive warehouse building surrounded by a large empty parking lot, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+Red and white store-brand product packaging stacked neatly on a warehouse pallet, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG09.png (16:9 — scenes: sc026)
+## IMG09.png (16:9 — scenes: sc055)
 
-Rows of generic consumer goods neatly organized on clean store shelves, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A stainless steel roller grill cooking warm hot dogs in a food court counter, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG10.png (16:9 — scenes: sc028, sc030)
+## IMG10.png (16:9 — scenes: sc058)
 
-A fast moving conveyor belt in a distribution logistics center with boxes sliding past, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+Warm rotisserie chickens rotating inside a glowing glass display oven, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG11.png (16:9 — scenes: sc031, sc032)
+## IMG11.png (16:9 — scenes: sc067, sc069)
 
-Abstract representation of financial flow with glowing coins and currency symbols moving through paths, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A friendly store employee wearing a red vest and smiling near a checkout register, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
-## IMG12.png (16:9 — scenes: sc033, sc038)
+## IMG12.png (16:9 — scenes: sc073, sc083)
 
-A crowded checkout line with shoppers holding membership cards and carts full of bulk items, left-centre third kept open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+A large suburban warehouse retail exterior building under a cloudy sky, left side open and empty, bottom area calm. flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
 ---
 
@@ -69,7 +69,7 @@ Glowing membership card, flat 2D cartoon illustration, thick clean dark outlines
 
 ## THUMB_BG_B.png (16:9 — save as `thumbs_src/thumb_bg_B.png`)
 
-Simple flat cartoon grocery store aisle background, green and red tones, flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+Simple flat cartoon membership desk background, clean blue tones, flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
 
 ## THUMB_OBJ_C.png (1:1 cutout — save as `thumbs_src/thumb_obj_C.png`)
 
@@ -77,4 +77,4 @@ Tiny shopping cart under a magnifying glass, flat 2D cartoon illustration, thick
 
 ## THUMB_BG_C.png (16:9 — save as `thumbs_src/thumb_bg_C.png`)
 
-Simple flat cartoon corporate office background, blue tones, flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses
+Simple flat cartoon store aisle background, neutral gray tones, flat 2D cartoon illustration, thick clean dark outlines, simple bold geometric shapes, no gradients, brand palette navy #0B1F3A white #FFFFFF green #22C55E red #EF4444 gold #F5B700, strictly NOT photorealistic, NO real people, NO celebrity likenesses

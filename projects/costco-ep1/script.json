@@ -2,17 +2,21 @@
   "slug": "costco-ep1",
   "topic": "How Costco Makes Money Selling Cheap Stuff",
   "title": "How Costco Makes Money Selling Cheap Stuff",
+  "source": "claude",
+  "source_file": "script_claude_v1.md",
   "hook_style": "myth-bust",
   "structure": "myth-bust",
+  "hook_words": 22,
+  "rounding_issues": [],
   "readability": {
-    "overall_flesch": 85.4,
-    "total_words": 582,
+    "overall_flesch": 87.0,
+    "total_words": 1325,
     "flagged_count": 0,
     "sections": [
       {
         "ok": true,
-        "flesch": 68.1,
-        "words": 19,
+        "flesch": 80.2,
+        "words": 22,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
@@ -21,83 +25,113 @@
       },
       {
         "ok": true,
-        "flesch": 64.7,
-        "words": 27,
+        "flesch": 90.2,
+        "words": 47,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s02",
-        "name": "The Roadmap"
+        "name": "The case"
       },
       {
         "ok": true,
-        "flesch": 87.7,
-        "words": 86,
+        "flesch": 87.8,
+        "words": 155,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s03",
-        "name": "The Big Myth"
+        "name": "The famous myth"
       },
       {
         "ok": true,
-        "flesch": 85.0,
-        "words": 91,
+        "flesch": 90.9,
+        "words": 156,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s04",
-        "name": "The Twin Engines"
+        "name": "Engine one: the card"
       },
       {
         "ok": true,
-        "flesch": 101.3,
-        "words": 70,
+        "flesch": 82.7,
+        "words": 133,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s05",
-        "name": "Razor Thin Margins"
+        "name": "Engine two: the stores"
       },
       {
         "ok": true,
-        "flesch": 85.7,
-        "words": 101,
+        "flesch": 80.1,
+        "words": 167,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s06",
-        "name": "The Costco Machine"
+        "name": "The Costco machine"
       },
       {
         "ok": true,
-        "flesch": 83.2,
-        "words": 75,
+        "flesch": 94.7,
+        "words": 132,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s07",
-        "name": "The Float"
+        "name": "The famous cheap food"
       },
       {
         "ok": true,
-        "flesch": 81.4,
-        "words": 88,
+        "flesch": 85.9,
+        "words": 112,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s08",
-        "name": "The Loyal Members"
+        "name": "The hidden float"
       },
       {
         "ok": true,
-        "flesch": 83.3,
-        "words": 25,
+        "flesch": 78.6,
+        "words": 82,
         "long_sentences": [],
         "jargon": [],
         "problems": [],
         "id": "s09",
-        "name": "Takeaway"
+        "name": "The people"
+      },
+      {
+        "ok": true,
+        "flesch": 92.1,
+        "words": 100,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s10",
+        "name": "The rival"
+      },
+      {
+        "ok": true,
+        "flesch": 88.8,
+        "words": 102,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s11",
+        "name": "What could go wrong"
+      },
+      {
+        "ok": true,
+        "flesch": 85.6,
+        "words": 117,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s12",
+        "name": "The verdict"
       }
     ]
   },
@@ -105,56 +139,74 @@
     {
       "id": "s01",
       "name": "Hook",
-      "script": "Everyone says Costco sells groceries at cost and lives off membership fees. The numbers tell a very different story.",
-      "audio": "audio/s01.m4a"
+      "audio": "audio/s01.m4a",
+      "script": "Costco sells a hot dog and soda for one dollar fifty. Everyone says it survives on membership fees. That's only half true."
     },
     {
       "id": "s02",
-      "name": "The Roadmap",
-      "script": "Let's investigate the real money machine inside those giant warehouses. We will follow the cash from the front door all the way to the final profit statement.",
-      "audio": "audio/s02.m4a"
+      "name": "The case",
+      "audio": "audio/s02.m4a",
+      "script": "Let's investigate. Today we follow the money through the world's most famous warehouse store. Where does it come in? Where does it go? And what is Costco really selling? By the end, you'll see the trick hiding in plain sight. It's not the one most people think."
     },
     {
       "id": "s03",
-      "name": "The Big Myth",
-      "script": "Millions of shoppers believe Costco makes zero profit on what it sells. They think every single dollar of profit comes from the membership card in your wallet. But let's look at the audited yearly report for fiscal 2026. Costco pulled in about $303.15 billion in total revenue. That is all the money coming in. Out of that giant pile, membership fees brought in about $5.91 billion. That sounds like a lot of cash. But let's do the math on the rest of the business.",
-      "audio": "audio/s03.m4a"
+      "name": "The famous myth",
+      "audio": "audio/s03.m4a",
+      "script": "You've probably heard this one. Costco sells everything at cost. It makes zero profit on the stuff in your cart. All the money comes from the membership card in your wallet. It's a great story. And for a long time, it was almost true. Ten years ago, membership fees made up about seventy percent of Costco's profit from running the business. So the stores mostly broke even, and the card paid the bills. But something changed. Let's open the latest yearly report, for 2026. Costco brought in about three hundred and three billion dollars. That's all the money coming in, from groceries to tires to gas. Membership fees were about five point nine billion of that. A tiny slice of the pile. Now here's the clue. Costco's profit from running the business was about eleven point seven billion dollars. The fees cover only about half of it. So where does the other half come from?"
     },
     {
       "id": "s04",
-      "name": "The Twin Engines",
-      "script": "Let us do some quick math. Divide those membership fees by the profit from running the business, which is about $11.69 billion. A surprise appears. Membership fees equaled about 50.55 percent of that profit. That means the other half comes from selling actual goods inside the warehouse. Years ago, dues made up roughly 70 percent of profits. Today, hyper-efficient stores generate about $5.78 billion in retail profit on their own. Costco is no longer just breaking even thanks to dues. It now runs on two powerful engines.",
-      "audio": "audio/s04.m4a"
+      "name": "Engine one: the card",
+      "audio": "audio/s04.m4a",
+      "script": "Let's start with the part everyone knows. The card. A basic card in the U.S. costs sixty-five dollars a year. About eighty-four million people pay for one. Here's the magic. That money arrives before you buy a single thing. And Costco spends almost nothing to earn it. No shelves. No trucks. No workers stocking it. It's close to pure profit. And people keep paying. In the U.S. and Canada, about ninety-two out of every hundred members sign up again each year. Most gyms and streaming apps would love numbers like that. Then there's the premium card, called Executive. About forty-two million people have it. They pay more, and they get some money back on what they spend. Those members are the real fans. They made about three out of every four dollars of Costco's sales last year. So the card is engine number one. Steady, predictable, and almost free money."
     },
     {
       "id": "s05",
-      "name": "Razor Thin Margins",
-      "script": "That raises a weird question. How do they make money when prices look so low? Let's check how much it keeps from each sale. For Costco, that amount is just 11.09 percent. Compare that to Walmart at 24.21 percent, or Kroger at 23.30 percent. Costco takes less than half the markup of traditional stores. They keep prices low on purpose. That brings shoppers back week after week.",
-      "audio": "audio/s05.m4a"
+      "name": "Engine two: the stores",
+      "audio": "audio/s05.m4a",
+      "script": "But remember the clue. The card only covers half the profit. The stores must be earning the rest. That sounds impossible, because Costco's prices are so low. Let's measure it. For every one hundred dollars of stuff it sells, Costco keeps about eleven dollars before paying its own costs. That's how much it keeps from each sale. Walmart keeps about twenty-four dollars. Target keeps about twenty-eight. So Costco keeps less than half of what Walmart keeps. On paper, that should be a terrible business. Yet last year, the warehouses themselves earned about five point eight billion dollars of profit. That's without counting a single membership fee. How do you make billions while keeping so little from each sale? You sell a mountain of stuff, and you spend almost nothing doing it."
     },
     {
       "id": "s06",
-      "name": "The Costco Machine",
-      "script": "How do they survive on such thin margins? By cutting out every extra cost they can find. A normal supermarket holds tens of thousands of items. A core Costco warehouse holds less than 4,000 active items. They stack products high on wooden pallets and move them fast. They own the land and buildings at about 80 percent of their sites, which saves huge amounts on rent. They spend almost nothing on advertising. And they created their own store brand called Kirkland Signature, which reached about $100 billion in annual sales. That brand alone is bigger than many Fortune 500 companies.",
-      "audio": "audio/s06.m4a"
+      "name": "The Costco machine",
+      "audio": "audio/s06.m4a",
+      "script": "A normal supermarket carries tens of thousands of different items. A Costco warehouse carries fewer than four thousand. That changes everything. Costco buys huge amounts of each item. So suppliers give it lower prices. Fewer choices also mean faster shopping and less wasted space. Look at the store itself. Products arrive on wooden pallets and go straight onto the floor. No fancy shelves. No pretty displays. Very little advertising. And it works. Each square foot of a Costco warehouse sells about two thousand one hundred dollars of goods a year. For a store, that is a huge number. Then there's Costco's own brand, Kirkland Signature. It now sells about one hundred billion dollars a year. That's batteries, coffee, olive oil, even dog food. Kirkland products are usually cheaper for you. And Costco doesn't have to pay a big brand's markup in the middle. Even gas helps. Fuel makes up about eleven percent of Costco's sales. Cheap gas brings drivers in, and some of them walk inside afterwards."
     },
     {
       "id": "s07",
-      "name": "The Float",
-      "script": "There is another hidden trick in the numbers: speed. Costco sells its stuff in about twenty-five days. That means they turn products into cash very fast. People pay for memberships upfront, but Costco pays its suppliers later. This leaves them with billions in everyday cash to keep the doors open. They use this float to pay bills before they are due. It acts like a giant financial cushion that keeps the whole wheel spinning.",
-      "audio": "audio/s07.m4a"
+      "name": "The famous cheap food",
+      "audio": "audio/s07.m4a",
+      "script": "Now, back to that hot dog. Costco sells its hot dog and soda combo for one dollar fifty. The price has not changed since 1985. In one year, Costco sold at least two hundred and forty-five million of them. That's about six hundred and seventy thousand every single day. Is Costco making money on each hot dog? Probably very little, maybe nothing. But that's not the point. The hot dog is a promise. It tells you prices here are fair, and they won't trick you. The rotisserie chicken works the same way. It costs four ninety-nine, and it usually sits near the back of the store. Why the back? Because to reach it, you walk past everything else. And on the way, a few more things land in your cart."
     },
     {
       "id": "s08",
-      "name": "The Loyal Members",
-      "script": "The whole system holds together because people never want to leave. At the end of fiscal 2026, Costco had about 84.1 million paid members worldwide. In the United States and Canada, about 92 out of every 100 members renewed their cards. Even better, about 42.3 million of those members bought the Executive card, which costs more but gives rewards back. Those Executive members drove about 75.2 percent of total worldwide sales. They spend much more than regular shoppers because they know the value is real.",
-      "audio": "audio/s08.m4a"
+      "name": "The hidden float",
+      "audio": "audio/s08.m4a",
+      "script": "There's one more trick, and almost nobody notices it. Costco sells its goods very fast. On average, an item sits in a warehouse for only about twenty-six days. But Costco often pays its suppliers later than that. So your money comes in first, and the supplier's bill gets paid after. At the end of 2026, Costco owed its suppliers more than all the goods sitting on its shelves were worth. Think about what that means. In a way, the suppliers are paying for the shelves. Costco is selling stuff it hasn't fully paid for yet. That gives Costco billions of dollars of cash to work with, every single day, for free."
     },
     {
       "id": "s09",
-      "name": "Takeaway",
-      "script": "Costco keeps prices low and sells goods fast. It turns loyal shoppers into a giant club. If you like money puzzles, the detective has more.",
-      "audio": "audio/s09.m4a"
+      "name": "The people",
+      "audio": "audio/s09.m4a",
+      "script": "Here's a twist you might not expect. Costco pays its workers well. The average hourly worker in the U.S. earns about thirty-three dollars an hour. That's well above most stores. Why would a company obsessed with low costs pay more? Because people stay. After their first year, about ninety-four out of every hundred workers are still there. Hiring and training new people is expensive. Happy, experienced workers move faster and make fewer mistakes. So paying more actually saves money."
+    },
+    {
+      "id": "s10",
+      "name": "The rival",
+      "audio": "audio/s10.m4a",
+      "script": "Costco isn't the only warehouse club. Walmart owns one too, called Sam's Club. Sam's Club sold about ninety-three billion dollars of goods in its last year. Costco sold about two hundred and ninety-seven billion. That's more than three times bigger, with a very similar idea. So why does Costco win? Look back at the clues. Fewer items. Its own brand. Members who renew almost every year. Workers who stay. None of these tricks is secret. Any store could copy one of them. The hard part is doing all of them at once, for decades, without breaking the habit."
+    },
+    {
+      "id": "s11",
+      "name": "What could go wrong",
+      "audio": "audio/s11.m4a",
+      "script": "No business is perfect, so let's be fair. Costco's whole machine depends on trust. If members ever feel the deal is getting worse, fewer of them sign up again. And remember, that card money is half the profit. Raising the card price is risky too. The last increase came in 2024. Push too hard, and the promise of the one fifty hot dog starts to feel less true. Online shopping is another test. Costco still sells mostly in big physical stores, while rivals push fast home delivery. So far, the numbers say members are staying. But this is the part to watch."
+    },
+    {
+      "id": "s12",
+      "name": "The verdict",
+      "audio": "audio/s12.m4a",
+      "script": "So, what is Costco really selling? The card is engine one. It brings in almost free money, paid in advance, from members who keep coming back. The stores are engine two. Few items, huge amounts, cheap buildings, fast sales and suppliers who get paid later. And the hot dog keeps everyone believing the deal is real. Add it all up, and Costco keeps only about three cents from every dollar you spend. But three cents times three hundred billion dollars is a lot of hot dogs. The myth said Costco lives on fees. The numbers say it built two engines, and it needs both. Case closed. If you like money mysteries, the detective has more cases waiting."
     }
   ]
 }
