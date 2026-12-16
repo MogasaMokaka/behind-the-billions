@@ -118,7 +118,7 @@ def build_parser() -> argparse.ArgumentParser:
     _add_dry(clw)
 
     cj = sub.add_parser("cloud-job", help="execute a cloud pipeline job inside GitHub Actions")
-    cj.add_argument("--command", required=True)
+    cj.add_argument("--command", dest="job_command", required=True)
     cj.add_argument("--slug", nargs="?", const="", default="")
     cj.add_argument("--args", nargs="?", const="", default="")
     cj.add_argument("--job-id", type=int, default=0)
@@ -327,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
     if args.command == "cloud-job":
         from .cloud.runner import run_cloud_job
-        status, msg = run_cloud_job(args.command, slug=args.slug, args=args.args, job_id=args.job_id)
+        status, msg = run_cloud_job(args.job_command, slug=args.slug, args=args.args, job_id=args.job_id)
         print(msg)
         return 0 if status == "done" else 1
     if args.command == "shorts":

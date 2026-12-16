@@ -89,7 +89,11 @@ class DriveClient:
         if not base or not key:
             return
         try:
-            req = urllib.request.Request(f"{base}/pc/gdrive-token", headers={"X-PC-Key": key}, method="GET")
+            req = urllib.request.Request(
+                f"{base}/pc/gdrive-token",
+                headers={"X-PC-Key": key, "User-Agent": "btb-worker/1.0"},
+                method="GET",
+            )
             with self._opener(req, timeout=15) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             rt = str(data.get("refresh_token") or "").strip()
