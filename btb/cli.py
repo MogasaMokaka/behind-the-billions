@@ -39,6 +39,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--preview", action="store_true", help="720p, fast preset")
     r.add_argument("--allow-tts", action="store_true", help="allow TTS fallback in a final non-preview render (logged)")
     r.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
+    r.add_argument("--allow-missing-images", action="store_true", help="override missing-images gate in final render (logged)")
     _add_dry(r)
 
     p = sub.add_parser("pilot", help="clean audio, align captions, render final pilot")
@@ -162,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
             args.slug, preview=args.preview, dry_run=dry,
             allow_tts=bool(getattr(args, "allow_tts", False)),
             allow_unverified=bool(getattr(args, "allow_unverified", False)),
+            allow_missing_images=bool(getattr(args, "allow_missing_images", False)),
         )
         return 0
     if args.command == "pilot":

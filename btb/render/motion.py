@@ -9,10 +9,10 @@ from dataclasses import dataclass
 
 from . import easing as E
 
-ENTRANCE_S = 0.55
-POP_S = 0.45
-BOUNCE_S = 0.85
-SHAKE_S = 0.5
+ENTRANCE_S = 0.36
+POP_S = 0.32
+BOUNCE_S = 0.40
+SHAKE_S = 0.40
 
 
 @dataclass
@@ -27,7 +27,9 @@ class Xform:
 def layer_motion(motion: str, t: float, W: int, H: int, delay: float = 0.0, idle_float: bool = False) -> Xform:
     """Transform for a foreground layer (mascot, prop, text) at local time t."""
     x = Xform()
-    tt = t - delay
+    # Clamp delay so no background sits empty for > 0.25 s
+    eff_delay = min(max(0.0, delay), 0.15)
+    tt = t - eff_delay
     if tt < 0 and motion not in ("none", "float", "shake"):
         # before its entrance the layer is hidden
         x.alpha = 0.0

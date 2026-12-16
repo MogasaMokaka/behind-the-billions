@@ -190,7 +190,7 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
                    out_path: Path | None = None, captions=None, size: tuple[int, int] | None = None,
                    fps: int | None = None, root: Path | None = None, quiet: bool = False,
                    use_tts: bool = True, allow_tts: bool = False,
-                   allow_unverified: bool = False) -> dict:
+                   allow_unverified: bool = False, allow_missing_images: bool = False) -> dict:
     """Validate, plan, and (unless dry_run) render a project's scenes.json to MP4."""
     proj, timings, plan = prepare(slug, preview=preview, force_tts=force_tts, out_path=out_path,
                                   size=size, fps=fps, root=root)
@@ -212,6 +212,8 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
     if plan["audio_mode"] == "tts" or force_tts:
         GATES.check_tts_gate(proj, preview=preview, allow_tts=allow_tts, dry_run=dry_run, use_tts=use_tts, step="render")
     GATES.check_facts_gate(proj.dir, step="render", allow_unverified=allow_unverified, dry_run=dry_run, preview=preview)
+    if use_tts:
+        GATES.check_missing_images_gate(proj, preview=preview, allow_missing_images=allow_missing_images, dry_run=dry_run, step="render")
 
     fmt = proj.data.get("format", "long")
     W, H, out_fps, preset, crf = _resolve_video_settings(fmt, preview, size, fps)

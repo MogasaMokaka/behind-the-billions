@@ -161,6 +161,36 @@ def check_facts_gate(
     raise SafetyGateError("\n".join(lines), unverified_facts=unverified)
 
 
+def check_missing_images_gate(
+    proj,
+    *,
+    preview: bool,
+    allow_missing_images: bool = False,
+    dry_run: bool = False,
+    step: str = "render",
+) -> None:
+    """Block final (non-preview) renders when scene images are missing, unless --allow-missing-images."""
+    if preview or dry_run:
+        return
+    missing_imgs: list[str] = []
+    for line in getattr(proj, "missing_assets", []) or []:
+        parts = line.split("\t")
+        if len(parts) >= 3:
+            role, rel = parts[1], parts[2]
+            if role != "mascot" and not rel.startswith("mascot/"):
+                missing_imgs.append(rel)
+    missing_imgs = sorted(set(missing_imgs))
+    if not missing_imgs:
+        return
+    if allow_missing_images:
+        log_override(proj.dir, "allow_missing_images", step, f"missing={','.join(missing_imgs)}")
+        return
+    raise SafetyGateError(
+        f"Refusing final {step}: {len(missing_imgs)} scene image(s) are missing: {', '.join(missing_imgs)}\n"
+        f"Generate them from image_prompts.md, use `--preview` for a draft, or pass `--allow-missing-images` to override."
+    )
+
+
 def scene_fact_warnings(scenes: list[dict[str, Any]]) -> list[str]:
     """Warn when a chart, bignumber, or compare scene has no `fact_ids`."""
     warns: list[str] = []

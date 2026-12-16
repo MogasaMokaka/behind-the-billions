@@ -47,3 +47,48 @@ def test_step2_shorts_symbols_instant_final_and_preview_naming(tmp_path: Path):
     res_final = SH.generate_shorts("sh-name", dry_run=True, preview=False, root=tmp_path, quiet=True)
     assert all("_preview.mp4" in s["output"] for s in res_prev["shorts"])
     assert all("_preview.mp4" not in s["output"] and s["resolution"] == [1080, 1920] for s in res_final["shorts"])
+
+
+def test_step4_fast_entrances_line_chart_and_missing_images_gate(tmp_path: Path):
+    import pytest
+    from btb import gates as GATES
+    from btb.charts.draw import LineChart
+    from btb.gemini import steps as GSTEPS
+    from btb.render import motion as M
+
+    assert M.ENTRANCE_S <= 0.40
+    assert M.POP_S <= 0.40
+    assert M.BOUNCE_S <= 0.40
+
+    lc = LineChart({"kind": "line", "title": "Trend", "labels": ["2024", "2025", "2026"],
+                    "values": [10, 20, 30], "unit": "$B", "source": "10-K"}, 1920, 1080, 4.0)
+    assert lc.draw_s <= 1.2
+
+    # Missing scene images block final render unless --allow-missing-images
+    GSTEPS.run_make("miss-img", "How Spotify makes money", dry_run=True, root=tmp_path)
+    proj = S.load_project("miss-img", root=tmp_path)
+    with pytest.raises(GATES.SafetyGateError):
+        GATES.check_missing_images_gate(proj, preview=False, allow_missing_images=False, dry_run=False)
+    GATES.check_missing_images_gate(proj, preview=True, allow_missing_images=False, dry_run=False)
+    GATES.check_missing_images_gate(proj, preview=False, allow_missing_images=True, dry_run=False)
+    assert "allow_missing_images" in (tmp_path / "miss-img" / "build" / "overrides.log").read_text(encoding="utf-8")
+
+
+def test_step5_karaoke_word_spacing_matches_plain_text():
+    from btb.captions.render import LongCaptions
+    from btb.render.text import font_file, text_size
+
+    W, H = 1920, 1080
+    words = [
+        {"word": "Costco", "start": 0.0, "end": 0.4},
+        {"word": "keeps", "start": 0.4, "end": 0.8},
+        {"word": "prices", "start": 0.8, "end": 1.2},
+        {"word": "low.", "start": 1.2, "end": 1.6},
+    ]
+    caps = LongCaptions(words, W, H)
+    lay = caps._layout_chunk(0)
+    f = font_file(caps.font_path, caps.base_size)
+    plain_w, _ = text_size("Costco keeps prices low.", f, caps.stroke)
+    pill_inner_w = lay["pill_size"][0] - caps.pad_x * 2
+    # Karaoke line width must match plain text width closely (within 15%)
+    assert abs(pill_inner_w - plain_w) <= plain_w * 0.15, f"Karaoke width {pill_inner_w} vs plain {plain_w}"

@@ -111,32 +111,42 @@ class LongCaptions:
             sz = int(sz * 0.92)
             f = font_file(self.font_path, sz)
 
-        space_w = max(6, int(round(sz * 0.28)))
+        # Step 5: measure exact font space width & glyph advances so spacing matches plain text
+        raw_space = max(4, int(round(f.getlength(" "))))
         shadow = max(1, self.stroke)
         # Measure every word ONCE at fixed font size (identical box regardless of color)
         normal_imgs = [render_text(tok, f, self.color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
         hi_imgs = [render_text(tok, f, self.hi_color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
+        advances = [max(1, int(round(f.getlength(tok)))) for tok in words]
 
         max_h = max((im.height for im in normal_imgs), default=sz)
-        total_w = sum(im.width for im in normal_imgs) + space_w * max(0, len(normal_imgs) - 1)
-        pill_w = total_w + self.pad_x * 2
+        # Word positions advance by exact glyph width + 1 normal space (transparent padding overlaps cleanly)
+        positions: list[tuple[int, int, int, int]] = []
+        ul_spans: list[tuple[int, int]] = []
+        cx = self.pad_x
+        right_edge = self.pad_x
+        for im, adv in zip(normal_imgs, advances):
+            wy = self.pad_y + (max_h - im.height) // 2
+            positions.append((cx, wy, im.width, im.height))
+            # Underline spans the actual glyph width (excluding outer stroke/shadow padding)
+            pad_l = max(0, (im.width - adv) // 2)
+            ul_spans.append((cx + pad_l, adv))
+            right_edge = max(right_edge, cx + im.width)
+            cx += adv + raw_space
+
+        pill_w = (right_edge - self.pad_x) + self.pad_x * 2
         pill_h = max_h + self.pad_y * 2 + max(3, int(round(3 * (self.H / 1080.0))))
 
         box_x = (self.W - pill_w) // 2
         box_y = self.bottom_y - pill_h
-
-        positions: list[tuple[int, int, int, int]] = []
-        cx = self.pad_x
-        for im in normal_imgs:
-            wy = self.pad_y + (max_h - im.height) // 2
-            positions.append((cx, wy, im.width, im.height))
-            cx += im.width + space_w
 
         lay = {
             "words": words,
             "normal_imgs": normal_imgs,
             "hi_imgs": hi_imgs,
             "positions": positions,
+            "ul_spans": ul_spans,
+            "space_w": raw_space,
             "pill_size": (pill_w, pill_h),
             "box": (box_x, box_y, box_x + pill_w, box_y + pill_h),
         }
@@ -166,8 +176,9 @@ class LongCaptions:
             im = lay["hi_imgs"][i] if (hi_idx is not None and i == hi_idx) else lay["normal_imgs"][i]
             canvas.alpha_composite(im, (wx, wy))
             if hi_idx is not None and i == hi_idx:
+                ux, uw = lay["ul_spans"][i]
                 uy = min(ph - ul_h - 2, wy + wh - 1)
-                d.rectangle([wx, uy, wx + ww, uy + ul_h], fill=self.hi_color + (255,))
+                d.rectangle([ux, uy, ux + uw, uy + ul_h], fill=self.hi_color + (255,))
         self._frame_cache[key] = canvas
         return canvas
 

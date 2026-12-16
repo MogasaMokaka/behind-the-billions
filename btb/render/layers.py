@@ -43,27 +43,19 @@ def navy_background(w: int, h: int) -> Image.Image:
 
 
 def placeholder_card(w: int, h: int, label: str, description: str = "") -> Image.Image:
-    """Branded placeholder for a missing image, telling Jaqcus what belongs here."""
+    """Preview-only branded navy pattern + small subtle 'IMGxx missing' tag (never a flat grey box)."""
     img = navy_background(w, h)
     d = ImageDraw.Draw(img)
-    s = h / 1080
-    m = int(60 * s)
-    d.rounded_rectangle([m, m, w - m, h - m], radius=int(30 * s), outline=C.rgb("gold"), width=max(3, int(8 * s)))
-    # simple picture icon
-    cx, cy = w // 2, int(h * 0.36)
-    r = int(110 * s)
-    d.rounded_rectangle([cx - r * 1.4, cy - r, cx + r * 1.4, cy + r], radius=int(18 * s),
-                        outline=C.rgb("white"), width=max(3, int(8 * s)))
-    d.polygon([(cx - r * 1.1, cy + r * 0.7), (cx - r * 0.3, cy - r * 0.2), (cx + r * 0.2, cy + r * 0.4),
-               (cx + r * 0.6, cy), (cx + r * 1.1, cy + r * 0.7)], fill=C.rgb("white"))
-    d.ellipse([cx + r * 0.5, cy - r * 0.7, cx + r * 0.9, cy - r * 0.3], fill=C.rgb("gold"))
-    t = render_lines([f"IMAGE NEEDED: {label}"], font("title", int(56 * s)), C.rgb("gold"))
-    img.paste(t, ((w - t.width) // 2, int(h * 0.55)), t)
-    if description:
-        f = font("label", int(34 * s))
-        lines = wrap(description, f, int(w * 0.7))[:3]
-        tt = render_lines(lines, f, C.rgb("white"))
-        img.paste(tt, ((w - tt.width) // 2, int(h * 0.64)), tt)
+    s = min(w, h) / 1080.0
+    tag_txt = f"{label or 'IMG'} missing"
+    tf = font("label_semibold", max(18, int(28 * s)))
+    ti = render_lines([tag_txt], tf, C.rgb("gold"))
+    pad_x, pad_y = int(18 * s), int(10 * s)
+    bw, bh = ti.width + pad_x * 2, ti.height + pad_y * 2
+    bx, by = int(32 * s), int(32 * s)
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=int(12 * s),
+                        fill=C.rgb("navy_light"), outline=C.rgb("gold"), width=max(2, int(3 * s)))
+    img.paste(ti, (bx + pad_x, by + pad_y), ti)
     return img
 
 
