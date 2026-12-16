@@ -1,0 +1,777 @@
+{
+  "slug": "costco-ep1",
+  "format": "long",
+  "title": "How Costco Makes Money Selling Cheap Stuff",
+  "sections": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "script": "Everyone says Costco sells groceries at cost and lives off membership fees. The numbers tell a very different story.",
+      "audio": "audio/s01.m4a"
+    },
+    {
+      "id": "s02",
+      "name": "The Roadmap",
+      "script": "Let's investigate the real money machine inside those giant warehouses. We will follow the cash from the front door all the way to the final profit statement.",
+      "audio": "audio/s02.m4a"
+    },
+    {
+      "id": "s03",
+      "name": "The Big Myth",
+      "script": "Millions of shoppers believe Costco makes zero profit on what it sells. They think every single dollar of profit comes from the membership card in your wallet. But let's look at the audited yearly report for fiscal 2026. Costco pulled in about $303.15 billion in total revenue. That is all the money coming in. Out of that giant pile, membership fees brought in about $5.91 billion. That sounds like a lot of cash. But let's do the math on the rest of the business.",
+      "audio": "audio/s03.m4a"
+    },
+    {
+      "id": "s04",
+      "name": "The Twin Engines",
+      "script": "Let us do some quick math. Divide those membership fees by the profit from running the business, which is about $11.69 billion. A surprise appears. Membership fees equaled about 50.55 percent of that profit. That means the other half comes from selling actual goods inside the warehouse. Years ago, dues made up roughly 70 percent of profits. Today, hyper-efficient stores generate about $5.78 billion in retail profit on their own. Costco is no longer just breaking even thanks to dues. It now runs on two powerful engines.",
+      "audio": "audio/s04.m4a"
+    },
+    {
+      "id": "s05",
+      "name": "Razor Thin Margins",
+      "script": "That raises a weird question. How do they make money when prices look so low? Let's check how much it keeps from each sale. For Costco, that amount is just 11.09 percent. Compare that to Walmart at 24.21 percent, or Kroger at 23.30 percent. Costco takes less than half the markup of traditional stores. They keep prices low on purpose. That brings shoppers back week after week.",
+      "audio": "audio/s05.m4a"
+    },
+    {
+      "id": "s06",
+      "name": "The Costco Machine",
+      "script": "How do they survive on such thin margins? By cutting out every extra cost they can find. A normal supermarket holds tens of thousands of items. A core Costco warehouse holds less than 4,000 active items. They stack products high on wooden pallets and move them fast. They own the land and buildings at about 80 percent of their sites, which saves huge amounts on rent. They spend almost nothing on advertising. And they created their own store brand called Kirkland Signature, which reached about $100 billion in annual sales. That brand alone is bigger than many Fortune 500 companies.",
+      "audio": "audio/s06.m4a"
+    },
+    {
+      "id": "s07",
+      "name": "The Float",
+      "script": "There is another hidden trick in the numbers: speed. Costco sells its stuff in about twenty-five days. That means they turn products into cash very fast. People pay for memberships upfront, but Costco pays its suppliers later. This leaves them with billions in everyday cash to keep the doors open. They use this float to pay bills before they are due. It acts like a giant financial cushion that keeps the whole wheel spinning.",
+      "audio": "audio/s07.m4a"
+    },
+    {
+      "id": "s08",
+      "name": "The Loyal Members",
+      "script": "The whole system holds together because people never want to leave. At the end of fiscal 2026, Costco had about 84.1 million paid members worldwide. In the United States and Canada, about 92 out of every 100 members renewed their cards. Even better, about 42.3 million of those members bought the Executive card, which costs more but gives rewards back. Those Executive members drove about 75.2 percent of total worldwide sales. They spend much more than regular shoppers because they know the value is real.",
+      "audio": "audio/s08.m4a"
+    },
+    {
+      "id": "s09",
+      "name": "Takeaway",
+      "script": "Costco keeps prices low and sells goods fast. It turns loyal shoppers into a giant club. If you like money puzzles, the detective has more.",
+      "audio": "audio/s09.m4a"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sc001",
+      "section": "s01",
+      "line": "Everyone says Costco sells groceries at cost",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_waving.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc002",
+      "section": "s01",
+      "line": "and lives off membership fees.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thinking.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "none",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc003",
+      "section": "s01",
+      "line": "The numbers tell a very different story.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_aha.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": true
+    },
+    {
+      "id": "sc004",
+      "section": "s02",
+      "line": "Let's investigate the real money machine inside those giant warehouses.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png",
+        "background": "images/IMG02.png"
+      },
+      "visual": "Interior view of massive warehouse racks stacked high with cardboard boxes",
+      "motion": "slide_in_right",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc005",
+      "section": "s02",
+      "line": "We will follow the cash from the front door all the way to the final profit statement.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_pointing.png",
+        "background": "images/IMG02.png"
+      },
+      "visual": "Interior view of massive warehouse racks stacked high with cardboard boxes",
+      "motion": "pan_left",
+      "sfx": "cash",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc006",
+      "section": "s03",
+      "line": "Millions of shoppers believe Costco makes zero profit on what it sells.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_confused.png",
+        "background": "images/IMG03.png"
+      },
+      "visual": "A checkout register conveyor belt piled high with bulk groceries",
+      "motion": "slide_in_left",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc007",
+      "section": "s03",
+      "line": "They think every single dollar of profit comes from the membership card in your wallet.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thinking.png",
+        "background": "images/IMG03.png"
+      },
+      "visual": "A checkout register conveyor belt piled high with bulk groceries",
+      "motion": "none",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc008",
+      "section": "s03",
+      "line": "But let's look at the audited yearly report for fiscal 2026.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG04.png"
+      },
+      "visual": "A stack of official financial documents and open ledgers on a wooden desk",
+      "motion": "kenburns_in",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc009",
+      "section": "s03",
+      "line": "Costco pulled in about $303.15 billion in total revenue. That is all the money coming in.",
+      "type": "bignumber",
+      "number": {
+        "value": 303.15,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Total Revenue FY2026"
+      },
+      "fact_ids": [
+        "F001"
+      ],
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc010",
+      "section": "s03",
+      "line": "Out of that giant pile, membership fees brought in about $5.91 billion.",
+      "type": "bignumber",
+      "number": {
+        "value": 5.91,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Membership Fee Income"
+      },
+      "fact_ids": [
+        "F003"
+      ],
+      "motion": "slide_in_up",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc011",
+      "section": "s03",
+      "line": "That sounds like a lot of cash. But let's do the math on the rest of income.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png",
+        "background": "images/IMG04.png"
+      },
+      "visual": "A stack of official financial documents and open ledgers on a wooden desk",
+      "motion": "none",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc012",
+      "section": "s04",
+      "line": "Let us do some quick math. Divide those membership fees by the profit from running the business,",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thinking.png",
+        "background": "images/IMG05.png"
+      },
+      "visual": "A close up of a calculator resting on top of corporate tax forms",
+      "motion": "slide_in_right",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc013",
+      "section": "s04",
+      "line": "which is about $11.69 billion. A surprise appears.",
+      "type": "bignumber",
+      "number": {
+        "value": 11.69,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Operating Income"
+      },
+      "fact_ids": [
+        "F005"
+      ],
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc014",
+      "section": "s04",
+      "line": "Membership fees equaled about 50.55 percent of that profit.",
+      "type": "bignumber",
+      "number": {
+        "value": 50.55,
+        "prefix": "",
+        "suffix": "%",
+        "label": "Fees of Operating Profit"
+      },
+      "fact_ids": [
+        "F007"
+      ],
+      "motion": "slide_in_up",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc015",
+      "section": "s04",
+      "line": "That means the other half comes from selling actual goods inside the warehouse.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_aha.png",
+        "background": "images/IMG05.png"
+      },
+      "visual": "A close up of a calculator resting on top of corporate tax forms",
+      "motion": "none",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc016",
+      "section": "s04",
+      "line": "Years ago, dues made up roughly 70 percent of profits. Today, hyper-efficient stores generate about $5.78 billion in retail profit on their own.",
+      "type": "bignumber",
+      "number": {
+        "value": 5.78,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Retail Operating Profit"
+      },
+      "fact_ids": [
+        "F008"
+      ],
+      "motion": "kenburns_out",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc017",
+      "section": "s04",
+      "line": "Costco is no longer just breaking even thanks to dues. It now runs on two powerful engines.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_smug.png",
+        "background": "images/IMG02.png"
+      },
+      "visual": "Interior view of massive warehouse racks stacked high with cardboard boxes",
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc018",
+      "section": "s05",
+      "line": "That raises a weird question. How do they make money when prices look so low?",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_confused.png",
+        "background": "images/IMG06.png"
+      },
+      "visual": "A price tag displaying low retail numbers on a supermarket shelf",
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc019",
+      "section": "s05",
+      "line": "Let's check how much it keeps from each sale. For Costco, that amount is just 11.09 percent.",
+      "type": "bignumber",
+      "number": {
+        "value": 11.09,
+        "prefix": "",
+        "suffix": "%",
+        "label": "Costco Gross Margin"
+      },
+      "fact_ids": [
+        "F009"
+      ],
+      "motion": "pop",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc020",
+      "section": "s05",
+      "line": "Compare that to Walmart at 24.21 percent, or Kroger at 23.30 percent.",
+      "type": "compare",
+      "compare": {
+        "title": "Gross Margin Comparison",
+        "left": {
+          "label": "Costco",
+          "value": 11.09,
+          "unit": "%"
+        },
+        "right": {
+          "label": "Walmart",
+          "value": 24.21,
+          "unit": "%"
+        }
+      },
+      "fact_ids": [
+        "F009",
+        "F011"
+      ],
+      "motion": "slide_in_right",
+      "sfx": "none",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc021",
+      "section": "s05",
+      "line": "Costco takes less than half the markup of traditional stores. They keep prices low on purpose. That brings shoppers back week after week.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thumbsup.png",
+        "background": "images/IMG06.png"
+      },
+      "visual": "A price tag displaying low retail numbers on a supermarket shelf",
+      "motion": "none",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc022",
+      "section": "s06",
+      "line": "How do they survive on such thin margins? By cutting out every extra cost they can find.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG07.png"
+      },
+      "visual": "Forklifts moving wooden pallets inside an industrial wholesale depot",
+      "motion": "kenburns_in",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc023",
+      "section": "s06",
+      "line": "A normal supermarket holds tens of thousands of items. A core Costco warehouse holds less than 4,000 active items.",
+      "type": "bignumber",
+      "number": {
+        "value": 4000,
+        "prefix": "<",
+        "suffix": " SKUs",
+        "label": "Active Warehouse Items"
+      },
+      "fact_ids": [
+        "F024"
+      ],
+      "motion": "pop",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc024",
+      "section": "s06",
+      "line": "They stack products high on wooden pallets and move them fast.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_pointing.png",
+        "background": "images/IMG07.png"
+      },
+      "visual": "Forklifts moving wooden pallets inside an industrial wholesale depot",
+      "motion": "pan_right",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc025",
+      "section": "s06",
+      "line": "They own the land and buildings at about 80 percent of their sites, which saves huge amounts on rent.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG08.png"
+      },
+      "visual": "Aerial view of a massive warehouse building with a large parking lot",
+      "motion": "kenburns_out",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc026",
+      "section": "s06",
+      "line": "They spend almost nothing on advertising. And they created their own store brand called Kirkland Signature,",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG09.png"
+      },
+      "visual": "Rows of branded consumer goods neatly organized on store shelves",
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc027",
+      "section": "s06",
+      "line": "which reached about $100 billion in annual sales. That brand alone is bigger than many Fortune 500 companies.",
+      "type": "bignumber",
+      "number": {
+        "value": 100.0,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Kirkland Signature Sales"
+      },
+      "fact_ids": [
+        "F028"
+      ],
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc028",
+      "section": "s07",
+      "line": "There is another hidden trick in the numbers: speed.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png",
+        "background": "images/IMG10.png"
+      },
+      "visual": "A fast moving conveyor belt in a distribution logistics center",
+      "motion": "slide_in_right",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc029",
+      "section": "s07",
+      "line": "Costco sells its stuff in about twenty-five days. That means they turn products into cash very fast.",
+      "type": "bignumber",
+      "number": {
+        "value": 25.9,
+        "prefix": "",
+        "suffix": " Days",
+        "label": "Inventory Turn Time"
+      },
+      "fact_ids": [
+        "F025"
+      ],
+      "motion": "pop",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc030",
+      "section": "s07",
+      "line": "People pay for memberships upfront, but Costco pays its suppliers later.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_moneybag.png",
+        "background": "images/IMG10.png"
+      },
+      "visual": "A fast moving conveyor belt in a distribution logistics center",
+      "motion": "none",
+      "sfx": "cash",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc031",
+      "section": "s07",
+      "line": "This leaves them with billions in everyday cash to keep the doors open.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG11.png"
+      },
+      "visual": "Abstract representation of financial flow and currency exchange",
+      "motion": "kenburns_in",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc032",
+      "section": "s07",
+      "line": "They use this float to pay bills before they are due. It acts like a giant financial cushion that keeps the whole wheel spinning.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_smug.png",
+        "background": "images/IMG11.png"
+      },
+      "visual": "Abstract representation of financial flow and currency exchange",
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc033",
+      "section": "s08",
+      "line": "The whole system holds together because people never want to leave.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG12.png"
+      },
+      "visual": "A crowded checkout line with happy customers holding membership cards",
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc034",
+      "section": "s08",
+      "line": "At the end of fiscal 2026, Costco had about 84.1 million paid members worldwide.",
+      "type": "bignumber",
+      "number": {
+        "value": 84.1,
+        "prefix": "",
+        "suffix": "M",
+        "label": "Paid Members Worldwide"
+      },
+      "fact_ids": [
+        "F017"
+      ],
+      "motion": "pop",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc035",
+      "section": "s08",
+      "line": "In the United States and Canada, about 92 out of every 100 members renewed their cards.",
+      "type": "bignumber",
+      "number": {
+        "value": 92.3,
+        "prefix": "",
+        "suffix": "%",
+        "label": "US & Canada Renewal Rate"
+      },
+      "fact_ids": [
+        "F021"
+      ],
+      "motion": "slide_in_up",
+      "sfx": "ding",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc036",
+      "section": "s08",
+      "line": "Even better, about 42.3 million of those members bought the Executive card, which costs more but gives rewards back.",
+      "type": "bignumber",
+      "number": {
+        "value": 42.3,
+        "prefix": "",
+        "suffix": "M",
+        "label": "Executive Members"
+      },
+      "fact_ids": [
+        "F019"
+      ],
+      "motion": "pop",
+      "sfx": "cash",
+      "transition": "auto",
+      "short_candidate": false,
+      "assets": {}
+    },
+    {
+      "id": "sc037",
+      "section": "s08",
+      "line": "Those Executive members drove about 75.2 percent of total worldwide sales.",
+      "type": "bignumber",
+      "number": {
+        "value": 75.2,
+        "prefix": "",
+        "suffix": "%",
+        "label": "Executive Sales Share"
+      },
+      "fact_ids": [
+        "F020"
+      ],
+      "motion": "slide_in_up",
+      "sfx": "pop",
+      "transition": "auto",
+      "short_candidate": true,
+      "assets": {}
+    },
+    {
+      "id": "sc038",
+      "section": "s08",
+      "line": "They spend much more than regular shoppers because they know the value is real.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thumbsup.png",
+        "background": "images/IMG12.png"
+      },
+      "visual": "A crowded checkout line with happy customers holding membership cards",
+      "motion": "none",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc039",
+      "section": "s09",
+      "line": "Costco keeps prices low and sells goods fast.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_pointing.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "slide_in_left",
+      "sfx": "whoosh",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc040",
+      "section": "s09",
+      "line": "It turns loyal shoppers into a giant club.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_smug.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "none",
+      "sfx": "none",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    },
+    {
+      "id": "sc041",
+      "section": "s09",
+      "line": "If you like money puzzles, the detective has more.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_waving.png",
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse storefront with shopping carts lined up outside",
+      "motion": "pop",
+      "sfx": "ding",
+      "transition": "auto",
+      "fact_ids": [],
+      "short_candidate": false
+    }
+  ]
+}

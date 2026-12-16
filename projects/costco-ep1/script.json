@@ -1,0 +1,160 @@
+{
+  "slug": "costco-ep1",
+  "topic": "How Costco Makes Money Selling Cheap Stuff",
+  "title": "How Costco Makes Money Selling Cheap Stuff",
+  "hook_style": "myth-bust",
+  "structure": "myth-bust",
+  "readability": {
+    "overall_flesch": 85.4,
+    "total_words": 582,
+    "flagged_count": 0,
+    "sections": [
+      {
+        "ok": true,
+        "flesch": 68.1,
+        "words": 19,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s01",
+        "name": "Hook"
+      },
+      {
+        "ok": true,
+        "flesch": 64.7,
+        "words": 27,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s02",
+        "name": "The Roadmap"
+      },
+      {
+        "ok": true,
+        "flesch": 87.7,
+        "words": 86,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s03",
+        "name": "The Big Myth"
+      },
+      {
+        "ok": true,
+        "flesch": 85.0,
+        "words": 91,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s04",
+        "name": "The Twin Engines"
+      },
+      {
+        "ok": true,
+        "flesch": 101.3,
+        "words": 70,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s05",
+        "name": "Razor Thin Margins"
+      },
+      {
+        "ok": true,
+        "flesch": 85.7,
+        "words": 101,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s06",
+        "name": "The Costco Machine"
+      },
+      {
+        "ok": true,
+        "flesch": 83.2,
+        "words": 75,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s07",
+        "name": "The Float"
+      },
+      {
+        "ok": true,
+        "flesch": 81.4,
+        "words": 88,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s08",
+        "name": "The Loyal Members"
+      },
+      {
+        "ok": true,
+        "flesch": 83.3,
+        "words": 25,
+        "long_sentences": [],
+        "jargon": [],
+        "problems": [],
+        "id": "s09",
+        "name": "Takeaway"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "s01",
+      "name": "Hook",
+      "script": "Everyone says Costco sells groceries at cost and lives off membership fees. The numbers tell a very different story.",
+      "audio": "audio/s01.m4a"
+    },
+    {
+      "id": "s02",
+      "name": "The Roadmap",
+      "script": "Let's investigate the real money machine inside those giant warehouses. We will follow the cash from the front door all the way to the final profit statement.",
+      "audio": "audio/s02.m4a"
+    },
+    {
+      "id": "s03",
+      "name": "The Big Myth",
+      "script": "Millions of shoppers believe Costco makes zero profit on what it sells. They think every single dollar of profit comes from the membership card in your wallet. But let's look at the audited yearly report for fiscal 2026. Costco pulled in about $303.15 billion in total revenue. That is all the money coming in. Out of that giant pile, membership fees brought in about $5.91 billion. That sounds like a lot of cash. But let's do the math on the rest of the business.",
+      "audio": "audio/s03.m4a"
+    },
+    {
+      "id": "s04",
+      "name": "The Twin Engines",
+      "script": "Let us do some quick math. Divide those membership fees by the profit from running the business, which is about $11.69 billion. A surprise appears. Membership fees equaled about 50.55 percent of that profit. That means the other half comes from selling actual goods inside the warehouse. Years ago, dues made up roughly 70 percent of profits. Today, hyper-efficient stores generate about $5.78 billion in retail profit on their own. Costco is no longer just breaking even thanks to dues. It now runs on two powerful engines.",
+      "audio": "audio/s04.m4a"
+    },
+    {
+      "id": "s05",
+      "name": "Razor Thin Margins",
+      "script": "That raises a weird question. How do they make money when prices look so low? Let's check how much it keeps from each sale. For Costco, that amount is just 11.09 percent. Compare that to Walmart at 24.21 percent, or Kroger at 23.30 percent. Costco takes less than half the markup of traditional stores. They keep prices low on purpose. That brings shoppers back week after week.",
+      "audio": "audio/s05.m4a"
+    },
+    {
+      "id": "s06",
+      "name": "The Costco Machine",
+      "script": "How do they survive on such thin margins? By cutting out every extra cost they can find. A normal supermarket holds tens of thousands of items. A core Costco warehouse holds less than 4,000 active items. They stack products high on wooden pallets and move them fast. They own the land and buildings at about 80 percent of their sites, which saves huge amounts on rent. They spend almost nothing on advertising. And they created their own store brand called Kirkland Signature, which reached about $100 billion in annual sales. That brand alone is bigger than many Fortune 500 companies.",
+      "audio": "audio/s06.m4a"
+    },
+    {
+      "id": "s07",
+      "name": "The Float",
+      "script": "There is another hidden trick in the numbers: speed. Costco sells its stuff in about twenty-five days. That means they turn products into cash very fast. People pay for memberships upfront, but Costco pays its suppliers later. This leaves them with billions in everyday cash to keep the doors open. They use this float to pay bills before they are due. It acts like a giant financial cushion that keeps the whole wheel spinning.",
+      "audio": "audio/s07.m4a"
+    },
+    {
+      "id": "s08",
+      "name": "The Loyal Members",
+      "script": "The whole system holds together because people never want to leave. At the end of fiscal 2026, Costco had about 84.1 million paid members worldwide. In the United States and Canada, about 92 out of every 100 members renewed their cards. Even better, about 42.3 million of those members bought the Executive card, which costs more but gives rewards back. Those Executive members drove about 75.2 percent of total worldwide sales. They spend much more than regular shoppers because they know the value is real.",
+      "audio": "audio/s08.m4a"
+    },
+    {
+      "id": "s09",
+      "name": "Takeaway",
+      "script": "Costco keeps prices low and sells goods fast. It turns loyal shoppers into a giant club. If you like money puzzles, the detective has more.",
+      "audio": "audio/s09.m4a"
+    }
+  ]
+}
