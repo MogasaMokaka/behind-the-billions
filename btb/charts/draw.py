@@ -47,7 +47,7 @@ class ChartBase:
         s = self.s
         # plot rectangle (reference coords scaled); keep bottom free for source + captions
         if self.vertical:
-            self.plot = (int(0.05 * W), int(0.16 * H), int(0.95 * W), int(0.84 * H))
+            self.plot = (int(0.04 * W), int(0.13 * H), int(0.96 * W), int(0.88 * H))
         else:
             right = int(W * (0.915 - right_reserve))
             self.plot = (int(0.083 * W), int(230 * s), right, int(790 * s))
@@ -142,7 +142,7 @@ class BarChart(ChartBase):
         slot = (x1 - x0) / n
         bw = slot * 0.62
         for i, (v, lab) in enumerate(zip(self.values, self.labels)):
-            p = E.ease_out_cubic((t - 0.05 - i * self.stagger) / self.grow)
+            p = 1.0 if self.spec.get("instant_final") else E.ease_out_cubic((t - 0.05 - i * self.stagger) / self.grow)
             cx = x0 + slot * (i + 0.5)
             hpx = (abs(v) / rng) * (y1 - lab_h - y0) * p
             colour = _col("red") if v < 0 else (_col("gold") if i == self.highlight else _col("green"))

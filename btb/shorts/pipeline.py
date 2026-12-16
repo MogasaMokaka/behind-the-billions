@@ -459,13 +459,20 @@ def generate_shorts(slug: str, dry_run: bool = False, preview: bool = False,
         elif (proj.build / "mix.wav").is_file():
             voice_arr = AIO.load(proj.build / "mix.wav", AIO.SR)
 
+        # Clear stale Shorts MP4s for this mode before rendering the fresh set
+        if not dry_run:
+            for old_mp4 in out_dir.glob(f"{slug}_short*.mp4"):
+                is_prev = "_preview" in old_mp4.stem
+                if is_prev == preview:
+                    old_mp4.unlink(missing_ok=True)
+
     results: list[dict[str, Any]] = []
     for item in doc["shorts"]:
         suffix = "_preview" if preview else ""
         out_file = out_dir / f"{slug}_{item['id']}{suffix}.mp4"
         sub_scenes = [dict(scene_by_id[sid]) for sid in item["scene_ids"] if sid in scene_by_id]
-        # Step 2: if a Short starts on bignumber/counter/compare, show final value from frame 0
-        if sub_scenes and sub_scenes[0].get("type") in ("bignumber", "compare", "chart"):
+        # Step 4: opening scene of a Short is fully drawn from frame 0 (detective + compare/chart/bignumber)
+        if sub_scenes:
             sub_scenes[0]["instant_final"] = True
             if sub_scenes[0].get("type") == "chart" and isinstance(sub_scenes[0].get("chart"), dict):
                 sub_scenes[0]["chart"] = {**sub_scenes[0]["chart"], "instant_final": True}

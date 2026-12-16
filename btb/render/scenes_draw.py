@@ -99,7 +99,9 @@ class SceneRenderer:
         margin = fw * 0.04
         x = (fw - margin - m.width / 2) if self.mascot_side == "right" else (margin + m.width / 2)
         y = fh * 1.02  # feet slightly below stage edge
-        xf = layer_motion(motion, t, fw, fh, delay=delay, idle_float=True)
+        eff_motion = "none" if self.sc.get("instant_final") else motion
+        eff_delay = 0.0 if self.sc.get("instant_final") else delay
+        xf = layer_motion(eff_motion, t, fw, fh, delay=eff_delay, idle_float=True)
         place(frame, m, x, y, xf, anchor="bottom")
 
     def _headline(self, text: str, max_w: float, size: int = 76, color="white") -> Image.Image:
@@ -363,15 +365,18 @@ class CompareScene(SceneRenderer):
             pos = [(self.sw * 0.27, self.sh * 0.52), (self.sw * 0.73, self.sh * 0.52)]
             mot = ["slide_in_left", "slide_in_right"]
         for k, sd in enumerate(self.sides):
+            panel_mot = "none" if self.sc.get("instant_final") else mot[k]
+            panel_del = 0.0 if self.sc.get("instant_final") else (0.05 + 0.08 * k)
             place(stage, self._panel_img(sd, p_count), pos[k][0], pos[k][1],
-                  layer_motion(mot[k], t, self.sw, self.sh, delay=0.1 + 0.12 * k))
+                  layer_motion(panel_mot, t, self.sw, self.sh, delay=panel_del))
         r = int((48 if self.vertical else 68) * s)
         badge = Image.new("RGBA", (2 * r + 8, 2 * r + 8), (0, 0, 0, 0))
         bd = ImageDraw.Draw(badge)
         bd.ellipse([4, 4, 2 * r + 4, 2 * r + 4], fill=C.rgb("gold") + (255,), outline=(0, 0, 0, 255), width=max(3, int(6 * s)))
         badge.alpha_composite(self.vs, ((badge.width - self.vs.width) // 2, (badge.height - self.vs.height) // 2))
         cy = self.sh * (0.52 if not self.vertical else 0.55)
-        place(stage, badge, self.sw / 2, cy, layer_motion("pop", t, self.sw, self.sh, delay=0.45))
+        vs_mot = "none" if self.sc.get("instant_final") else "pop"
+        place(stage, badge, self.sw / 2, cy, layer_motion(vs_mot, t, self.sw, self.sh, delay=0.0 if self.sc.get("instant_final") else 0.15))
         if self.source_img is not None:
             sy = int(self.sh * (0.80 if not self.vertical else 0.93))
             stage.paste(self.source_img, (int(0.042 * self.sw), sy), self.source_img)

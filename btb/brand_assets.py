@@ -225,21 +225,21 @@ def draw_case_intro_frame(proj, W: int, H: int, t: float, dur: float = INTRO_DUR
     xf_m = layer_motion("slide_in_left", min(t * 1.5, dur), W, H, delay=0.0, idle_float=True)
     place(frame, m_res, W * 0.22, H * 1.02, xf_m, anchor="bottom")
 
-    # Right side: big red rubber-stamp CASE #NNN (~22% of frame width, rotated -8 deg, scale 1.3 -> 1.0)
+    # Right side: big red rubber-stamp CASE #NNN (~26% of frame width, rotated -8 deg, scale 1.3 -> 1.0)
     ep = next_episode_number(proj)
-    stamp = _rubber_stamp(f"CASE #{ep:03d}", target_w=int(round(W * 0.22)), s=s, angle=-8.0)
-    p = E.ease_out_cubic(min(1.0, max(0.0, t - 0.12) / 0.28))
+    stamp = _rubber_stamp(f"CASE #{ep:03d}", target_w=int(round(W * 0.26)), s=s, angle=-8.0)
+    p = E.ease_out_cubic(min(1.0, max(0.0, t - 0.10) / 0.28))
     sc = 1.30 - 0.30 * p
     st_s = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
-    place(frame, st_s, W * 0.66, H * 0.25)
+    place(frame, st_s, W * 0.67, H * 0.24)
 
     # Episode title in Montserrat ExtraBold >= 72 px (at 1080p), wrapped to 2 lines
     title = str(proj.data.get("title") or proj.slug)
-    max_tw = int(W * 0.50)
-    tf = font("title", max(int(round(72 * s)), int(round(82 * s))))
+    max_tw = int(W * 0.52)
+    tf = font("title", int(round(86 * s)))
     tlines = wrap(title, tf, max_tw)
     if len(tlines) > 2:
-        tf = font("title", int(round(72 * s)))
+        tf = font("title", int(round(74 * s)))
         tlines = wrap(title, tf, max_tw)[:2]
     t_img = render_lines(tlines, tf, C.rgb("white"), stroke=int(round(5 * s)), stroke_fill=(0, 0, 0),
                          shadow=int(round(6 * s)), align="left")

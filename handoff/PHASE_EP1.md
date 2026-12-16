@@ -27,15 +27,32 @@ Jaqcus decided the standard flow is: **Gemini Deep Research → Claude writes th
 ## Step 3 — Thumbnail ↔ script consistency
 `package` rejects a thumbnail concept whose object or text refers to something the script never mentions (simple keyword overlap check against the script, e.g. "hot dog", "$1.50"); regenerate that concept once, else ⚠️.
 
-## Step 4 — Leftovers from Claude's render review
-1. **Shorts frame 0:** Short 2 opens on an empty "How Much Each Store Keeps Per Sale" panel. Compare/chart scenes must be fully drawn at t = 0 when they open a Short. Detective must be fully on screen at t = 0 (no slide-in at the start of a Short).
-2. **Shorts vertical charts:** bars still sit small in the lower-left of the band with empty space above. Scale the chart to fill the band (bars ≥ 60% of band height at the max value).
-3. Delete the stale `projects/costco-pilot/out/shorts/costco-pilot_short3.mp4` (540x960 leftover from an older run). The pipeline must clear old Shorts files before writing a new set.
-4. **Case-file intro:** the stamp is still small (~10% width) and the title text is small. Stamp ≈ 22% of frame width, title ≥ 72 px at 1080p, as specified.
-5. **Thumbnail placeholder object** (when `thumb_obj_X.png` is missing): no clipped text inside the box, and the arrow must not overlap it. Previews only.
+## Step 4 — Leftovers from Claude's render review (long video only)
+1. **Case-file intro:** the stamp is still small (~10% width) and the title text is small. Stamp ≈ 22% of frame width, title ≥ 72 px at 1080p, as specified.
+2. **Thumbnail placeholder object** (when `thumb_obj_X.png` is missing): no clipped text inside the box, and the arrow must not overlap it. Previews only.
 
-## Step 5 — Check and stop
+## Step 5 — Pause Shorts
+Jaqcus decided: **long videos first, Shorts later.** Add `shorts: {enabled: false}` to `config/brand.yaml`. When disabled: the orchestrator skips the Shorts stage, the bot doesn't offer "Make Shorts", `shorts_candidate` marking stays (cheap, useful later). Keep all Shorts code and tests; nothing deleted. Delete the stale `projects/costco-pilot/out/shorts/costco-pilot_short3.mp4`. Open items for later (don't do now): Shorts frame-0 empty compare panel, small vertical charts.
+
+## Step 6 — Episode numbers in titles ("cases")
+1. Every long video gets an episode number = case number (`scenes.json` `episode`, next number from `data/tracking.csv`; Costco = 1).
+2. YouTube title format: **`<hook title> | Case #001`** (hook words first because mobile cuts long titles; total ≤ 70 chars; shorten the hook title if needed, never drop the case tag).
+3. Description first line: `Case #001 of Behind the Billions — Detective Buck investigates how Costco makes money.`; add a "Case Files" playlist note in `packaging.json` (`playlist: "Case Files"`).
+4. The case-file intro and outro already show the number: make sure they use the same episode number.
+5. Tests for title length + format.
+
+## Step 7 — Use Google Drive (5 TB) for storage, keep the PC light
+Jaqcus's PC has little space; his Google Drive has 5 TB.
+1. Detect Google Drive for Desktop (e.g. `G:\My Drive`); if it's not installed, put "Install Google Drive for Desktop, Stream files mode" under Needs Jaqcus and skip this step's live parts.
+2. Folder layout on Drive: `BehindTheBillions/Inbox/`, `Review/`, `Published/`, `Archive/` (raw audio + images + research), `Assets/` (mascot, music, brand exports copy).
+3. Set `BACKUP_DIR` in `.env` to `<Drive>\BehindTheBillions` (code, `.venv`, `.git` stay on `C:`).
+4. **Archive = move, not copy:** after `/published`, move the project's heavy files (final renders, audio, images, Shorts, thumbnails) to `Published/<slug>/`, delete `build/` caches locally, keep only small text files (`scenes.json`, `script*.md`, `facts.json`, `packaging.json`, `RECORD_ME.md`) in the repo so the project can be rebuilt.
+5. Images Jaqcus makes in the Gemini app can be dropped into `Drive/BehindTheBillions/Inbox/<slug>/`; `btb images pull <slug>` (and the bot) copy them into the project with the right `IMGxx.png` names (match by filename, else ask in Telegram).
+6. `doctor` shows free space on C: and warns under 20 GB; `btb clean --all-published` frees space.
+7. Test with a temp folder standing in for Drive.
+
+## Step 8 — Check and stop
 1. `pytest` green.
 2. Render `costco-ep1` as a **TTS preview** (images missing is fine in preview) so Claude can check pacing: `projects/costco-ep1/out/costco-ep1_preview_TTS.mp4` + `handoff/review_frames/ep1_long.jpg` (24 frames).
-3. Send Jaqcus in Telegram: the fact list from `FACT_CHECK.md` with ✅ buttons, and `image_prompts.md`.
+3. Send Jaqcus in Telegram: the new episode title (with `| Case #001`), the fact list from `FACT_CHECK.md` with ✅ buttons, and `image_prompts.md`.
 4. Write `handoff/REPORT_EP1.md` and **stop** (Jaqcus records voice next).

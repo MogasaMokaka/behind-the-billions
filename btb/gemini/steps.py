@@ -680,6 +680,34 @@ def build_chapters_block(pdir: Path, chapter_titles: list[dict[str, Any]] | None
     return "\n".join(f"{_fmt_chapter_ts(ch['start'])} {ch['title']}" for ch in merged)
 
 
+def _thumbnail_script_mismatches(thumbnails: list[dict[str, Any]], script_text: str) -> list[str]:
+    """Check if any thumbnail concept references concrete items/numbers never mentioned in the script."""
+    low_script = (script_text or "").lower()
+    # Concrete food/product/price phrases that must be backed by the script if used on a thumbnail
+    concrete_checks = [
+        "hot dog", "chicken", "rotisserie", "meatball", "popcorn", "gold bar", "gas",
+        "$1.50", "$4.99", "$65", "$5.9", "1.50", "4.99",
+    ]
+    mismatches: list[str] = []
+    for th in thumbnails:
+        vid = str(th.get("id") or "?")
+        combined = f"{th.get('text', '')} {th.get('object', '')}".lower()
+        for kw in concrete_checks:
+            if kw in combined:
+                # Accept spoken equivalents ("one dollar fifty" for "$1.50", "four ninety-nine" for "$4.99")
+                alts = {
+                    "$1.50": ("$1.50", "1.50", "one dollar fifty"),
+                    "1.50": ("$1.50", "1.50", "one dollar fifty"),
+                    "$4.99": ("$4.99", "4.99", "four ninety-nine"),
+                    "4.99": ("$4.99", "4.99", "four ninety-nine"),
+                    "$65": ("$65", "65", "sixty-five"),
+                    "$5.9": ("$5.9", "5.9", "five point nine"),
+                }.get(kw, (kw,))
+                if not any(a in low_script for a in alts):
+                    mismatches.append(f"Thumbnail {vid} mentions '{kw}' which is not in the script")
+    return mismatches
+
+
 def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
                 client: GC.GeminiClient | GC.DryRunClient | None = None,
                 allow_unverified: bool = False) -> dict[str, Any]:
@@ -688,16 +716,19 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
     GATES.check_facts_gate(pdir, step="package", allow_unverified=allow_unverified, dry_run=dry_run)
     script_path = pdir / "script.json"
     scenes_path = pdir / "scenes.json"
+    full_script_text = ""
     if script_path.is_file():
         script_doc = json.loads(script_path.read_text(encoding="utf-8"))
         title = script_doc.get("title", slug)
         topic = script_doc.get("topic", title)
-        summary = " ".join(s.get("script", "") for s in script_doc.get("sections", []))[:1600]
+        full_script_text = " ".join(s.get("script", "") for s in script_doc.get("sections", []))
+        summary = full_script_text[:2400]
     elif scenes_path.is_file():
         sc_doc = json.loads(scenes_path.read_text(encoding="utf-8"))
         title = sc_doc.get("title", slug)
         topic = title
-        summary = " ".join(s.get("script", "") for s in sc_doc.get("sections", []))[:1600]
+        full_script_text = " ".join(s.get("script", "") for s in sc_doc.get("sections", []))
+        summary = full_script_text[:2400]
     else:
         raise FileNotFoundError(f"Neither script.json nor scenes.json found in {pdir}")
 
@@ -715,6 +746,19 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
         "mascot_poses": ", ".join(_available_mascot_poses()),
     })
     data, _ = cli.generate_json(prompt, step="packaging", validator=_validate_packaging)
+
+    # Step 3: thumbnail <-> script consistency check (regenerate once if mismatch, else warn)
+    mm = _thumbnail_script_mismatches(data.get("thumbnails", []), full_script_text)
+    if mm and not dry_run:
+        retry_p = prompt + "\n\nFIX THESE MISMATCHES (thumbnails must ONLY show things actually discussed in the script):\n- " + "\n- ".join(mm)
+        try:
+            data2, _ = cli.generate_json(retry_p, step="packaging", validator=_validate_packaging)
+            data = data2
+            mm = _thumbnail_script_mismatches(data.get("thumbnails", []), full_script_text)
+        except Exception:
+            pass
+    if mm:
+        data["thumbnail_warnings"] = [f"⚠️ {m}" for m in mm]
 
     sources_block = _build_sources_block(facts)
     chapters_block = build_chapters_block(pdir, data.get("chapters"))

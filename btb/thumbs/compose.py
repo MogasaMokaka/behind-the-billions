@@ -87,17 +87,22 @@ def _load_thumb_object(proj: S.Project, variant_id: str, concept: dict[str, Any]
     if not allow_placeholder or not concept.get("object"):
         return None
 
-    # Clean flat-2D placeholder prop shape (bold gold/green tag/card) for previews
+    # Clean flat-2D placeholder prop shape (bold gold/navy card, wrapped text, zero clipping)
     s = 260
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([14, 34, s - 14, s - 34], radius=34, fill=C.rgb("gold") + (255,),
                         outline=(0, 0, 0, 255), width=8)
-    d.rounded_rectangle([32, 54, s - 32, s - 54], radius=22, fill=C.rgb("navy_light") + (255,),
+    d.rounded_rectangle([30, 50, s - 30, s - 50], radius=22, fill=C.rgb("navy_light") + (255,),
                         outline=(255, 255, 255, 255), width=4)
-    lbl = " ".join(str(concept.get("object", "PROP")).split()[:2]).upper()
-    tf = fit_font(lbl, "title", s - 80, 44, 22)
-    ti = render_text(lbl, tf, C.rgb("gold"), stroke=3, stroke_fill=(0, 0, 0))
+    lbl = " ".join(str(concept.get("object", "PROP")).split()[:3]).upper()
+    inner_w = s - 84
+    tf = font("title", 28)
+    lines = wrap(lbl, tf, inner_w)[:2]
+    if any(text_size(ln, tf, 2)[0] > inner_w for ln in lines):
+        tf = font("title", 22)
+        lines = wrap(lbl, tf, inner_w)[:2]
+    ti = render_lines(lines, tf, C.rgb("gold"), stroke=2, stroke_fill=(0, 0, 0), align="center")
     im.alpha_composite(ti, ((s - ti.width) // 2, (s - ti.height) // 2))
     return im
 
@@ -207,18 +212,20 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
     # Optional big object (bottom-left/centre, large)
     obj_img = _load_thumb_object(proj, vid, concept, allow_placeholder=bool(concept.get("preview_placeholder", True)))
     has_obj = obj_img is not None
+    obj_right_x = 0
     if obj_img is not None:
-        oh = int(THUMB_H * 0.34)
+        oh = int(THUMB_H * 0.32)
         ow = int(obj_img.width * oh / max(1, obj_img.height))
-        if ow > int(THUMB_W * 0.28):
-            ow = int(THUMB_W * 0.28)
+        if ow > int(THUMB_W * 0.24):
+            ow = int(THUMB_W * 0.24)
             oh = int(obj_img.height * ow / max(1, obj_img.width))
-        obj_x = THUMB_W * (0.44 if use_logo else 0.32)
+        obj_x = int(THUMB_W * (0.41 if use_logo else 0.25))
         place(frame, obj_img.resize((ow, oh), Image.LANCZOS), obj_x, THUMB_H * 0.74)
+        obj_right_x = obj_x + ow // 2
 
-    # Arrow is ONLY drawn when pointing at an object or a number in the headline
+    # Arrow is ONLY drawn when pointing at an object or a number, and placed cleanly clear of the object
     has_num = any(ch.isdigit() or ch in "$%" for ch in text)
-    if has_obj or has_num:
+    if (has_obj or has_num) and obj_right_x < 550:
         _draw_accent_arrow(frame, accent)
 
     # Left-side bold text (2-4 words) strictly inside safe canvas box (top-left zone)
