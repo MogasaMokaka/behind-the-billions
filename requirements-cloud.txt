@@ -1,6 +1,16 @@
 # Dependencies for GitHub Actions cloud episode runner (.github/workflows/episode.yml)
 -r requirements-ci.txt
 edge-tts>=7.0.0
+soundfile>=0.12.1
+pyloudnorm>=0.1.1
+pydub>=0.25.1
+audioop-lts>=0.2.1
+noisereduce>=3.0.0
+matplotlib>=3.9.0
+fonttools>=4.50.0
 rembg>=2.0.60
 onnxruntime>=1.20.0
 google-genai>=1.0.0
+textstat>=0.7.0
+python-docx>=1.1.0
+rich>=13.0.0

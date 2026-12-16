@@ -63,7 +63,7 @@ jobs:
       - name: Install ffmpeg, fonts, and cloud deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fontconfig
+          sudo apt-get install -y -qq ffmpeg fontconfig libsndfile1
           mkdir -p ~/.local/share/fonts
           cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
           fc-cache -f
@@ -131,7 +131,7 @@ jobs:
       - name: Install ffmpeg, fonts, and cloud deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fontconfig
+          sudo apt-get install -y -qq ffmpeg fontconfig libsndfile1
           mkdir -p ~/.local/share/fonts
           cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
           fc-cache -f
@@ -173,7 +173,7 @@ jobs:
       - name: Install ffmpeg, fonts, and cloud deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fontconfig
+          sudo apt-get install -y -qq ffmpeg fontconfig libsndfile1
           mkdir -p ~/.local/share/fonts
           cp -f assets/fonts/*.ttf ~/.local/share/fonts/ 2>/dev/null || true
           fc-cache -f
