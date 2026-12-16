@@ -150,104 +150,135 @@ def next_episode_number(proj) -> int:
         return 1
 
 
-def draw_case_intro_frame(proj, W: int, H: int, t: float, dur: float = INTRO_DURATION_S) -> Image.Image:
-    """Render 2-3 s Case-file intro: navy bg, detective slides in, red CASE #NNN rubber stamp + title."""
-    s = H / 1080.0
-    frame = navy_background(W, H)
-    d = ImageDraw.Draw(frame)
+def _rubber_stamp(label: str, target_w: int, s: float, angle: float = -8.0) -> Image.Image:
+    """Create a big red rubber-stamp image (~target_w wide, rotated -8 deg, subtle ink texture)."""
+    import numpy as np
 
-    # Detective slides in from left
-    m_img, _ = mascot_image(proj, "mascot/pose_investigating.png")
-    mh = int(H * 0.78)
-    mw = int(m_img.width * mh / max(1, m_img.height))
-    m_res = m_img.resize((mw, mh), Image.LANCZOS)
-    xf_m = layer_motion("slide_in_left", t, W, H, delay=0.0, idle_float=True)
-    place(frame, m_res, W * 0.24, H * 1.02, xf_m, anchor="bottom")
-
-    # Right-side case-file card
-    cx1, cy1, cx2, cy2 = int(W * 0.44), int(H * 0.18), int(W * 0.94), int(H * 0.80)
-    d.rounded_rectangle([cx1, cy1, cx2, cy2], radius=int(28 * s), fill=C.rgb("navy_light"),
-                        outline=C.rgb("gold"), width=max(4, int(6 * s)))
-
-    # Episode title inside card
-    title = str(proj.data.get("title") or proj.slug)
-    tf = font("title", int(58 * s))
-    tlines = wrap(title, tf, int((cx2 - cx1) * 0.88))[:3]
-    t_img = render_lines(tlines, tf, C.rgb("white"), stroke=int(4 * s), stroke_fill=(0, 0, 0), align="left")
-    frame.paste(t_img, (cx1 + int(42 * s), cy1 + int(210 * s)), t_img)
-
-    # Catchphrase
-    mcfg = C.brand().get("mascot", {})
-    m_name = str(mcfg.get("name", "")).strip()
-    open_phrase = str(mcfg.get("catchphrase_open", "Let's investigate.")).strip()
-    sub_txt = f"{m_name}: {open_phrase}" if m_name else open_phrase
-    sub_img = render_text(sub_txt, font("title_bold", int(34 * s)), C.rgb("gold"), stroke=int(2 * s), stroke_fill=(0, 0, 0))
-    frame.paste(sub_img, (cx1 + int(42 * s), cy2 - int(95 * s)), sub_img)
-
-    # Red "CASE #NNN" rubber-stamp slam animation (starts at t=0.35s)
-    if t >= 0.30:
-        p = E.ease_out_cubic(min(1.0, (t - 0.30) / 0.28))
-        scale = 1.6 - 0.6 * p
-        ep = next_episode_number(proj)
-        stamp_txt = render_text(f"CASE #{ep:03d}", font("title", int(64 * s)), C.rgb("red"), stroke=0)
-        pad = int(20 * s)
-        sw, sh = stamp_txt.width + pad * 2, stamp_txt.height + pad * 2
-        stamp = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(stamp)
-        sd.rounded_rectangle([4, 4, sw - 5, sh - 5], radius=int(14 * s), outline=C.rgb("red") + (255,), width=max(5, int(8 * s)))
-        stamp.alpha_composite(stamp_txt, (pad, pad))
-        stamp = stamp.rotate(-6, expand=True, resample=Image.BICUBIC)
-        stamp = stamp.resize((max(1, int(stamp.width * scale)), max(1, int(stamp.height * scale))), Image.BILINEAR)
-        place(frame, stamp, cx1 + int(240 * s), cy1 + int(105 * s))
-
-    return frame
-
-
-def draw_case_outro_frame(proj, W: int, H: int, t: float, dur: float = OUTRO_DURATION_S) -> Image.Image:
-    """Render 5-8 s 'Case closed' outro leaving the right 40% completely free for YouTube end screens."""
-    s = H / 1080.0
-    frame = navy_background(W, H)
-
-    # Left 60% contains Detective Buck (pose_smug) + CASE CLOSED stamp + Next case line
-    m_img, _ = mascot_image(proj, "mascot/pose_smug.png")
-    mh = int(H * 0.68)
-    mw = int(m_img.width * mh / max(1, m_img.height))
-    m_res = m_img.resize((mw, mh), Image.LANCZOS)
-    xf_m = layer_motion("slide_in_left", t, W, H, delay=0.0, idle_float=True)
-    place(frame, m_res, W * 0.18, H * 1.02, xf_m, anchor="bottom")
-
-    # CASE CLOSED stamp in upper-left/mid-left (strictly inside x < 0.58 * W)
-    mcfg = C.brand().get("mascot", {})
-    close_txt = str(mcfg.get("catchphrase_close", "Case closed.")).upper().rstrip(".")
-    stamp_t = render_text(close_txt, font("title", int(68 * s)), C.rgb("gold"), stroke=int(4 * s), stroke_fill=(0, 0, 0))
-    pad = int(20 * s)
-    sw, sh = stamp_t.width + pad * 2, stamp_t.height + pad * 2
+    red = C.rgb("red")
+    # Pick font size so stamp width hits ~target_w
+    sz = max(36, int(round(78 * s)))
+    f = font("title", sz)
+    txt = render_text(label, f, red, stroke=0)
+    pad_x, pad_y = int(round(26 * s)), int(round(16 * s))
+    sw, sh = txt.width + pad_x * 2, txt.height + pad_y * 2
     stamp = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
     sd = ImageDraw.Draw(stamp)
-    sd.rounded_rectangle([4, 4, sw - 5, sh - 5], radius=int(16 * s),
-                         fill=C.rgb("navy_light") + (245,), outline=C.rgb("gold") + (255,), width=max(4, int(7 * s)))
-    stamp.alpha_composite(stamp_t, (pad, pad))
-    p = E.ease_out_cubic(min(1.0, t / 0.35))
-    sc = 1.25 - 0.25 * p
-    stamp = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
-    place(frame, stamp, W * 0.34, H * 0.22)
+    bw = max(6, int(round(10 * s)))
+    sd.rounded_rectangle([bw // 2, bw // 2, sw - bw // 2 - 1, sh - bw // 2 - 1],
+                         radius=int(round(16 * s)), outline=red + (245,), width=bw)
+    stamp.alpha_composite(txt, (pad_x, pad_y))
 
-    # "Next case:" line from packaging.json (or brand default), kept strictly inside x < 0.58 * W
-    next_case = "Watch the next breakdown on the right"
+    # Subtle deterministic ink-texture grain (rubber-stamp look)
+    rng = np.random.default_rng(42)
+    arr = np.asarray(stamp).copy()
+    speckle = rng.random((sh, sw)) < 0.08
+    arr[speckle, 3] = (arr[speckle, 3] * 0.55).astype(np.uint8)
+    stamp = Image.fromarray(arr)
+
+    # Scale to target_w before rotation
+    if stamp.width > 0 and target_w > 0:
+        sc = target_w / stamp.width
+        stamp = stamp.resize((max(1, int(round(stamp.width * sc))), max(1, int(round(stamp.height * sc)))), Image.LANCZOS)
+    return stamp.rotate(angle, expand=True, resample=Image.BICUBIC)
+
+
+def _next_case_title(proj) -> str:
+    """Pick actual next topic title from packaging.json, buffer, or data/topics.json."""
     pkg_p = proj.dir / "packaging.json"
     if pkg_p.is_file():
         try:
             pkg = json.loads(pkg_p.read_text(encoding="utf-8"))
             if pkg.get("next_case"):
-                next_case = str(pkg["next_case"]).strip()
+                return str(pkg["next_case"]).strip()
         except Exception:
             pass
-    nf = font("title_bold", int(36 * s))
-    nlines = wrap(f"Next case: {next_case}", nf, int(W * 0.30))[:3]
-    n_img = render_lines(nlines, nf, C.rgb("white"), stroke=int(3 * s), stroke_fill=(0, 0, 0), align="left")
-    frame.paste(n_img, (int(W * 0.31), int(H * 0.42)), n_img)
+    # Check buffer for another ready project
+    try:
+        for item in TR.get_buffer():
+            if item.get("slug") and item["slug"] != proj.slug:
+                return item["slug"].replace("-", " ").title()
+    except Exception:
+        pass
+    # Check data/topics.json for next topic title
+    tp = C.ROOT / "data" / "topics.json"
+    if tp.is_file():
+        try:
+            td = json.loads(tp.read_text(encoding="utf-8"))
+            for t in td.get("topics", []):
+                if t.get("slug") != proj.slug and t.get("title"):
+                    return str(t["title"]).strip()
+        except Exception:
+            pass
+    return "New case every week"
 
-    # Right 40% (x >= 0.60 * W) stays completely clean navy for YouTube end-screen video + subscribe widgets
+
+def draw_case_intro_frame(proj, W: int, H: int, t: float, dur: float = INTRO_DURATION_S) -> Image.Image:
+    """Render 2-3 s cinematic Case-file intro: Buck left, big red CASE #NNN stamp (-8 deg), >=72px title, no tiny text."""
+    s = H / 1080.0
+    frame = navy_background(W, H)
+
+    # Detective Buck large on the left (finishes entrance within 0.35s)
+    m_img, _ = mascot_image(proj, "mascot/pose_investigating.png")
+    mh = int(H * 0.86)
+    mw = int(m_img.width * mh / max(1, m_img.height))
+    m_res = m_img.resize((mw, mh), Image.LANCZOS)
+    xf_m = layer_motion("slide_in_left", min(t * 1.5, dur), W, H, delay=0.0, idle_float=True)
+    place(frame, m_res, W * 0.22, H * 1.02, xf_m, anchor="bottom")
+
+    # Right side: big red rubber-stamp CASE #NNN (~22% of frame width, rotated -8 deg, scale 1.3 -> 1.0)
+    ep = next_episode_number(proj)
+    stamp = _rubber_stamp(f"CASE #{ep:03d}", target_w=int(round(W * 0.22)), s=s, angle=-8.0)
+    p = E.ease_out_cubic(min(1.0, max(0.0, t - 0.12) / 0.28))
+    sc = 1.30 - 0.30 * p
+    st_s = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
+    place(frame, st_s, W * 0.66, H * 0.25)
+
+    # Episode title in Montserrat ExtraBold >= 72 px (at 1080p), wrapped to 2 lines
+    title = str(proj.data.get("title") or proj.slug)
+    max_tw = int(W * 0.50)
+    tf = font("title", max(int(round(72 * s)), int(round(82 * s))))
+    tlines = wrap(title, tf, max_tw)
+    if len(tlines) > 2:
+        tf = font("title", int(round(72 * s)))
+        tlines = wrap(title, tf, max_tw)[:2]
+    t_img = render_lines(tlines, tf, C.rgb("white"), stroke=int(round(5 * s)), stroke_fill=(0, 0, 0),
+                         shadow=int(round(6 * s)), align="left")
+    frame.paste(t_img, (int(W * 0.44), int(H * 0.45)), t_img)
+    return frame
+
+
+def draw_case_outro_frame(proj, W: int, H: int, t: float, dur: float = OUTRO_DURATION_S) -> Image.Image:
+    """Render 5-8 s cinematic 'Case closed' outro: Buck left, big red stamp, >=56px Next case, right 40% clear."""
+    s = H / 1080.0
+    frame = navy_background(W, H)
+
+    # Detective Buck pose_smug large on left (strictly inside left 60%)
+    m_img, _ = mascot_image(proj, "mascot/pose_smug.png")
+    mh = int(H * 0.74)
+    mw = int(m_img.width * mh / max(1, m_img.height))
+    m_res = m_img.resize((mw, mh), Image.LANCZOS)
+    xf_m = layer_motion("slide_in_left", min(t * 1.5, dur), W, H, delay=0.0, idle_float=True)
+    place(frame, m_res, W * 0.16, H * 1.02, xf_m, anchor="bottom")
+
+    # Big red rubber-stamp CASE CLOSED (~22% frame width, rotated -8 deg, strictly x < 0.58*W)
+    stamp = _rubber_stamp("CASE CLOSED", target_w=int(round(W * 0.22)), s=s, angle=-8.0)
+    p = E.ease_out_cubic(min(1.0, t / 0.30))
+    sc = 1.30 - 0.30 * p
+    st_s = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
+    place(frame, st_s, W * 0.41, H * 0.22)
+
+    # "Next case:" + actual next topic title (>= 56 px at 1080p, strictly inside left 60%)
+    next_title = _next_case_title(proj)
+    lbl = render_text("Next case:", font("title", int(round(56 * s))), C.rgb("gold"),
+                      stroke=int(round(4 * s)), stroke_fill=(0, 0, 0))
+    frame.paste(lbl, (int(W * 0.29), int(H * 0.39)), lbl)
+
+    nf = font("title_bold", int(round(56 * s)))
+    nlines = wrap(next_title, nf, int(W * 0.29))[:3]
+    n_img = render_lines(nlines, nf, C.rgb("white"), stroke=int(round(4 * s)), stroke_fill=(0, 0, 0), align="left")
+    frame.paste(n_img, (int(W * 0.29), int(H * 0.48)), n_img)
+
+    # Right 40% (x >= 0.60 * W) stays completely clear for YouTube end-screen elements
     return frame
 
 
@@ -259,7 +290,7 @@ def inject_brand_bookends(
     captions=None,
     sr: int = 48000,
 ) -> tuple[list[dict], list[dict], Any]:
-    """For multi-section long videos, inject 2.5s Case-file intro after Hook and 6.0s Case-closed outro at end."""
+    """For multi-section long videos: hook -> Case-file intro (replaces duplicate title card) ... -> Case closed outro."""
     import numpy as np
 
     if proj.data.get("format", "long") != "long" or len(proj.sections) < 2 or not scenes:
@@ -277,39 +308,58 @@ def inject_brand_bookends(
     new_timings = [dict(tm) for tm in timings]
     new_voice = voice
 
-    # 1. Insert 2.5s Case-file intro right after Hook section
-    if 0 <= hook_last_idx < len(new_scenes) - 1:
-        split_t = float(new_timings[hook_last_idx]["end"])
-        intro_dur = INTRO_DURATION_S
-        intro_sc = {
-            "id": "sc_case_intro",
-            "section": first_sid,
-            "line": "",
-            "type": "case_intro",
-            "motion": "none",
-            "sfx": "ding",
-            "transition": "cut",
-        }
-        intro_tm = {"id": "sc_case_intro", "start": round(split_t, 3), "end": round(split_t + intro_dur, 3)}
-        new_scenes.insert(hook_last_idx + 1, intro_sc)
-        shifted = [dict(tm) for tm in new_timings[:hook_last_idx + 1]] + [intro_tm]
-        for tm in new_timings[hook_last_idx + 1:]:
-            shifted.append({
-                "id": tm["id"],
-                "start": round(float(tm["start"]) + intro_dur, 3),
-                "end": round(float(tm["end"]) + intro_dur, 3),
-            })
-        new_timings = shifted
-
-        # Splice matching silence into voice array at split_t
-        if new_voice is not None and len(new_voice) > 0:
-            idx_samp = min(len(new_voice), max(0, int(round(split_t * sr))))
-            gap = np.zeros(int(round(intro_dur * sr)), dtype=np.float32)
-            new_voice = np.concatenate([new_voice[:idx_samp], gap, new_voice[idx_samp:]])
-
-        # Shift caption timestamps after split_t
-        if captions is not None and hasattr(captions, "shift_after"):
-            captions.shift_after(split_t, intro_dur)
+    # 1. Replace duplicate title card right after Hook if present, else insert 2.5s Case-file intro
+    if 0 <= hook_last_idx < len(new_scenes):
+        nxt_idx = hook_last_idx + 1
+        # Check if the last scene of Hook or first scene of section 2 is a title card -> replace it in place!
+        if new_scenes[hook_last_idx].get("type") == "title" and hook_last_idx > 0:
+            new_scenes[hook_last_idx] = {
+                "id": "sc_case_intro",
+                "section": first_sid,
+                "line": new_scenes[hook_last_idx].get("line", ""),
+                "type": "case_intro",
+                "motion": "none",
+                "sfx": "ding",
+                "transition": "cut",
+            }
+        elif nxt_idx < len(new_scenes) and new_scenes[nxt_idx].get("type") == "title":
+            new_scenes[nxt_idx] = {
+                "id": "sc_case_intro",
+                "section": new_scenes[nxt_idx].get("section", first_sid),
+                "line": new_scenes[nxt_idx].get("line", ""),
+                "type": "case_intro",
+                "motion": "none",
+                "sfx": "ding",
+                "transition": "cut",
+            }
+        elif nxt_idx < len(new_scenes):
+            split_t = float(new_timings[hook_last_idx]["end"])
+            intro_dur = INTRO_DURATION_S
+            intro_sc = {
+                "id": "sc_case_intro",
+                "section": first_sid,
+                "line": "",
+                "type": "case_intro",
+                "motion": "none",
+                "sfx": "ding",
+                "transition": "cut",
+            }
+            intro_tm = {"id": "sc_case_intro", "start": round(split_t, 3), "end": round(split_t + intro_dur, 3)}
+            new_scenes.insert(nxt_idx, intro_sc)
+            shifted = [dict(tm) for tm in new_timings[:nxt_idx]] + [intro_tm]
+            for tm in new_timings[nxt_idx:]:
+                shifted.append({
+                    "id": tm["id"],
+                    "start": round(float(tm["start"]) + intro_dur, 3),
+                    "end": round(float(tm["end"]) + intro_dur, 3),
+                })
+            new_timings = shifted
+            if new_voice is not None and len(new_voice) > 0:
+                idx_samp = min(len(new_voice), max(0, int(round(split_t * sr))))
+                gap = np.zeros(int(round(intro_dur * sr)), dtype=np.float32)
+                new_voice = np.concatenate([new_voice[:idx_samp], gap, new_voice[idx_samp:]])
+            if captions is not None and hasattr(captions, "shift_after"):
+                captions.shift_after(split_t, intro_dur)
 
     # 2. Replace trailing subscribe/outro title card or append 6.0s Case-closed outro
     last_sc = new_scenes[-1]
