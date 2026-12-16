@@ -54,6 +54,8 @@ def _burst_background(W: int, H: int, accent: str = "gold") -> Image.Image:
 
 def _load_thumb_bg(proj: S.Project, variant_id: str, accent: str) -> Image.Image:
     cands = [
+        proj.dir / "thumbs_src" / f"thumb_bg_{variant_id}.png",
+        proj.dir / "thumbs_src" / f"thumb_bg_{variant_id.lower()}.png",
         proj.dir / "images" / f"thumb_bg_{variant_id}.png",
         proj.dir / "images" / f"thumb_bg_{variant_id.lower()}.png",
         proj.dir / "images" / "thumb_bg.png",
@@ -63,6 +65,41 @@ def _load_thumb_bg(proj: S.Project, variant_id: str, accent: str) -> Image.Image
             im = Image.open(c).convert("RGB")
             return im.resize((THUMB_W, THUMB_H), Image.LANCZOS)
     return _burst_background(THUMB_W, THUMB_H, accent=accent)
+
+
+def _load_thumb_object(proj: S.Project, variant_id: str, concept: dict[str, Any], allow_placeholder: bool = True) -> Image.Image | None:
+    """Load big thumbnail object from `thumbs_src/thumb_obj_{id}.png` (or simple drawn placeholder in previews)."""
+    from ..render.layers import cutout
+
+    cands = [
+        proj.dir / "thumbs_src" / f"thumb_obj_{variant_id}.png",
+        proj.dir / "thumbs_src" / f"thumb_obj_{variant_id.lower()}.png",
+    ]
+    if concept.get("prop"):
+        p_res = proj.resolve_asset(str(concept["prop"]))
+        if p_res is not None:
+            cands.insert(0, p_res)
+    for c in cands:
+        if c.is_file():
+            im, _ = cutout(c, proj.build / "cutouts")
+            return im
+
+    if not allow_placeholder or not concept.get("object"):
+        return None
+
+    # Clean flat-2D placeholder prop shape (bold gold/green tag/card) for previews
+    s = 260
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([14, 34, s - 14, s - 34], radius=34, fill=C.rgb("gold") + (255,),
+                        outline=(0, 0, 0, 255), width=8)
+    d.rounded_rectangle([32, 54, s - 32, s - 54], radius=22, fill=C.rgb("navy_light") + (255,),
+                        outline=(255, 255, 255, 255), width=4)
+    lbl = " ".join(str(concept.get("object", "PROP")).split()[:2]).upper()
+    tf = fit_font(lbl, "title", s - 80, 44, 22)
+    ti = render_text(lbl, tf, C.rgb("gold"), stroke=3, stroke_fill=(0, 0, 0))
+    im.alpha_composite(ti, ((s - ti.width) // 2, (s - ti.height) // 2))
+    return im
 
 
 def _draw_accent_arrow(frame: Image.Image, accent: str) -> None:
@@ -155,17 +192,22 @@ def compose_thumbnail(proj: S.Project, concept: dict[str, Any], out_path: Path) 
     place(frame, m_res, mx_center, my_bottom, anchor="bottom")
     mascot_box = [mx_center - mw // 2, my_bottom - mh, mx_center + mw // 2, my_bottom]
 
-    # Optional prop cutout
-    prop_rel = concept.get("prop")
-    if prop_rel:
-        p_img, _ = prop_image(proj, str(prop_rel))
-        if p_img is not None:
-            ph = int(THUMB_H * 0.34)
-            pw = int(p_img.width * ph / p_img.height)
-            place(frame, p_img.resize((pw, ph), Image.LANCZOS), THUMB_W * 0.50, THUMB_H * 0.72)
+    # Optional big object (bottom-left/centre, large)
+    obj_img = _load_thumb_object(proj, vid, concept, allow_placeholder=bool(concept.get("preview_placeholder", True)))
+    has_obj = obj_img is not None
+    if obj_img is not None:
+        oh = int(THUMB_H * 0.34)
+        ow = int(obj_img.width * oh / max(1, obj_img.height))
+        if ow > int(THUMB_W * 0.28):
+            ow = int(THUMB_W * 0.28)
+            oh = int(obj_img.height * ow / max(1, obj_img.width))
+        obj_x = THUMB_W * (0.44 if use_logo else 0.32)
+        place(frame, obj_img.resize((ow, oh), Image.LANCZOS), obj_x, THUMB_H * 0.74)
 
-    # Bold arrow pointing toward mascot
-    _draw_accent_arrow(frame, accent)
+    # Arrow is ONLY drawn when pointing at an object or a number in the headline
+    has_num = any(ch.isdigit() or ch in "$%" for ch in text)
+    if has_obj or has_num:
+        _draw_accent_arrow(frame, accent)
 
     # Left-side bold text (2-4 words) strictly inside safe canvas box (top-left zone)
     margin_x = 56

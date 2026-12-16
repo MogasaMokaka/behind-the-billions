@@ -438,7 +438,10 @@ def run_scenes(slug: str, dry_run: bool = False, root: Path | None = None,
         raise FileNotFoundError(f"script.json not found at {script_path}; run script first")
     script_doc = json.loads(script_path.read_text(encoding="utf-8"))
     facts_path = pdir / "facts.json"
-    facts = json.loads(facts_path.read_text(encoding="utf-8")).get("facts", []) if facts_path.is_file() else []
+    facts: list[dict[str, Any]] = []
+    if facts_path.is_file():
+        raw_f = json.loads(facts_path.read_text(encoding="utf-8"))
+        facts = raw_f if isinstance(raw_f, list) else raw_f.get("facts", [])
 
     prompt = PR.render_template("scenes", {
         "slug": slug,
@@ -671,7 +674,10 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
         raise FileNotFoundError(f"Neither script.json nor scenes.json found in {pdir}")
 
     facts_path = pdir / "facts.json"
-    facts = json.loads(facts_path.read_text(encoding="utf-8")).get("facts", []) if facts_path.is_file() else []
+    facts: list[dict[str, Any]] = []
+    if facts_path.is_file():
+        raw_f = json.loads(facts_path.read_text(encoding="utf-8"))
+        facts = raw_f if isinstance(raw_f, list) else raw_f.get("facts", [])
 
     prompt = PR.render_template("packaging", {
         "title": title,
@@ -692,7 +698,41 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
     data["description"] = desc
     data["slug"] = slug
     (pdir / "packaging.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Step 6: append THUMB_OBJ_A/B/C and THUMB_BG_A/B/C prompts to image_prompts.md
+    _append_thumbnail_prompts(pdir, data.get("thumbnails", []))
     return data
+
+
+def _append_thumbnail_prompts(pdir: Path, thumbnails: list[dict[str, Any]]) -> None:
+    if not thumbnails:
+        return
+    style = C.brand().get("image_style", {})
+    suffix = style.get("suffix", "flat 2D cartoon, thick outlines, brand colours, not photorealistic, no real people")
+    cutout_suffix = style.get("cutout_suffix", suffix)
+
+    ip_path = pdir / "image_prompts.md"
+    existing = ip_path.read_text(encoding="utf-8") if ip_path.is_file() else f"# Image Prompts — `{pdir.name}`\n\n"
+    if "## THUMB_OBJ_" in existing:
+        # Strip older thumbnail prompt section before re-appending fresh ones
+        existing = existing.split("\n---\n\n# Thumbnail Prompts")[0].rstrip() + "\n"
+
+    lines = [existing.rstrip(), "", "---", "", "# Thumbnail Prompts (save into `thumbs_src/`)", ""]
+    for idx, th in enumerate(thumbnails[:3]):
+        vid = str(th.get("id") or chr(ord("A") + idx)).upper()
+        obj = str(th.get("object") or "").strip()
+        bg = str(th.get("bg_prompt") or "").strip()
+        if obj:
+            lines.append(f"## THUMB_OBJ_{vid}.png (1:1 cutout — save as `thumbs_src/thumb_obj_{vid}.png`)")
+            lines.append("")
+            lines.append(f"{obj}, {cutout_suffix}")
+            lines.append("")
+        if bg:
+            lines.append(f"## THUMB_BG_{vid}.png (16:9 — save as `thumbs_src/thumb_bg_{vid}.png`)")
+            lines.append("")
+            lines.append(f"{bg}, {suffix}")
+            lines.append("")
+    ip_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
 def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,

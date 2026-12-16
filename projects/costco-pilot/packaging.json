@@ -1,0 +1,69 @@
+{
+  "titles": [
+    "How Costco Doesn't Make Money",
+    "Costco's $5.9 Billion Secret",
+    "How Is Costco This Cheap?",
+    "The Truth About Costco's Profit",
+    "Why Costco Still Makes Billions"
+  ],
+  "thumbnails": [
+    {
+      "id": "A",
+      "mascot_pose": "mascot/pose_shocked.png",
+      "object": "Giant hot dog with a $1.50 price tag",
+      "text": "STILL $1.50?!",
+      "accent_color": "gold",
+      "use_logo": false,
+      "bg_prompt": "Simple flat cartoon warehouse background, navy tones"
+    },
+    {
+      "id": "B",
+      "mascot_pose": "mascot/pose_smug.png",
+      "object": "Glowing membership card",
+      "text": "THE REAL SECRET",
+      "accent_color": "green",
+      "use_logo": true,
+      "bg_prompt": "Simple flat cartoon retail floor background, soft green tones"
+    },
+    {
+      "id": "C",
+      "mascot_pose": "mascot/pose_investigating.png",
+      "object": "Tiny shopping cart under a magnifying glass",
+      "text": "WHERE'S THE PROFIT?",
+      "accent_color": "gold",
+      "use_logo": false,
+      "bg_prompt": "Simple flat cartoon shipping dock background, warm industrial tones"
+    }
+  ],
+  "description": "Have you ever wondered how Costco keeps prices so low and still makes billions? We break down the real engines driving its success.\n\nFrom membership fees to rapid inventory turnover and razor-thin merchandise margins, this video explores the operational strategy that keeps over 84 million members coming back year after year.\n\nSources:\n- Costco Wholesale Corporation Reports Fourth Quarter and Fiscal Year 2026 Operating Results: https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf\n- Walmart Inc. 2026 Annual Report (Form 10-K): https://stock.walmart.com/_assets/_ef4b3350ef1127ae63b1dd51abb6cf31/walmart/db/950/9988/annual_report/Walmart+2026+Annual+Report.pdf\n- Costco Wholesale Corporation Form 10-K FY2026: https://www.sec.gov/Archives/edgar/data/909832/000090983226000093/cost-20260830.htm\n- Costco Wholesale Corporation 2026 Annual Report (Form 10-K): https://www.sec.gov/Archives/edgar/data/909832/000090983226000178/costannualreport2026flat.pdf\n- Costco Wholesale Corporation Annual Reports (FY2017-FY2026): https://s201.q4cdn.com/287523651/files/doc_news/Costco-Wholesale-Corporation-Reports-Fourth-Quarter-and-Fiscal-Year-2026-Operating-Results-2026.pdf\n\nNote: This video is for business education and informational purposes only. It is based on public filings and is not financial or investment advice.",
+  "chapters": [
+    {
+      "section_id": "s01",
+      "title": "The Membership Fee Myth"
+    },
+    {
+      "section_id": "s02",
+      "title": "The Store Profit Engine"
+    },
+    {
+      "section_id": "s03",
+      "title": "Tiny SKUs and Fast Carts"
+    },
+    {
+      "section_id": "s04",
+      "title": "The Two Giant Engines"
+    }
+  ],
+  "tags": [
+    "Costco",
+    "how Costco makes money",
+    "business model explained",
+    "retail economics",
+    "membership fees",
+    "warehouse club",
+    "behind the billions",
+    "business breakdown",
+    "wholesale retail"
+  ],
+  "slug": "costco-pilot"
+}

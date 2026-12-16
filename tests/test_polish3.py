@@ -92,3 +92,16 @@ def test_step5_karaoke_word_spacing_matches_plain_text():
     pill_inner_w = lay["pill_size"][0] - caps.pad_x * 2
     # Karaoke line width must match plain text width closely (within 15%)
     assert abs(pill_inner_w - plain_w) <= plain_w * 0.15, f"Karaoke width {pill_inner_w} vs plain {plain_w}"
+
+
+def test_step6_thumbnail_prompts_appended_and_object_rendering(tmp_path: Path):
+    from btb.gemini import steps as GSTEPS
+    from btb.thumbs import compose as THUMBS
+
+    GSTEPS.run_make("th-obj", "How Costco makes money", dry_run=True, root=tmp_path)
+    ip_txt = (tmp_path / "th-obj" / "image_prompts.md").read_text(encoding="utf-8")
+    assert "THUMB_OBJ_A.png" in ip_txt
+    assert "THUMB_BG_A.png" in ip_txt
+
+    res = THUMBS.generate_thumbnails("th-obj", root=tmp_path)
+    assert len(res["thumbnails"]) == 3
