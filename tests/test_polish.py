@@ -123,3 +123,41 @@ def test_step2_verified_facts_gate_blocks_package_render_published_and_warns(tmp
             break
     warns = S.validate_warnings(sc_data)
     assert any("has no fact_ids" in w for w in warns)
+
+
+def test_step3_shorts_caption_band_and_zero_visual_overlap():
+    from btb import config as C
+    from btb import scenes as S
+    from btb.captions.render import ShortsCaptions
+    from btb.render.scenes_draw import make_renderer
+
+    W, H = 1080, 1920
+    lay = C.brand()["layout"]["short"]
+    vis_top, vis_bot = int(round(H * lay["visual_band"][0])), int(round(H * lay["visual_band"][1]))
+    cap_top, cap_bot = int(round(H * lay["caption_band"][0])), int(round(H * lay["caption_band"][1]))
+    safe_r = int(round(W * lay["safe_right"]))
+
+    # Test captions stay strictly inside caption_band (66-78%) even with long words
+    words = [
+        {"word": "Membership", "start": 0.0, "end": 0.5},
+        {"word": "fees", "start": 0.5, "end": 0.9},
+        {"word": "generate", "start": 0.9, "end": 1.4},
+        {"word": "billions", "start": 1.4, "end": 2.0},
+    ]
+    caps = ShortsCaptions(words, W, H)
+    for t in (0.1, 0.6, 1.1, 1.6):
+        box = caps.caption_box(t)
+        assert box is not None
+        cx1, cy1, cx2, cy2 = box
+        assert 0 <= cx1 < cx2 <= safe_r, f"Caption box X {cx1}..{cx2} exceeds safe_right {safe_r}"
+        assert cap_top <= cy1 < cy2 <= cap_bot, f"Caption box Y {cy1}..{cy2} outside caption_band {cap_top}..{cap_bot}"
+
+    # Verify every scene in costco-pilot renders strictly inside visual_band (18-62%) -> zero overlap with caption_band
+    proj = S.load_project("costco-pilot")
+    for sc in proj.scenes:
+        r = make_renderer(proj, sc, W, H, 3.5)
+        vx1, vy1, vx2, vy2 = r.visual_bbox
+        assert vis_top <= vy1 < vy2 <= vis_bot, f"Scene {sc['id']} visual_bbox Y {vy1}..{vy2} outside {vis_top}..{vis_bot}"
+        assert vy2 < cap_top, f"Scene {sc['id']} visual layer overlaps caption band!"
+        im = r.frame(1.0)
+        assert im.size == (W, H)

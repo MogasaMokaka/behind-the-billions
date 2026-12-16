@@ -26,7 +26,36 @@ class SceneRenderer:
         self.placeholders: list[str] = []
         self.mascot = None
         self.mascot_side = "right"
+        self.visual_bbox: tuple[int, int, int, int] = (0, 0, W, H)
+        if self.vertical:
+            lay = C.brand().get("layout", {}).get("short", {})
+            vband = lay.get("visual_band", [0.18, 0.62])
+            safe_r = float(lay.get("safe_right", 0.85))
+            vx1 = int(round(W * 0.04))
+            vx2 = int(round(W * safe_r))
+            vy1 = int(round(H * float(vband[0])))
+            vy2 = int(round(H * float(vband[1])))
+            self.visual_bbox = (vx1, vy1, vx2, vy2)
+            self._v_bg = navy_background(W, H)
+            self._stage_w = vx2 - vx1
+            self._stage_h = vy2 - vy1
         self.setup()
+
+    def _paste_vertical_stage(self, stage: Image.Image) -> Image.Image:
+        """Composite a vertical visual stage strictly inside visual_bbox (18-62% H, 4-85% W)."""
+        vx1, vy1, vx2, vy2 = self.visual_bbox
+        sw, sh = vx2 - vx1, vy2 - vy1
+        if stage.size != (sw, sh):
+            stage = stage.resize((sw, sh), Image.BILINEAR)
+        frame = self._v_bg.copy()
+        rad = max(12, int(24 * self.s))
+        mask = Image.new("L", (sw, sh), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], radius=rad, fill=255)
+        frame.paste(stage.convert("RGB"), (vx1, vy1), mask)
+        d = ImageDraw.Draw(frame)
+        d.rounded_rectangle([vx1, vy1, vx2 - 1, vy2 - 1], radius=rad,
+                            outline=C.rgb("gold"), width=max(2, int(4 * self.s)))
+        return frame
 
     # -- helpers ---------------------------------------------------------
     def _bg(self, rel: str | None):
@@ -66,13 +95,11 @@ class SceneRenderer:
         if self.mascot is None:
             return
         m = self.mascot
-        margin = self.W * 0.04
-        if self.vertical:
-            x = self.W * (0.72 if self.mascot_side == "right" else 0.28)
-        else:
-            x = (self.W - margin - m.width / 2) if self.mascot_side == "right" else (margin + m.width / 2)
-        y = self.H * 1.02  # feet slightly below frame edge
-        xf = layer_motion(motion, t, self.W, self.H, delay=delay, idle_float=True)
+        fw, fh = frame.size
+        margin = fw * 0.04
+        x = (fw - margin - m.width / 2) if self.mascot_side == "right" else (margin + m.width / 2)
+        y = fh * 1.02  # feet slightly below stage edge
+        xf = layer_motion(motion, t, fw, fh, delay=delay, idle_float=True)
         place(frame, m, x, y, xf, anchor="bottom")
 
     def _headline(self, text: str, max_w: float, size: int = 76, color="white") -> Image.Image:
@@ -106,85 +133,107 @@ class MascotScene(SceneRenderer):
     def setup(self):
         if self.motion == "slide_in_left":
             self.mascot_side = "left"
-        self.bg = self._bg(self.assets.get("background"))
-        self._load_mascot(0.80 if not self.vertical else 0.42)
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
+        self.bg, ph = background_image(self.proj, self.assets.get("background"), sw, sh,
+                                       label=Path(self.assets.get("background")).stem if self.assets.get("background") else "",
+                                       description=self.sc.get("visual", ""), overscan=OVERSCAN)
+        if ph:
+            self.placeholders.append(self.assets.get("background"))
+        self._load_mascot(0.80 if not self.vertical else 0.34)
         self.prop, ph = prop_image(self.proj, self.assets.get("prop"))
         if ph:
             self.placeholders.append(self.assets.get("prop"))
         if self.prop is not None:
-            ph_ = int(self.H * 0.42)
+            ph_ = int(sh * 0.42)
             self.prop = self.prop.resize((int(self.prop.width * ph_ / self.prop.height), ph_), Image.LANCZOS)
         text = self.sc.get("text")
         self.text_img = None
         if text:
-            maxw = self.W * (0.48 if not self.vertical else 0.8)
-            self.text_img = self._panel(self._headline(text, maxw))
+            maxw = sw * (0.48 if not self.vertical else 0.80)
+            self.text_img = self._panel(self._headline(text, maxw, 70 if not self.vertical else 54))
 
     def frame(self, t):
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "none"
-        frame = self._view(self.bg, bgm, t)
-        other_x = self.W * (0.30 if self.mascot_side == "right" else 0.70)
-        if self.vertical:
-            other_x = self.W / 2
+        zoom, px, py = background_view(bgm, t, self.dur)
+        bsw, bsh = self.bg.size
+        cw, ch = bsw / zoom, bsh / zoom
+        cx, cy = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
+        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+        other_x = self.sw * (0.30 if self.mascot_side == "right" else 0.70)
         if self.prop is not None:
-            place(frame, self.prop, other_x, self.H * (0.55 if not self.vertical else 0.40),
-                  layer_motion("pop", t, self.W, self.H, delay=0.35, idle_float=True))
+            place(stage, self.prop, other_x, self.sh * 0.55,
+                  layer_motion("pop", t, self.sw, self.sh, delay=0.35, idle_float=True))
         if self.text_img is not None:
-            ty = self.H * (0.24 if self.prop is not None else 0.42) if not self.vertical else self.H * 0.2
-            place(frame, self.text_img, other_x, ty, layer_motion("pop", t, self.W, self.H, delay=0.25))
+            ty = self.sh * (0.24 if self.prop is not None else 0.36)
+            place(stage, self.text_img, other_x, ty, layer_motion("pop", t, self.sw, self.sh, delay=0.25))
         mm = self.motion if not self.motion.startswith(("kenburns", "pan")) else "slide_in_right"
         if mm == "none":
             mm = "slide_in_left" if self.mascot_side == "left" else "slide_in_right"
-        self._draw_mascot(frame, t, mm)
-        return frame
+        self._draw_mascot(stage, t, mm)
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 class ImageScene(SceneRenderer):
     def setup(self):
-        self.bg = self._bg(self.assets.get("background") or self.assets.get("image"))
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
+        rel = self.assets.get("background") or self.assets.get("image")
+        self.bg, ph = background_image(self.proj, rel, sw, sh, label=Path(rel).stem if rel else "",
+                                       description=self.sc.get("visual", ""), overscan=OVERSCAN)
+        if ph:
+            self.placeholders.append(rel)
         self.prop, ph = prop_image(self.proj, self.assets.get("prop"))
         if ph:
             self.placeholders.append(self.assets.get("prop"))
         if self.prop is not None:
-            ph_ = int(self.H * 0.5)
+            ph_ = int(sh * 0.5)
             self.prop = self.prop.resize((int(self.prop.width * ph_ / self.prop.height), ph_), Image.LANCZOS)
-        self._load_mascot(0.55 if not self.vertical else 0.32)
+        self._load_mascot(0.55 if not self.vertical else 0.28)
         text = self.sc.get("text")
-        self.text_img = self._panel(self._headline(text, self.W * 0.8, 70)) if text else None
+        self.text_img = self._panel(self._headline(text, sw * 0.8, 70 if not self.vertical else 52)) if text else None
 
     def frame(self, t):
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "kenburns_in"
-        frame = self._view(self.bg, bgm, t)
+        zoom, px, py = background_view(bgm, t, self.dur)
+        bsw, bsh = self.bg.size
+        cw, ch = bsw / zoom, bsh / zoom
+        cx, cy = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
+        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
         if self.motion == "shake":
-            frame = zoom_frame(frame, 1.03)
-            xf = layer_motion("shake", t, self.W, self.H)
-            frame = frame.rotate(xf.angle, resample=Image.BILINEAR, translate=(xf.dx, 0))
+            stage = zoom_frame(stage, 1.03)
+            xf = layer_motion("shake", t, self.sw, self.sh)
+            stage = stage.rotate(xf.angle, resample=Image.BILINEAR, translate=(xf.dx, 0))
         if self.prop is not None:
             pm = self.motion if self.motion in ("pop", "bounce", "slide_in_left", "slide_in_right", "slide_in_up") else "pop"
-            place(frame, self.prop, self.W / 2, self.H * 0.5, layer_motion(pm, t, self.W, self.H, delay=0.3, idle_float=True))
+            place(stage, self.prop, self.sw / 2, self.sh * 0.5, layer_motion(pm, t, self.sw, self.sh, delay=0.3, idle_float=True))
         if self.text_img is not None:
-            place(frame, self.text_img, self.W / 2, self.H * (0.16 if not self.vertical else 0.18),
-                  layer_motion("slide_in_up" if self.prop is None else "pop", t, self.W, self.H, delay=0.4))
-        self._draw_mascot(frame, t, "slide_in_right", delay=0.5)
-        return frame
+            place(stage, self.text_img, self.sw / 2, self.sh * 0.18,
+                  layer_motion("slide_in_up" if self.prop is None else "pop", t, self.sw, self.sh, delay=0.4))
+        self._draw_mascot(stage, t, "slide_in_right", delay=0.5)
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 class ChartScene(SceneRenderer):
     def setup(self):
-        self._load_mascot(0.42 if not self.vertical else 0.25)
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
+        self._load_mascot(0.42 if not self.vertical else 0.20)
         reserve = 0.16 if (self.mascot is not None and not self.vertical) else 0.0
-        self.chart = make_chart(self.sc["chart"], self.W, self.H, self.dur, right_reserve=reserve)
+        self.chart = make_chart(self.sc["chart"], sw, sh, self.dur, right_reserve=reserve)
 
     def frame(self, t):
-        frame = self.chart.frame(t)
+        stage = self.chart.frame(t)
         # slow camera drift so long chart scenes keep moving
-        frame = zoom_frame(frame, 1.0 + 0.025 * E.ease_in_out_sine(t / max(self.dur, 0.1)), 0.5, 0.4)
-        self._draw_mascot(frame, t, "slide_in_right", delay=0.6)
-        return frame
+        stage = zoom_frame(stage, 1.0 + 0.025 * E.ease_in_out_sine(t / max(self.dur, 0.1)), 0.5, 0.4)
+        self._draw_mascot(stage, t, "slide_in_right", delay=0.6)
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 class BigNumberScene(SceneRenderer):
     def setup(self):
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
         n = self.sc["number"]
         self.value = float(n["value"])
         self.dec = int(n.get("decimals", 0 if self.value.is_integer() else 1))
@@ -194,47 +243,49 @@ class BigNumberScene(SceneRenderer):
         self.colour = C.rgb(n.get("color", "gold"))
         self.count_s = min(1.6, max(0.8, self.dur * 0.4))
         final = fmt_number(self.value, self.dec, self.prefix, self.suffix)
-        self.big = fit_font(final, "title", int(self.W * 0.86), int(260 * self.s))
+        self.big = fit_font(final, "title", int(sw * 0.86), int(220 * self.s if self.vertical else 260 * self.s))
         self.final_w = text_size(final, self.big, int(7 * self.s))[0]
         lab = n.get("label") or self.sc.get("text") or ""
         self.label_img = None
         if lab:
-            f = font("title_bold", int(56 * self.s))
-            self.label_img = render_lines(wrap(lab, f, int(self.W * 0.8)), f, C.rgb("white"),
+            f = font("title_bold", int(46 * self.s if self.vertical else 56 * self.s))
+            self.label_img = render_lines(wrap(lab, f, int(sw * 0.84)), f, C.rgb("white"),
                                           stroke=int(3 * self.s), stroke_fill=(0, 0, 0))
-        self.bg = navy_background(self.W, self.H)
-        self._load_mascot(0.45 if not self.vertical else 0.26)
+        self.bg = navy_background(sw, sh)
+        self._load_mascot(0.45 if not self.vertical else 0.22)
         self.mascot_side = "right"
         src = n.get("source")
-        self.source_img = render_text(f"Source: {src}", font("label", int(26 * self.s)), (200, 210, 225)) if src else None
+        self.source_img = render_text(f"Source: {src}", font("label", int(24 * self.s)), (200, 210, 225)) if src else None
 
     def frame(self, t):
-        frame = self.bg.copy()
+        stage = self.bg.copy()
         s = self.s
         p = E.ease_out_cubic((t - 0.15) / self.count_s)
         txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(7 * s), stroke_fill=(0, 0, 0), shadow=int(9 * s))
-        cy = self.H * (0.40 if not self.vertical else 0.40)
+        cy = self.sh * 0.38
         m = self.motion if self.motion in ("pop", "bounce", "slide_in_left", "slide_in_right", "slide_in_up", "shake") else "pop"
-        xf = layer_motion(m, t, self.W, self.H)
+        xf = layer_motion(m, t, self.sw, self.sh)
         done = (t - 0.15) - self.count_s
         if 0 < done < 0.3:  # punch when the count lands
             xf.scale *= 1 + 0.07 * (1 - abs(done / 0.15 - 1))
-        # keep the left edge fixed while digits change (no jitter)
-        x = (self.W - self.final_w) / 2 + ti.width / 2
-        place(frame, ti, x, cy, xf)
+        x = (self.sw - self.final_w) / 2 + ti.width / 2
+        place(stage, ti, x, cy, xf)
         if self.label_img is not None:
-            place(frame, self.label_img, self.W / 2, cy + ti.height / 2 + 40 * s + self.label_img.height / 2,
-                  layer_motion("slide_in_up", t, self.W, self.H, delay=0.45))
+            place(stage, self.label_img, self.sw / 2, cy + ti.height / 2 + 32 * s + self.label_img.height / 2,
+                  layer_motion("slide_in_up", t, self.sw, self.sh, delay=0.45))
         if self.source_img is not None:
-            frame.paste(self.source_img, (int(0.042 * self.W), int(self.H * (0.776 if not self.vertical else 0.665))), self.source_img)
-        frame = zoom_frame(frame, 1.0 + 0.03 * E.ease_in_out_sine(t / max(self.dur, 0.1)))
-        self._draw_mascot(frame, t, "slide_in_right", delay=0.7)
-        return frame
+            sy = int(self.sh * (0.776 if not self.vertical else 0.90))
+            stage.paste(self.source_img, (int(0.042 * self.sw), sy), self.source_img)
+        stage = zoom_frame(stage, 1.0 + 0.03 * E.ease_in_out_sine(t / max(self.dur, 0.1)))
+        self._draw_mascot(stage, t, "slide_in_right", delay=0.7)
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 class CompareScene(SceneRenderer):
     def setup(self):
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
         c = self.sc["compare"]
         self.sides = []
         vals = [abs(float(c[k]["value"])) for k in ("left", "right")]
@@ -250,32 +301,31 @@ class CompareScene(SceneRenderer):
                 "colour": C.rgb(d.get("color", default)), "frac": abs(v) / vmax,
                 "note": d.get("note", ""),
             })
-        self.bg = navy_background(self.W, self.H)
+        self.bg = navy_background(sw, sh)
         title = c.get("title") or self.sc.get("text")
-        self.title_img = self._headline(title, self.W * 0.85, 64) if title else None
-        pw = int(self.W * (0.40 if not self.vertical else 0.84))
-        ph = int(self.H * (0.52 if not self.vertical else 0.25))
+        self.title_img = self._headline(title, sw * 0.88, 52 if self.vertical else 64) if title else None
+        pw = int(sw * (0.40 if not self.vertical else 0.88))
+        ph = int(sh * (0.52 if not self.vertical else 0.34))
         self.panel_size = (pw, ph)
-        self.vs = render_text("VS", font("title", int(70 * self.s)), C.rgb("navy"))
+        self.vs = render_text("VS", font("title", int(52 * self.s if self.vertical else 70 * self.s)), C.rgb("navy"))
         src = c.get("source")
-        self.source_img = render_text(f"Source: {src}", font("label", int(26 * self.s)), (200, 210, 225)) if src else None
-        self.lab_font = fit_font(max((sd["label"] for sd in self.sides), key=len), "title", int(pw * 0.86), int(60 * self.s))
+        self.source_img = render_text(f"Source: {src}", font("label", int(24 * self.s)), (200, 210, 225)) if src else None
+        self.lab_font = fit_font(max((sd["label"] for sd in self.sides), key=len), "title", int(pw * 0.86), int(48 * self.s if self.vertical else 60 * self.s))
         final_strs = [fmt_number(sd["value"], sd["dec"], sd["prefix"], sd["suffix"]) for sd in self.sides]
-        self.val_font = fit_font(max(final_strs, key=len), "title", int(pw * 0.86), int(130 * self.s))
+        self.val_font = fit_font(max(final_strs, key=len), "title", int(pw * 0.86), int(96 * self.s if self.vertical else 130 * self.s))
 
     def _panel_img(self, sd: dict, p_count: float) -> Image.Image:
         pw, ph = self.panel_size
         s = self.s
         img = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=int(30 * s), fill=C.rgb("navy_light") + (255,),
-                            outline=sd["colour"] + (255,), width=max(4, int(8 * s)))
+        d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=int(24 * s), fill=C.rgb("navy_light") + (255,),
+                            outline=sd["colour"] + (255,), width=max(4, int(7 * s)))
         lt = render_text(sd["label"], self.lab_font, C.rgb("white"))
         img.alpha_composite(lt, ((pw - lt.width) // 2, int(ph * 0.08)))
         vt = render_text(fmt_number(sd["value"] * p_count, sd["dec"], sd["prefix"], sd["suffix"]), self.val_font,
                          sd["colour"], stroke=int(5 * s), stroke_fill=(0, 0, 0))
         img.alpha_composite(vt, ((pw - vt.width) // 2, int(ph * 0.30)))
-        # proportional bar
         bx0, bx1 = int(pw * 0.1), int(pw * 0.9)
         by0, by1 = int(ph * 0.74), int(ph * 0.86)
         d.rounded_rectangle([bx0, by0, bx1, by1], radius=int(10 * s), fill=C.rgb("navy") + (255,))
@@ -286,65 +336,76 @@ class CompareScene(SceneRenderer):
         return img
 
     def frame(self, t):
-        frame = self.bg.copy()
+        stage = self.bg.copy()
         s = self.s
         p_count = E.ease_out_cubic((t - 0.55) / min(1.4, max(0.8, self.dur * 0.4)))
-        pw, ph = self.panel_size
         if self.title_img is not None:
-            place(frame, self.title_img, self.W / 2, self.H * (0.15 if not self.vertical else 0.14),
-                  layer_motion("pop", t, self.W, self.H))
+            place(stage, self.title_img, self.sw / 2, self.sh * (0.15 if not self.vertical else 0.10),
+                  layer_motion("pop", t, self.sw, self.sh))
         if self.vertical:
-            pos = [(self.W / 2, self.H * 0.36), (self.W / 2, self.H * 0.64)]
+            pos = [(self.sw / 2, self.sh * 0.36), (self.sw / 2, self.sh * 0.74)]
             mot = ["slide_in_left", "slide_in_right"]
         else:
-            pos = [(self.W * 0.27, self.H * 0.52), (self.W * 0.73, self.H * 0.52)]
+            pos = [(self.sw * 0.27, self.sh * 0.52), (self.sw * 0.73, self.sh * 0.52)]
             mot = ["slide_in_left", "slide_in_right"]
         for k, sd in enumerate(self.sides):
-            place(frame, self._panel_img(sd, p_count), pos[k][0], pos[k][1],
-                  layer_motion(mot[k], t, self.W, self.H, delay=0.1 + 0.12 * k))
-        # VS badge
-        r = int(68 * s)
+            place(stage, self._panel_img(sd, p_count), pos[k][0], pos[k][1],
+                  layer_motion(mot[k], t, self.sw, self.sh, delay=0.1 + 0.12 * k))
+        r = int((48 if self.vertical else 68) * s)
         badge = Image.new("RGBA", (2 * r + 8, 2 * r + 8), (0, 0, 0, 0))
         bd = ImageDraw.Draw(badge)
         bd.ellipse([4, 4, 2 * r + 4, 2 * r + 4], fill=C.rgb("gold") + (255,), outline=(0, 0, 0, 255), width=max(3, int(6 * s)))
         badge.alpha_composite(self.vs, ((badge.width - self.vs.width) // 2, (badge.height - self.vs.height) // 2))
-        cy = self.H * (0.52 if not self.vertical else 0.50)
-        place(frame, badge, self.W / 2, cy, layer_motion("pop", t, self.W, self.H, delay=0.45))
+        cy = self.sh * (0.52 if not self.vertical else 0.55)
+        place(stage, badge, self.sw / 2, cy, layer_motion("pop", t, self.sw, self.sh, delay=0.45))
         if self.source_img is not None:
-            frame.paste(self.source_img, (int(0.042 * self.W), int(self.H * (0.80 if not self.vertical else 0.80))), self.source_img)
-        return zoom_frame(frame, 1.0 + 0.025 * E.ease_in_out_sine(t / max(self.dur, 0.1)))
+            sy = int(self.sh * (0.80 if not self.vertical else 0.93))
+            stage.paste(self.source_img, (int(0.042 * self.sw), sy), self.source_img)
+        stage = zoom_frame(stage, 1.0 + 0.025 * E.ease_in_out_sine(t / max(self.dur, 0.1)))
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 class TitleScene(SceneRenderer):
     def setup(self):
-        self.bg = self._bg(self.assets.get("background")) if self.assets.get("background") else navy_background(
-            int(self.W * OVERSCAN), int(self.H * OVERSCAN))
-        self.text_img = self._headline(self.sc["text"], self.W * 0.82, 110)
+        sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
+        self.sw, self.sh = sw, sh
+        rel = self.assets.get("background")
+        if rel:
+            self.bg, ph = background_image(self.proj, rel, sw, sh, label=Path(rel).stem,
+                                           description=self.sc.get("visual", ""), overscan=OVERSCAN)
+            if ph:
+                self.placeholders.append(rel)
+        else:
+            self.bg = navy_background(int(sw * OVERSCAN), int(sh * OVERSCAN))
+        self.text_img = self._headline(self.sc["text"], sw * 0.84, 84 if self.vertical else 110)
         sub = self.sc.get("subtitle")
         self.sub_img = None
         if sub:
-            f = font("title_bold", int(50 * self.s))
-            self.sub_img = render_lines(wrap(sub, f, int(self.W * 0.8)), f, C.rgb("gold"), stroke=int(3 * self.s))
-        self._load_mascot(0.5 if not self.vertical else 0.3)
+            f = font("title_bold", int(42 * self.s if self.vertical else 50 * self.s))
+            self.sub_img = render_lines(wrap(sub, f, int(sw * 0.82)), f, C.rgb("gold"), stroke=int(3 * self.s))
+        self._load_mascot(0.5 if not self.vertical else 0.24)
 
     def frame(self, t):
-        frame = self._view(self.bg, "kenburns_in", t)
+        zoom, px, py = background_view("kenburns_in", t, self.dur)
+        bsw, bsh = self.bg.size
+        cw, ch = bsw / zoom, bsh / zoom
+        cx, cy_bg = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
+        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy_bg - ch / 2, cx + cw / 2, cy_bg + ch / 2))
         s = self.s
         m = self.motion if self.motion in ("pop", "bounce", "slide_in_left", "slide_in_right", "slide_in_up", "shake") else "pop"
-        cy = self.H * 0.42
-        place(frame, self.text_img, self.W / 2, cy, layer_motion(m, t, self.W, self.H))
-        # gold bar grows from the centre
+        cy = self.sh * 0.40
+        place(stage, self.text_img, self.sw / 2, cy, layer_motion(m, t, self.sw, self.sh))
         uw = int(self.text_img.width * 0.5 * E.ease_out_cubic((t - 0.3) / 0.5))
         if uw > 2:
-            d = ImageDraw.Draw(frame)
-            y = int(cy + self.text_img.height / 2 + 26 * s)
-            d.rectangle([self.W // 2 - uw // 2, y, self.W // 2 + uw // 2, y + int(10 * s)], fill=C.rgb("gold"),
+            d = ImageDraw.Draw(stage)
+            y = int(cy + self.text_img.height / 2 + 22 * s)
+            d.rectangle([self.sw // 2 - uw // 2, y, self.sw // 2 + uw // 2, y + int(10 * s)], fill=C.rgb("gold"),
                         outline=(0, 0, 0), width=max(1, int(2 * s)))
         if self.sub_img is not None:
-            place(frame, self.sub_img, self.W / 2, cy + self.text_img.height / 2 + 90 * s + self.sub_img.height / 2,
-                  layer_motion("slide_in_up", t, self.W, self.H, delay=0.5))
-        self._draw_mascot(frame, t, "slide_in_right", delay=0.6)
-        return frame
+            place(stage, self.sub_img, self.sw / 2, cy + self.text_img.height / 2 + 76 * s + self.sub_img.height / 2,
+                  layer_motion("slide_in_up", t, self.sw, self.sh, delay=0.5))
+        self._draw_mascot(stage, t, "slide_in_right", delay=0.6)
+        return self._paste_vertical_stage(stage) if self.vertical else stage
 
 
 RENDERERS = {

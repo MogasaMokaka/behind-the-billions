@@ -320,6 +320,43 @@ def _write_posting_md(out_dir: Path, slug: str, title: str, results: list[dict[s
     return p
 
 
+def build_shorts_contact_sheet(short_paths: list[Path], out_path: Path,
+                               timestamps: tuple[float, ...] = (1.0, 10.0, 20.0)) -> Path | None:
+    """Extract frames at 1s, 10s, 20s of each Short and save a contact sheet (`shorts_check.png`)."""
+    import subprocess
+    from ..audio.io import ffmpeg_exe
+
+    existing = [p for p in short_paths if p.is_file()]
+    if not existing:
+        return None
+    cell_w, cell_h = 270, 480
+    pad, lbl_h = 16, 28
+    rows = len(existing)
+    cols = len(timestamps)
+    sheet = Image.new("RGB", (cols * cell_w + (cols + 1) * pad, rows * (cell_h + lbl_h) + (rows + 1) * pad), C.rgb("navy"))
+    d = ImageDraw.Draw(sheet)
+    lf = font("label_semibold", 18)
+
+    for r, sp in enumerate(existing):
+        for c, ts in enumerate(timestamps):
+            tmp_png = out_path.parent / f"_frame_{r}_{c}.png"
+            cmd = [ffmpeg_exe(), "-y", "-v", "error", "-ss", str(ts), "-i", str(sp),
+                   "-frames:v", "1", "-vf", f"scale={cell_w}:{cell_h}", str(tmp_png)]
+            subprocess.run(cmd, capture_output=True)
+            x = pad + c * (cell_w + pad)
+            y = pad + r * (cell_h + lbl_h + pad) + lbl_h
+            d.text((x, y - lbl_h + 4), f"{sp.stem.split('_')[-1]} @ {ts:.0f}s", fill=C.rgb("gold"), font=lf)
+            if tmp_png.is_file():
+                with Image.open(tmp_png) as fim:
+                    sheet.paste(fim.convert("RGB"), (x, y))
+                tmp_png.unlink(missing_ok=True)
+            d.rectangle([x - 1, y - 1, x + cell_w, y + cell_h], outline=C.rgb("gold"), width=2)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, format="PNG")
+    return out_path
+
+
 def generate_shorts(slug: str, dry_run: bool = False, preview: bool = False,
                     root: Path | None = None, quiet: bool = False) -> dict[str, Any]:
     """Pick and render 3-4 vertical Shorts (1080x1920) + shorts_posting.md."""
@@ -391,9 +428,13 @@ def generate_shorts(slug: str, dry_run: bool = False, preview: bool = False,
         results.append(entry)
 
     posting_md = _write_posting_md(out_dir, slug, proj.data["title"], results)
+    check_sheet = None
+    if not dry_run:
+        check_sheet = build_shorts_contact_sheet([Path(r["output"]) for r in results], out_dir / "shorts_check.png")
     return {
         "slug": slug,
         "shorts": results,
         "posting_md": str(posting_md),
         "shorts_json": str(proj.dir / "shorts.json"),
+        "contact_sheet": str(check_sheet) if check_sheet else "",
     }

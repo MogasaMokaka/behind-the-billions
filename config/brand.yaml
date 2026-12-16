@@ -54,8 +54,19 @@ captions:
     highlight_color: "#F5B700"
     outline_color: "#000000"
     outline_px: 8
-    size_ratio: 0.055
-    y_ratio: 0.57          # centre of caption at ~57% of screen height
+    size_ratio: 0.048
+    y_ratio: 0.72          # centre of caption inside dedicated 66-78% caption band
+
+layout:
+  short:
+    hook_band: [0.09, 0.17]     # top hook pill: 9-17% height
+    visual_band: [0.18, 0.62]   # mascot, charts, images: 18-62% height (never below 62%)
+    caption_band: [0.66, 0.78]  # captions: 66-78% height
+    safe_right: 0.85            # right 15% clear for platform UI
+    safe_bottom: 0.80           # bottom 20% clear for platform UI
+  long:
+    caption_band: [0.87, 0.96]
+    source_gap_px: 24
 
 audio:
   sample_rate: 48000
