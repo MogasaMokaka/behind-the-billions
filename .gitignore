@@ -1,5 +1,8 @@
-# secrets
+# secrets & OAuth tokens
 .env
+*token*.json
+*credentials*.json
+client_secret*.json
 
 # python
 .venv/
@@ -7,11 +10,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# per-project build output
+# build & render outputs
+out/
+build/
 projects/*/build/
 projects/*/out/
+**/out/*.mp4
 
-# large media (project audio/images are local only; add exceptions explicitly)
+# large media & private mascot sources (stored in Google Drive Assets/ & Work/)
 *.mp4
 !release/*/teaser.mp4
 *.mov
@@ -23,6 +29,8 @@ projects/*/audio/*
 !projects/*/audio/.gitkeep
 assets/music/*
 !assets/music/.gitkeep
+assets/mascot/*.png
+data/cutouts/
 
 # fonts: keep static instances + licences, ignore big variable sources
 assets/fonts/*-VF.ttf

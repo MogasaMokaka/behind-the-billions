@@ -1,7 +1,7 @@
 # Phase Bot Cloud Report — 24/7 Cloudflare Worker + Hidden Windows PC Worker
 
 ## 1. Diagnosis (Step 1)
-- **Cloudflare `wrangler`:** Installed (`4.173.1`) and already authenticated (`Mokakamogasa4@gmail.com's Account`, permissions include `workers (write)` and `d1 (write)`). No browser login needed.
+- **Cloudflare `wrangler`:** Installed (`4.173.1`) and already authenticated (owner Cloudflare account, permissions include `workers (write)` and `d1 (write)`). No browser login needed.
 - **GitHub Actions secrets:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, `CHANNEL_ID`, and `ADMIN_CHAT_ID` all present.
 - **`gems\` folder:** Present locally and synced to `G:\My Drive\BehindTheBillions\Assets\gems\`.
 
