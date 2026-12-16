@@ -86,7 +86,8 @@ The detective mascot IS the brand. He appears everywhere, always looks the same,
 
 - English only. Audience: US/UK.
 - No stock footage (reused-content risk). Visuals = our charts + AI cartoon images + rare Flow clips.
-- No photorealistic images, no realistic depictions of real people (CEOs etc.). Logos only as commentary context.
+- No photorealistic images, no realistic depictions of real people (CEOs etc.).
+- Company logos: downloaded automatically from Wikidata/Wikimedia Commons (official logo files) and approved by Jaqcus in Telegram; used unaltered, small and secondary, for identification only.
 - Every number in a script must have a source URL in `facts.json`; unverified numbers are marked `UNVERIFIED` and shown to Jaqcus for checking.
 - Descriptions list sources.
 - No betting/crypto-hype/get-rich-quick framing.

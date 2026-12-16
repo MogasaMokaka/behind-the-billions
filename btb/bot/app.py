@@ -39,6 +39,7 @@ HELP_TEXT = (
     "/projects — list all projects\n"
     "/resume <slug> — switch to and resume a project\n"
     "/import <slug> — import a Gemini Deep Research export (.md/.txt/.docx)\n"
+    "/logo <slug> [company] — fetch official logo from Wikidata/Commons or upload PNG/SVG\n"
     "/skipimages — continue with branded placeholders for missing images\n"
     "/buffer — list finished-but-unpublished videos\n"
     "/published <slug> <youtube_url> — mark video published (+ backup + channel post)\n"
@@ -278,6 +279,51 @@ class BotController:
             f"Ready to import Deep Research for '{slug}'. Send the `.md`, `.txt`, or `.docx` file now."
         )
 
+    async def cmd_logo(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+        from ..thumbs import logo as LOGO
+
+        args = getattr(context, "args", []) or []
+        if not args:
+            await update.effective_message.reply_text("Usage: /logo <slug> [Company name]")
+            return
+        slug = args[0].strip()
+        company = " ".join(args[1:]).strip()
+        ST.set_active_slug(slug)
+        if not company:
+            st = ST.load_state(slug, root=self.root)
+            st["pending_action"] = {"type": "logo", "slug": slug}
+            ST.save_state(slug, st, root=self.root)
+            await update.effective_message.reply_text(f"Send the official PNG or SVG logo file for '{slug}' now.")
+            return
+
+        res = await asyncio.to_thread(LOGO.fetch_company_logo, slug, company, dry_run=self.dry_run, root=self.root)
+        if res["status"] == "ok":
+            meta = res["meta"]
+            kb = InlineKeyboardMarkup([[
+                InlineKeyboardButton("✅ Use", callback_data=f"logo_ok:{slug}"),
+                InlineKeyboardButton("❌ Don't use", callback_data=f"logo_no:{slug}"),
+            ]])
+            cap = f"Logo for {meta['company']} ({meta['wikidata_id']})\nSource: {meta['commons_url']}\nLicence: {meta['licence']}"
+            with open(res["logo_png"], "rb") as f:
+                await context.bot.send_photo(chat_id=update.effective_chat.id, photo=f, caption=cap, reply_markup=kb)
+        elif res["status"] == "ambiguous":
+            btns = [
+                [InlineKeyboardButton(f"{c['label']} — {c['description'][:35]}", callback_data=f"logo_pick:{slug}:{c['id']}")]
+                for c in res.get("candidates", [])[:3]
+            ]
+            await update.effective_message.reply_text(
+                f"Multiple matches for '{company}'. Pick the right company:",
+                reply_markup=InlineKeyboardMarkup(btns),
+            )
+        else:
+            st = ST.load_state(slug, root=self.root)
+            st["pending_action"] = {"type": "logo", "slug": slug}
+            ST.save_state(slug, st, root=self.root)
+            await update.effective_message.reply_text(res["message"])
+
     async def cmd_skipimages(self, update, context) -> None:
         if not self._allowed(update):
             return
@@ -481,6 +527,36 @@ class BotController:
             else:
                 bank.approve_fact(fid, approved=False)
                 await q.edit_message_text(f"{q.message.text}\n\n❌ Rejected.")
+            return
+
+        if data.startswith("logo_ok:") or data.startswith("logo_no:"):
+            action, slug = data.split(":", 1)
+            from ..thumbs import logo as LOGO
+            approved = action == "logo_ok"
+            LOGO.approve_logo(slug, approved=approved, root=self.root)
+            status = "✅ Approved for thumbnails." if approved else "❌ Will not use this logo."
+            await context.bot.send_message(chat_id=chat_id, text=f"Logo for '{slug}': {status}")
+            return
+
+        if data.startswith("logo_pick:"):
+            _, slug, qid = data.split(":", 2)
+            from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+            from ..thumbs import logo as LOGO
+            res = await asyncio.to_thread(LOGO.fetch_company_logo, slug, qid, qid=qid, dry_run=self.dry_run, root=self.root)
+            if res["status"] == "ok":
+                meta = res["meta"]
+                kb = InlineKeyboardMarkup([[
+                    InlineKeyboardButton("✅ Use", callback_data=f"logo_ok:{slug}"),
+                    InlineKeyboardButton("❌ Don't use", callback_data=f"logo_no:{slug}"),
+                ]])
+                with open(res["logo_png"], "rb") as f:
+                    await context.bot.send_photo(
+                        chat_id=chat_id, photo=f,
+                        caption=f"Logo ({qid})\nSource: {meta['commons_url']}",
+                        reply_markup=kb,
+                    )
+            else:
+                await context.bot.send_message(chat_id=chat_id, text=res["message"])
             return
 
     # -- Incoming files & text ------------------------------------------------
@@ -869,6 +945,7 @@ def build_application(token: str, admin_chat_id: int, root: Path | None = None, 
     app.add_handler(CommandHandler("projects", ctrl.cmd_projects))
     app.add_handler(CommandHandler("resume", ctrl.cmd_resume))
     app.add_handler(CommandHandler("import", ctrl.cmd_import))
+    app.add_handler(CommandHandler("logo", ctrl.cmd_logo))
     app.add_handler(CommandHandler("skipimages", ctrl.cmd_skipimages))
     app.add_handler(CommandHandler("cancel", ctrl.cmd_cancel))
     app.add_handler(CommandHandler("buffer", ctrl.cmd_buffer))

@@ -145,6 +145,12 @@ def build_parser() -> argparse.ArgumentParser:
     ba = sub.add_parser("brand-assets", help="export Detective Buck channel avatar, banner, watermark, bug_head")
     _add_dry(ba)
 
+    lg = sub.add_parser("logo", help="download official company logo from Wikidata/Wikimedia Commons")
+    lg.add_argument("slug")
+    lg.add_argument("company")
+    lg.add_argument("--approve", action="store_true", help="mark downloaded logo as approved for thumbnails")
+    _add_dry(lg)
+
     return ap
 
 
@@ -305,6 +311,11 @@ def main(argv: list[str] | None = None) -> int:
         for k, v in out.items():
             print(f"  {k}: {v}")
         return 0
+    if args.command == "logo":
+        from .thumbs import logo as LOGO
+        res = LOGO.fetch_company_logo(args.slug, args.company, approve=bool(getattr(args, "approve", False)), dry_run=dry)
+        print(res["message"])
+        return 0 if res["status"] in ("ok", "dry_run") else 1
     return 2
 
 

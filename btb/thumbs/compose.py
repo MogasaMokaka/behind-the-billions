@@ -131,8 +131,20 @@ def _fit_thumb_text(words_text: str, max_w: int, max_h: int) -> tuple[list[str],
 
 
 def _load_company_logo(proj: S.Project) -> Image.Image | None:
-    """Load optional unaltered user-supplied logo from `projects/<slug>/assets/logo.{png,svg}`."""
+    """Load unaltered company logo from `projects/<slug>/assets/logo.{png,svg}`.
+
+    If `logo_source.json` exists (auto-downloaded via Wikidata/Commons), requires `approved: true`.
+    """
     assets_dir = proj.dir / "assets"
+    src_json = assets_dir / "logo_source.json"
+    if src_json.is_file():
+        try:
+            meta = json.loads(src_json.read_text(encoding="utf-8"))
+            if not meta.get("approved", False):
+                print(f"[thumbs] Note: logo for '{proj.slug}' is not approved yet (tap ✅ in Telegram or pass --approve) — rendered without logo.")
+                return None
+        except Exception:
+            pass
     png_path = assets_dir / "logo.png"
     if png_path.is_file():
         return Image.open(png_path).convert("RGBA")

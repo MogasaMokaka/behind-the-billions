@@ -746,6 +746,14 @@ def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = N
     # Initial draft `make` produces unverified facts before human review; allow_unverified defaults True here,
     # while standalone `package`, final `render`, and `/published` strictly enforce verified facts.
     pkg_doc = run_package(slug, dry_run=dry_run, root=root, client=cli, allow_unverified=allow_unverified)
+    if not dry_run and any(th.get("use_logo") for th in pkg_doc.get("thumbnails", [])):
+        try:
+            from ..thumbs import logo as LOGO
+            company = re.sub(r"^(?:how|why|the real cost of)\s+", "", topic, flags=re.IGNORECASE)
+            company = re.sub(r"\s+(?:makes? money|is failing).*$", "", company, flags=re.IGNORECASE).strip() or slug
+            LOGO.fetch_company_logo(slug, company, topic=topic, approve=False, dry_run=False, root=root)
+        except Exception:
+            pass
     return {
         "slug": slug,
         "topic": topic,
