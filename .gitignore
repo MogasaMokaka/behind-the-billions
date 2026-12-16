@@ -30,6 +30,7 @@ assets/fonts/*-VF.ttf
 # models / caches
 *.onnx
 .cache/
+.wrangler/
 logs/
 
 # OS
