@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config as C
+from .. import gates as GATES
 from .. import scenes as S
 from ..audio import clean as CLEAN
 from ..captions import align as ALIGN
@@ -702,6 +703,31 @@ class BotController:
         from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 
         proj = S.load_project(slug, root=self.root)
+        # Bot NEVER allows a TTS final render and strictly checks verified facts
+        if not self.dry_run:
+            try:
+                GATES.check_tts_gate(proj, preview=False, allow_tts=False, dry_run=False, step="bot render")
+            except GATES.SafetyGateError as exc:
+                await bot.send_message(chat_id=chat_id, text=f"⛔ {exc}")
+                return
+            try:
+                GATES.check_facts_gate(proj.dir, step="bot render", allow_unverified=False, dry_run=False)
+            except GATES.SafetyGateError as exc:
+                await bot.send_message(
+                    chat_id=chat_id,
+                    text=f"⛔ Render blocked: {len(exc.unverified_facts)} fact(s) used in scenes are not verified yet. Tap ✅ on each one below, then /resume {slug}:",
+                )
+                for f in exc.unverified_facts:
+                    fid = f.get("id", "F?")
+                    val = f"{f.get('value', '')} {f.get('unit', '')}".strip()
+                    ftxt = f"Fact {fid}: {f.get('claim', '')}" + (f" = {val}" if val else "") + f"\nSource: {f.get('source', '')}"
+                    kb = InlineKeyboardMarkup([[
+                        InlineKeyboardButton("✅ Verified", callback_data=f"fact_ok:{slug}:{fid}"),
+                        InlineKeyboardButton("✏️ Needs fix", callback_data=f"fact_fix:{slug}:{fid}"),
+                    ]])
+                    await bot.send_message(chat_id=chat_id, text=ftxt, reply_markup=kb)
+                return
+
         srt_path = proj.out / f"{slug}.srt"
         words_path = proj.build / "aligned_words.json"
         caps = None
@@ -711,7 +737,9 @@ class BotController:
             W, H_px, _, _, _ = PIPE._resolve_video_settings("long", False, None, None)
             caps = CAP_RENDER.LongCaptions(words, W, H_px)
 
-        plan = await asyncio.to_thread(PIPE.render_project, slug, False, self.dry_run, False, None, caps, None, None, self.root, True)
+        plan = await asyncio.to_thread(
+            PIPE.render_project, slug, False, self.dry_run, False, None, caps, None, None, self.root, True, True, False, False
+        )
         ST.mark_stage(slug, "rendered", root=self.root)
         out_video = Path(plan["output"])
 

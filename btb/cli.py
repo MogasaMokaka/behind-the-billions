@@ -37,12 +37,16 @@ def build_parser() -> argparse.ArgumentParser:
     r = sub.add_parser("render", help="render a project's scenes.json to video")
     r.add_argument("slug")
     r.add_argument("--preview", action="store_true", help="720p, fast preset")
+    r.add_argument("--allow-tts", action="store_true", help="allow TTS fallback in a final non-preview render (logged)")
+    r.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
     _add_dry(r)
 
     p = sub.add_parser("pilot", help="clean audio, align captions, render final pilot")
     p.add_argument("slug")
     p.add_argument("--preview", action="store_true", help="720p preview instead of 1080p final")
     p.add_argument("--force-tts", action="store_true", help="ignore recorded audio and use TTS placeholder")
+    p.add_argument("--allow-tts", action="store_true", help="allow TTS in a final non-preview pilot (logged)")
+    p.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
     _add_dry(p)
 
     # Phase 03: Gemini text layer
@@ -68,6 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pk = sub.add_parser("package", help="generate titles, thumbnail ideas, description, tags")
     pk.add_argument("slug")
+    pk.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
     _add_dry(pk)
 
     mk = sub.add_parser("make", help="run research -> script -> scenes -> imageprompts -> package")
@@ -101,6 +106,8 @@ def build_parser() -> argparse.ArgumentParser:
     rn.add_argument("--topic", default=None, help="topic description (optional if resuming)")
     rn.add_argument("--force", action="store_true", help="re-run even already completed stages")
     rn.add_argument("--preview", action="store_true", help="720p preview render")
+    rn.add_argument("--allow-tts", action="store_true", help="allow TTS in final render (logged)")
+    rn.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
     _add_dry(rn)
 
     bf = sub.add_parser("buffer", help="list finished-but-unpublished videos (target: 3 ready)")
@@ -109,6 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
     pb = sub.add_parser("published", help="mark a project published, log to tracking.csv, and back up")
     pb.add_argument("slug")
     pb.add_argument("url")
+    pb.add_argument("--allow-unverified", action="store_true", help="override verified-facts gate (logged)")
     _add_dry(pb)
 
     st_p = sub.add_parser("stats", help="print weekly watch hours and 1,000 subs / 8,000 watch hours progress")
@@ -139,11 +147,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if doctor.run(dry_run=dry) else 1
     if args.command == "render":
         from .render.pipeline import render_project
-        render_project(args.slug, preview=args.preview, dry_run=dry)
+        render_project(
+            args.slug, preview=args.preview, dry_run=dry,
+            allow_tts=bool(getattr(args, "allow_tts", False)),
+            allow_unverified=bool(getattr(args, "allow_unverified", False)),
+        )
         return 0
     if args.command == "pilot":
         from .pilot import run_pilot
-        run_pilot(args.slug, dry_run=dry, preview=args.preview, force_tts=args.force_tts)
+        run_pilot(
+            args.slug, dry_run=dry, preview=args.preview, force_tts=args.force_tts,
+            allow_tts=bool(getattr(args, "allow_tts", False)),
+            allow_unverified=bool(getattr(args, "allow_unverified", False)),
+        )
         return 0
     if args.command == "topics":
         from .gemini import steps
@@ -174,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "package":
         from .gemini import steps
-        doc = steps.run_package(args.slug, dry_run=dry)
+        doc = steps.run_package(args.slug, dry_run=dry, allow_unverified=bool(getattr(args, "allow_unverified", False)))
         print(f"Packaging saved for {args.slug} ({len(doc.get('titles', []))} titles, {len(doc.get('thumbnails', []))} thumbnails)")
         return 0
     if args.command == "make":
@@ -211,7 +227,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         from . import orchestrator
         res = orchestrator.run_pipeline(
-            args.slug, topic=args.topic, force=args.force, dry_run=dry, preview=args.preview
+            args.slug, topic=args.topic, force=args.force, dry_run=dry, preview=args.preview,
+            allow_tts=bool(getattr(args, "allow_tts", False)),
+            allow_unverified=bool(getattr(args, "allow_unverified", False)),
         )
         print(f"Pipeline '{res['slug']}' reached stage '{res['stage']}' (executed: {', '.join(res['executed']) or 'none'})")
         return 0
@@ -224,7 +242,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "published":
         from . import orchestrator
-        res = orchestrator.mark_published(args.slug, args.url, dry_run=dry)
+        res = orchestrator.mark_published(
+            args.slug, args.url, dry_run=dry,
+            allow_unverified=bool(getattr(args, "allow_unverified", False)),
+        )
         print(f"Published {res['slug']} ({res['url']}) | {res['backup_status']}")
         if res.get("channel_status"):
             print(f"Channel: {res['channel_status']}")

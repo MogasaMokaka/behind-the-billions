@@ -191,6 +191,17 @@ def validate(data) -> list[str]:
     return errs
 
 
+def validate_warnings(data: dict) -> list[str]:
+    """Return non-fatal validator warnings (e.g. numeric scenes missing fact_ids)."""
+    from . import gates
+    if not isinstance(data, dict):
+        return []
+    scenes = data.get("scenes")
+    if not isinstance(scenes, list):
+        return []
+    return gates.scene_fact_warnings(scenes)
+
+
 def asset_refs(sc: dict) -> list[tuple[str, str]]:
     """(role, relative path) for every file asset a scene references."""
     out = []

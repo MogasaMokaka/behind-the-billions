@@ -63,3 +63,63 @@ def test_step1_dry_run_make_preserves_new_fields_and_recent_styles(tmp_path: Pat
     cleaned = GSTEPS._clean_research_notes("Hello [span_1](start_span)world[span_1](end_span)!")
     assert "[span_" not in cleaned
     assert "Hello world!" == cleaned
+
+
+def test_step2_tts_gate_blocks_final_and_allows_preview_or_override(tmp_path: Path):
+    import pytest
+    from btb import gates as GATES
+    from btb import scenes as S
+    from btb.render import pipeline as PIPE
+
+    GSTEPS.run_make("gate-tts", "How Spotify makes money", dry_run=True, root=tmp_path)
+    proj = S.load_project("gate-tts", root=tmp_path)
+
+    # Final render without section audio must raise SafetyGateError listing missing files
+    with pytest.raises(GATES.SafetyGateError) as exc_info:
+        PIPE.render_project("gate-tts", preview=False, dry_run=False, root=tmp_path, quiet=True)
+    assert "s01.m4a" in str(exc_info.value)
+    assert "s01.m4a" in exc_info.value.missing_audio
+
+    # Preview is allowed (check_tts_gate returns cleanly)
+    GATES.check_tts_gate(proj, preview=True, allow_tts=False, dry_run=False)
+
+    # Override logs to build/overrides.log
+    GATES.check_tts_gate(proj, preview=False, allow_tts=True, dry_run=False, step="render")
+    ov_log = (tmp_path / "gate-tts" / "build" / "overrides.log").read_text(encoding="utf-8")
+    assert "gate=allow_tts" in ov_log
+
+
+def test_step2_verified_facts_gate_blocks_package_render_published_and_warns(tmp_path: Path):
+    import pytest
+    from btb import gates as GATES
+    from btb import orchestrator as ORCH
+    from btb import scenes as S
+
+    GSTEPS.run_make("gate-facts", "How Spotify makes money", dry_run=True, root=tmp_path)
+    pdir = tmp_path / "gate-facts"
+
+    # Unverified facts block non-dry-run package and published
+    with pytest.raises(GATES.SafetyGateError) as exc_pkg:
+        GATES.check_facts_gate(pdir, step="package", allow_unverified=False, dry_run=False)
+    assert len(exc_pkg.value.unverified_facts) >= 4
+
+    with pytest.raises(GATES.SafetyGateError):
+        ORCH.mark_published("gate-facts", "https://youtu.be/test", root=tmp_path, dry_run=False, csv_path=tmp_path / "t.csv")
+
+    # Override logs to build/overrides.log
+    GATES.check_facts_gate(pdir, step="package", allow_unverified=True, dry_run=False)
+    assert "gate=allow_unverified" in (pdir / "build" / "overrides.log").read_text(encoding="utf-8")
+
+    # Verifying all referenced facts clears the gate
+    for fid in GATES.referenced_fact_ids(pdir):
+        GSTEPS.verify_fact("gate-facts", fid, verified=True, root=tmp_path)
+    GATES.check_facts_gate(pdir, step="render", allow_unverified=False, dry_run=False)
+
+    # Scene without fact_ids produces validator warning
+    sc_data = json.loads((pdir / "scenes.json").read_text(encoding="utf-8"))
+    for sc in sc_data["scenes"]:
+        if sc["type"] == "chart":
+            sc.pop("fact_ids", None)
+            break
+    warns = S.validate_warnings(sc_data)
+    assert any("has no fact_ids" in w for w in warns)

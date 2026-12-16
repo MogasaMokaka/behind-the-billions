@@ -58,6 +58,17 @@ Run the steps below **in order as one queue**. After each step: run its tests + 
 2. On `/published`: move that folder to `BACKUP_DIR/Published/<slug>/` and add script.md, facts.json, research.md, audio/, images/.
 3. Never copy `.venv`, `.git`, `build/`. Skip with a warning if `BACKUP_DIR` is unset. Tests with a temp dir.
 
+## Step 9 — Brand identity: the detective everywhere (brief section 3b)
+1. `config/brand.yaml`: add `mascot: {name: "", catchphrase_open: "Let's investigate.", catchphrase_close: "Case closed.", reference: assets/mascot/sheet_reference.png}`. Empty name = skip name in text.
+2. **Case-file intro** (2–3 s, after the hook scene): navy background, detective slides in, red "CASE #NNN" rubber-stamp animation + episode title, `ding` SFX. Episode number from `data/tracking.csv` (next number) or `scenes.json` `episode`.
+3. **Corner bug:** detective head cutout (make `assets/mascot/bug_head.png` from `pose_neutral.png`, circular crop, white ring), top-right, ~7% of frame width, 70% opacity, on every non-mascot scene in long videos; not on Shorts (UI clutter) and not during intro/outro.
+4. **"Case closed" outro** (5–8 s): detective `pose_smug` + "CASE CLOSED" stamp + "Next case:" line from packaging; layout leaves the right 40% free for YouTube end-screen elements (1 video + subscribe).
+5. **Coverage check:** validator warns if a section has no mascot scene or mascot scenes < 25% of all scenes; `scenes.md` prompt already asks for poses per emotion.
+6. **Shorts:** small detective head in the hook pill for the first 2 s (end card already has him).
+7. **Thumbnails:** assert detective bbox is the largest element; if a concept has no `mascot_pose`, default to `pose_shocked.png`.
+8. **Channel assets:** export `out/brand/` → `avatar_800.png` (detective head on navy, circle-safe), `banner_2560x1440.png` (detective + "Behind the Billions" + "How companies really make money", inside the 1546x423 safe area), `telegram_avatar_640.png`, `watermark_150.png` (for YouTube Studio branding watermark).
+9. Tests: intro/outro durations, bug placement/opacity, coverage warning, brand exports sizes.
+
 ## Gate
 - `pytest` all green; dry-run `make` → render → shorts → thumbs on a demo project.
 - Real (non-dry) check on `costco-pilot`: Shorts contact sheet + halo check + one thumbnail with a placeholder logo saved.

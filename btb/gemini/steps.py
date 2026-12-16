@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import config as C
+from .. import gates as GATES
 from .. import scenes as S
 from . import client as GC
 from . import plain as PL
@@ -560,9 +561,11 @@ def _build_sources_block(facts: list[dict[str, Any]]) -> str:
 
 
 def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
-                client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+                client: GC.GeminiClient | GC.DryRunClient | None = None,
+                allow_unverified: bool = False) -> dict[str, Any]:
     cli = client or GC.get_client(dry_run=dry_run)
     pdir = _proj_dir(slug, root=root)
+    GATES.check_facts_gate(pdir, step="package", allow_unverified=allow_unverified, dry_run=dry_run)
     script_path = pdir / "script.json"
     scenes_path = pdir / "scenes.json"
     if script_path.is_file():
@@ -601,13 +604,16 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
 
 
 def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
-             client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
+             client: GC.GeminiClient | GC.DryRunClient | None = None,
+             allow_unverified: bool = True) -> dict[str, Any]:
     cli = client or GC.get_client(dry_run=dry_run)
     facts_doc = run_research(slug, topic, dry_run=dry_run, root=root, client=cli)
     script_doc = run_script(slug, dry_run=dry_run, root=root, client=cli)
     scenes_doc = run_scenes(slug, dry_run=dry_run, root=root, client=cli)
     img_path = run_imageprompts(slug, dry_run=dry_run, root=root, client=cli)
-    pkg_doc = run_package(slug, dry_run=dry_run, root=root, client=cli)
+    # Initial draft `make` produces unverified facts before human review; allow_unverified defaults True here,
+    # while standalone `package`, final `render`, and `/published` strictly enforce verified facts.
+    pkg_doc = run_package(slug, dry_run=dry_run, root=root, client=cli, allow_unverified=allow_unverified)
     return {
         "slug": slug,
         "topic": topic,

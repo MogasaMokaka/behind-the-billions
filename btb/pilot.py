@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from . import config as C
+from . import gates as GATES
 from . import scenes as S
 from .audio import clean as CLEAN
 from .audio import tts as TTS
@@ -92,7 +93,8 @@ def write_review_checklist(proj: S.Project, plan: dict, align_res: dict,
 
 
 def run_pilot(slug: str, dry_run: bool = False, preview: bool = False, force_tts: bool = False,
-              root: Path | None = None, quiet: bool = False) -> dict:
+              root: Path | None = None, quiet: bool = False, allow_tts: bool = False,
+              allow_unverified: bool = False) -> dict:
     """Run the full Phase 02 pilot pipeline: clean -> align -> captions -> render -> review."""
     proj = S.load_project(slug, root=root)
     proj.build.mkdir(parents=True, exist_ok=True)
@@ -120,6 +122,10 @@ def run_pilot(slug: str, dry_run: bool = False, preview: bool = False, force_tts
             print(f"  Planned SRT:   {srt_path}")
             print(f"  Planned plan:  {proj.build / 'plan.json'}")
         return plan
+
+    if is_tts:
+        GATES.check_tts_gate(proj, preview=preview, allow_tts=allow_tts, dry_run=dry_run, step="pilot")
+    GATES.check_facts_gate(proj.dir, step="pilot", allow_unverified=allow_unverified, dry_run=dry_run, preview=preview)
 
     if not quiet:
         print(f"Pilot: {slug} ({'TTS placeholder' if is_tts else 'real voice recordings'})")
@@ -163,6 +169,8 @@ def run_pilot(slug: str, dry_run: bool = False, preview: bool = False, force_tts
         captions=caps,
         root=root,
         quiet=quiet,
+        allow_tts=allow_tts,
+        allow_unverified=allow_unverified,
     )
 
     # 6. Write pilot_review.md

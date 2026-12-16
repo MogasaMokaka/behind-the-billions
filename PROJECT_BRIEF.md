@@ -39,6 +39,23 @@ This repo is the **video pipeline**: it turns a topic into a finished 10–15 mi
 - Fonts (OFL, download from the google/fonts GitHub repo): **Montserrat ExtraBold** (titles, captions, big numbers), **Inter** (chart labels).
 - Long video: 1920x1080, 30 fps. Shorts: 1080x1920, 30 fps. Thumbnails: 1280x720.
 
+## 3b. Brand identity: the detective (locked)
+
+The detective mascot IS the brand. He appears everywhere, always looks the same, and is never replaced by another character.
+
+- **Look (locked):** use only the approved art in `assets/mascot/` (`sheet_reference.png` is the master). Navy trench coat + hat, gold hat band and buttons, gold magnifying glass, **dark navy necktie**. Never recolour, redraw in another style, or generate new versions of him with AI tools outside the approved pose set. New poses are made only from the reference sheet and approved by Jaqcus before use.
+- **Name:** stored in `config/brand.yaml` → `mascot.name` (decided by Jaqcus; used in scripts, end screens and channel posts).
+- **Every long video:**
+  - opens with the **case-file intro**: a 2–3 s sting after the hook: detective + "CASE #NNN" stamp + episode title (episode number auto-increments from the tracking sheet)
+  - detective on screen in at least 1 scene per section (≥ 25% of scenes overall), pose matched to the line
+  - small **corner bug** (detective head icon, top-right, 70% opacity) on every non-mascot scene
+  - ends with the **"Case closed" outro**: detective + stamp + next-episode tease, 5–8 s, matches YouTube end-screen layout (space for 1 video + subscribe element)
+- **Every Short:** detective in the first 2 seconds (hook pill corner) and the end card.
+- **Every thumbnail:** detective is the largest element. Never a thumbnail without him.
+- **Telegram channel cards + channel avatar/banner:** detective badge.
+- **Voice of the brand:** curious, fair, a little playful. "Let's follow the money." "Case closed."
+- **Signature lines (use, don't overuse):** opener after the hook "Let's investigate." / outro "Case closed." Max once each per video.
+
 ## 4. Quality rules (the video must not look like a slideshow)
 
 - Something changes on screen every **3–5 seconds**.

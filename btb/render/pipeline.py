@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import config as C
+from .. import gates as GATES
 from .. import media
 from .. import scenes as S
 from .. import timing as TM
@@ -82,6 +83,7 @@ def _build_plan(proj: S.Project, timings: list[dict], timing_source: str, audio_
         warnings.append(f"Scenes > 5.5s (auto mid-scene zoom applied): {', '.join(long_scenes)}")
     if proj.missing_assets:
         warnings.append(f"{len(proj.missing_assets)} missing asset(s) will render as branded placeholders")
+    warnings.extend(S.validate_warnings(proj.data))
 
     total = round(timings[-1]["end"], 3) if timings else 0.0
     plan = {
@@ -187,7 +189,8 @@ def _load_voice_audio(proj: S.Project, audio_mode: str, sr: int = AIO.SR) -> np.
 def render_project(slug: str, preview: bool = False, dry_run: bool = False, force_tts: bool = False,
                    out_path: Path | None = None, captions=None, size: tuple[int, int] | None = None,
                    fps: int | None = None, root: Path | None = None, quiet: bool = False,
-                   use_tts: bool = True) -> dict:
+                   use_tts: bool = True, allow_tts: bool = False,
+                   allow_unverified: bool = False) -> dict:
     """Validate, plan, and (unless dry_run) render a project's scenes.json to MP4."""
     proj, timings, plan = prepare(slug, preview=preview, force_tts=force_tts, out_path=out_path,
                                   size=size, fps=fps, root=root)
@@ -204,6 +207,11 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
         if not quiet:
             print(f"Dry-run complete. Plan saved to {proj.build / 'plan.json'}")
         return plan
+
+    # Safety gates before any non-preview final render
+    if plan["audio_mode"] == "tts" or force_tts:
+        GATES.check_tts_gate(proj, preview=preview, allow_tts=allow_tts, dry_run=dry_run, use_tts=use_tts, step="render")
+    GATES.check_facts_gate(proj.dir, step="render", allow_unverified=allow_unverified, dry_run=dry_run, preview=preview)
 
     fmt = proj.data.get("format", "long")
     W, H, out_fps, preset, crf = _resolve_video_settings(fmt, preview, size, fps)

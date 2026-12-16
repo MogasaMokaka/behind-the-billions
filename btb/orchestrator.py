@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from . import config as C
+from . import gates as GATES
 from . import logging_setup as LOG
 from . import scenes as S
 from . import tracking as TR
@@ -39,7 +40,8 @@ def _should_run(state: dict[str, Any], stage: str, force: bool) -> bool:
 
 def run_pipeline(slug: str, topic: str | None = None, force: bool = False,
                  dry_run: bool = False, preview: bool = False,
-                 root: Path | None = None, quiet: bool = False) -> dict[str, Any]:
+                 root: Path | None = None, quiet: bool = False,
+                 allow_tts: bool = False, allow_unverified: bool = False) -> dict[str, Any]:
     """Run all automated stages from `topic` through `thumbs_done`, resuming cleanly."""
     LOG.setup_logging()
     base = root or C.PROJECTS
@@ -117,7 +119,10 @@ def run_pipeline(slug: str, topic: str | None = None, force: bool = False,
             SRT.write_srt(words, proj.out / f"{slug}.srt")
             W, H, _, _, _ = PIPE._resolve_video_settings("long", preview, None, None)
             caps = CAP_RENDER.LongCaptions(words, W, H)
-        PIPE.render_project(slug, preview=preview, dry_run=dry_run, captions=caps, root=base, quiet=quiet)
+        PIPE.render_project(
+            slug, preview=preview, dry_run=dry_run, captions=caps, root=base, quiet=quiet,
+            allow_tts=allow_tts, allow_unverified=allow_unverified,
+        )
 
     _step("rendered", _do_rendered)
 
@@ -176,10 +181,11 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
 
 def mark_published(slug: str, youtube_url: str, root: Path | None = None,
                    dry_run: bool = False, csv_path: Path | None = None,
-                   backup_dir: Path | None = None) -> dict[str, Any]:
+                   backup_dir: Path | None = None, allow_unverified: bool = False) -> dict[str, Any]:
     """Mark a project published, log it in tracking.csv, back it up, and announce on channel if configured."""
     base = root or C.PROJECTS
     pdir = base / slug
+    GATES.check_facts_gate(pdir, step="published", allow_unverified=allow_unverified, dry_run=dry_run)
     title = slug
     for fname in ("packaging.json", "scenes.json", "script.json"):
         p = pdir / fname
