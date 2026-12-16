@@ -28,3 +28,22 @@ def test_step1_true_vertical_shorts_layout_no_clipped_text_and_band_bounds():
             tx1, ty1, tx2, ty2 = tb
             assert 0 <= tx1 < tx2 <= W, f"Scene {sc['id']} text box clipped horizontally: {tb}"
             assert 0 <= ty1 < ty2 <= cap_top, f"Scene {sc['id']} text box clipped vertically: {tb}"
+
+
+def test_step2_shorts_symbols_instant_final_and_preview_naming(tmp_path: Path):
+    from btb.gemini import steps as GSTEPS
+    from btb.shorts import pipeline as SH
+
+    # Symbol preservation: % must not be dropped from bignumber hooks
+    hook = SH._punchy_hook_from_scene(
+        {"type": "bignumber", "number": {"value": 50.6, "unit": "%", "label": "of business profit"}},
+        1,
+    )
+    assert "%" in hook and "50.6" in hook
+
+    # Preview Shorts have _preview in filename; final Shorts are 1080x1920 without _preview
+    GSTEPS.run_make("sh-name", "How Spotify makes money", dry_run=True, root=tmp_path)
+    res_prev = SH.generate_shorts("sh-name", dry_run=True, preview=True, root=tmp_path, quiet=True)
+    res_final = SH.generate_shorts("sh-name", dry_run=True, preview=False, root=tmp_path, quiet=True)
+    assert all("_preview.mp4" in s["output"] for s in res_prev["shorts"])
+    assert all("_preview.mp4" not in s["output"] and s["resolution"] == [1080, 1920] for s in res_final["shorts"])

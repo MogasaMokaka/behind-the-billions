@@ -34,7 +34,6 @@
       "section": "s01",
       "line": "You have heard the famous myth about Costco.",
       "type": "mascot",
-      "text": "The Costco Myth",
       "assets": {
         "background": "mascot/style_test_warehouse.png",
         "mascot": "mascot/pose_shocked.png"

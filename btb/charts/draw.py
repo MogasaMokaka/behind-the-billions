@@ -264,7 +264,7 @@ class CounterChart(ChartBase):
     def frame(self, t: float) -> Image.Image:
         img = self.base(t)
         s = self.s
-        p = E.ease_out_cubic(max(0.20 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
+        p = 1.0 if self.spec.get("instant_final") else E.ease_out_cubic(max(0.20 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
         txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(6 * s), stroke_fill=(0, 0, 0), shadow=int(8 * s))
         cy = self.H * (0.43 if not self.vertical else 0.42)

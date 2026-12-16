@@ -274,7 +274,7 @@ class BigNumberScene(SceneRenderer):
     def frame(self, t):
         stage = self.bg.copy()
         s = self.s
-        p = E.ease_out_cubic(max(0.18 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
+        p = 1.0 if self.sc.get("instant_final") else E.ease_out_cubic(max(0.18 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
         txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(7 * s), stroke_fill=(0, 0, 0), shadow=int(9 * s))
         cy = self.sh * 0.38
@@ -352,7 +352,7 @@ class CompareScene(SceneRenderer):
     def frame(self, t):
         stage = self.bg.copy()
         s = self.s
-        p_count = E.ease_out_cubic((t - 0.55) / min(1.4, max(0.8, self.dur * 0.4)))
+        p_count = 1.0 if self.sc.get("instant_final") else E.ease_out_cubic((t - 0.15) / min(1.1, max(0.55, self.dur * 0.35)))
         if self.title_img is not None:
             place(stage, self.title_img, self.sw / 2, self.sh * (0.15 if not self.vertical else 0.10),
                   layer_motion("pop", t, self.sw, self.sh))

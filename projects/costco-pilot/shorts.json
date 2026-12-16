@@ -4,7 +4,7 @@
   "shorts": [
     {
       "id": "short1",
-      "title": "How Costco Really Makes Money — Part 1",
+      "title": "The Costco Membership Myth",
       "scene_ids": [
         "sc001",
         "sc002",
@@ -20,68 +20,41 @@
       "body_duration": 30.22,
       "end_card_seconds": 2.0,
       "duration": 32.22,
-      "hook_text": "THE COSTCO MYTH",
+      "hook_text": "THE COSTCO PROFIT MYTH",
       "end_card_text": "Full breakdown on the channel",
-      "caption": "You have heard the famous myth about Costco.",
+      "caption": "People think Costco makes all its money from membership fees. The truth is quite different.",
       "hashtags": [
+        "#costco",
         "#business",
-        "#economics",
-        "#howcompaniesmakemoney",
-        "#behindthebillions"
+        "#retail",
+        "#money"
       ]
     },
     {
       "id": "short2",
-      "title": "How Costco Really Makes Money — Part 2",
+      "title": "How Costco Makes Billions",
       "scene_ids": [
-        "sc003",
-        "sc004",
-        "sc005",
-        "sc006",
-        "sc007",
-        "sc008",
-        "sc009"
-      ],
-      "start": 4.76,
-      "end": 34.28,
-      "body_duration": 29.52,
-      "end_card_seconds": 2.0,
-      "duration": 31.52,
-      "hook_text": "10 YEARS AGO: ~70%",
-      "end_card_text": "Full breakdown on the channel",
-      "caption": "Ten years ago, fees made up about 70 percent of Costco's business profit.",
-      "hashtags": [
-        "#business",
-        "#economics",
-        "#howcompaniesmakemoney",
-        "#behindthebillions"
-      ]
-    },
-    {
-      "id": "short3",
-      "title": "How Costco Really Makes Money — Part 3",
-      "scene_ids": [
-        "sc005",
-        "sc006",
-        "sc007",
         "sc008",
         "sc009",
         "sc010",
-        "sc011"
+        "sc011",
+        "sc012",
+        "sc013",
+        "sc014"
       ],
-      "start": 14.02,
-      "end": 42.84,
-      "body_duration": 28.82,
+      "start": 24.76,
+      "end": 54.18,
+      "body_duration": 29.42,
       "end_card_seconds": 2.0,
-      "duration": 30.82,
-      "hook_text": "50.6 OF BUSINESS PROFIT",
+      "duration": 31.42,
+      "hook_text": "HOW COSTCO SELLS SO CHEAP",
       "end_card_text": "Full breakdown on the channel",
-      "caption": "Yet today, those fees are only about half of its profit.",
+      "caption": "How a store with razor-thin margins still manages to earn billions every year.",
       "hashtags": [
+        "#costco",
+        "#strategy",
         "#business",
-        "#economics",
-        "#howcompaniesmakemoney",
-        "#behindthebillions"
+        "#commerce"
       ]
     }
   ]

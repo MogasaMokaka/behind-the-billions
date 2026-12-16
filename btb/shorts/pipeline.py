@@ -93,20 +93,25 @@ def validate_shorts_no_overlap(shorts: list[dict[str, Any]], scenes: list[dict[s
 
 
 def _punchy_hook_from_scene(sc: dict[str, Any], part_idx: int) -> str:
-    """Build a crisp <=6-word visual hook (never raw first words of script)."""
-    if sc.get("text"):
-        words = str(sc["text"]).split()[:5]
-        return " ".join(words).upper()
+    """Build a crisp <=6-word curiosity hook preserving %, $, ?, !, ,, . symbols."""
+    from ..charts.draw import unit_affixes
+
+    if sc.get("type") == "bignumber" and isinstance(sc.get("number"), dict):
+        n = sc["number"]
+        pre, suf = unit_affixes(str(n.get("unit", "")))
+        prefix = n.get("prefix", pre)
+        suffix = n.get("suffix", suf)
+        val = f"{prefix}{n.get('value', '')}{suffix}"
+        lbl = " ".join(str(n.get("label", "")).split()[:3])
+        return f"{val} {lbl}?".strip().upper()
     if sc.get("type") == "chart" and isinstance(sc.get("chart"), dict) and sc["chart"].get("title"):
         return " ".join(str(sc["chart"]["title"]).split()[:5]).upper()
     if sc.get("type") == "compare" and isinstance(sc.get("compare"), dict) and sc["compare"].get("title"):
         return " ".join(str(sc["compare"]["title"]).split()[:5]).upper()
-    if sc.get("type") == "bignumber" and isinstance(sc.get("number"), dict):
-        n = sc["number"]
-        val = f"{n.get('prefix', '')}{n.get('value', '')}{n.get('suffix', '')}"
-        lbl = " ".join(str(n.get("label", "")).split()[:3])
-        return f"{val} {lbl}".strip().upper()
-    defaults = ["THE HIDDEN MONEY SECRET", "WHERE THE PROFIT COMES FROM", "THE REAL BUSINESS MATH", "HOW THIS MODEL WINS"]
+    if sc.get("text"):
+        words = str(sc["text"]).split()[:5]
+        return " ".join(words).upper()
+    defaults = ["THE HIDDEN MONEY SECRET?", "WHERE THE PROFIT COMES FROM", "THE REAL BUSINESS MATH", "HOW THIS MODEL WINS"]
     return defaults[(part_idx - 1) % len(defaults)]
 
 
@@ -317,8 +322,8 @@ class ShortFrameSource:
             return self.end_card.copy()
         img = self.base_src.frame(t)
         if t <= HOOK_BANNER_S:
-            # Strong visual hook right on frame 0 (no empty fade-in)
-            place(img, self.hook_banner, self.W * 0.44, self.H * 0.13)
+            # Strong visual hook right on frame 0 in hook_band (2-9.5% H, above 10-62% visual band)
+            place(img, self.hook_banner, self.W * 0.50, self.H * 0.056)
         return img
 
 
@@ -426,10 +431,14 @@ def build_shorts_contact_sheet(short_paths: list[Path], out_path: Path,
 
 
 def generate_shorts(slug: str, dry_run: bool = False, preview: bool = False,
-                    root: Path | None = None, quiet: bool = False) -> dict[str, Any]:
+                    root: Path | None = None, quiet: bool = False, repick: bool = False) -> dict[str, Any]:
     """Pick and render 3-4 vertical Shorts (1080x1920) + shorts_posting.md."""
     proj = S.load_project(slug, root=root)
-    doc = pick_shorts(slug, dry_run=dry_run, root=root)
+    shorts_file = proj.dir / "shorts.json"
+    if not repick and shorts_file.is_file():
+        doc = json.loads(shorts_file.read_text(encoding="utf-8"))
+    else:
+        doc = pick_shorts(slug, dry_run=dry_run, root=root)
     timings, by_id = _scene_timing_map(proj)
     scene_by_id = {sc["id"]: sc for sc in proj.scenes}
 
@@ -452,8 +461,14 @@ def generate_shorts(slug: str, dry_run: bool = False, preview: bool = False,
 
     results: list[dict[str, Any]] = []
     for item in doc["shorts"]:
-        out_file = out_dir / f"{slug}_{item['id']}.mp4"
-        sub_scenes = [scene_by_id[sid] for sid in item["scene_ids"] if sid in scene_by_id]
+        suffix = "_preview" if preview else ""
+        out_file = out_dir / f"{slug}_{item['id']}{suffix}.mp4"
+        sub_scenes = [dict(scene_by_id[sid]) for sid in item["scene_ids"] if sid in scene_by_id]
+        # Step 2: if a Short starts on bignumber/counter/compare, show final value from frame 0
+        if sub_scenes and sub_scenes[0].get("type") in ("bignumber", "compare", "chart"):
+            sub_scenes[0]["instant_final"] = True
+            if sub_scenes[0].get("type") == "chart" and isinstance(sub_scenes[0].get("chart"), dict):
+                sub_scenes[0]["chart"] = {**sub_scenes[0]["chart"], "instant_final": True}
         t0 = float(item["start"])
         body_dur = float(item["body_duration"])
         total_dur = float(item["duration"])
