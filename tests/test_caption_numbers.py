@@ -67,3 +67,17 @@ def test_speech_text_expands_figures_for_tts():
     # Already-worded scripts stay unchanged
     plain = "Costco sells a hot dog and soda for one dollar fifty."
     assert speech_text(plain) == plain
+
+
+def test_spoken_prices_dollars_and_cents():
+    assert _render_str("In America, a single plan cost nine ninety-nine for years.") == "In America, a single plan cost $9.99 for years."
+    assert _render_str("Since February 2026, it costs twelve ninety-nine.") == "Since February 2026, it costs $12.99."
+    assert _render_str("It costs four ninety-nine.") == "It costs $4.99."
+    assert _render_str("The pro plan costs nineteen ninety-nine.") == "The pro plan costs $19.99."
+    assert _render_str("the one fifty hot dog") == "the $1.50 hot dog"
+    # Years still stay years
+    assert _render_str("since nineteen eighty-five") == "since 1985"
+    assert _render_str("in twenty twenty-four") == "in 2024"
+    # TTS speaks .99 prices naturally ("twelve ninety-nine")
+    assert speech_text("Since February 2026, it costs $12.99.") == "Since February 2026, it costs twelve ninety-nine."
+    assert speech_text("Since February 2026, it costs twelve ninety-nine.") == "Since February 2026, it costs twelve ninety-nine."

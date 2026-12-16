@@ -146,9 +146,9 @@
       "line": "You've probably heard this one. Spotify keeps most of the money, and artists get the crumbs. Let's check the latest yearly report, for 2025. Spotify reports in euros, so we've turned the numbers into dollars.",
       "type": "image",
       "assets": {
-        "background": "images/IMG06.png"
+        "background": "images/IMG01.png"
       },
-      "visual": "large studio headphones resting on top of a tall glowing stack of gold coins",
+      "visual": "a large smartphone floating on a navy backdrop showing a generic music player with glowing green sound waves",
       "motion": "kenburns_in"
     },
     {
@@ -264,9 +264,9 @@
       "line": "Let's start with the part you know. The monthly fee.",
       "type": "image",
       "assets": {
-        "background": "images/IMG01.png"
+        "background": "images/IMG06.png"
       },
-      "visual": "a large smartphone floating on a navy backdrop showing a generic music player with glowing green sound waves, empty space on the left side",
+      "visual": "large studio headphones resting on top of a tall glowing stack of gold coins",
       "motion": "kenburns_out"
     },
     {
@@ -301,7 +301,18 @@
     {
       "id": "sc014",
       "section": "s04",
-      "line": "So most listeners pay nothing. Yet the free side brings in only about one in every ten dollars. That makes Premium the real engine. And lately, Spotify has been pushing the price up.",
+      "line": "So most listeners pay nothing. Yet the free side brings in only about one in every ten dollars.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG01.png"
+      },
+      "visual": "a large smartphone floating on a navy backdrop showing a generic music player with glowing green sound waves",
+      "motion": "kenburns_out"
+    },
+    {
+      "id": "sc015",
+      "section": "s04",
+      "line": "That makes Premium the real engine. And lately, Spotify has been pushing the price up.",
       "type": "image",
       "assets": {
         "background": "images/IMG08.png"
@@ -310,7 +321,7 @@
       "motion": "kenburns_in"
     },
     {
-      "id": "sc015",
+      "id": "sc016",
       "section": "s04",
       "line": "In America, a single plan cost nine ninety-nine for years. Then came three price rises in under three years. Since February 2026, it costs twelve ninety-nine.",
       "type": "chart",
@@ -339,7 +350,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc016",
+      "id": "sc017",
       "section": "s04",
       "line": "That's about thirty percent more. And most people simply kept paying.",
       "type": "mascot",
@@ -349,7 +360,7 @@
       "motion": "pop"
     },
     {
-      "id": "sc017",
+      "id": "sc018",
       "section": "s05",
       "line": "So why did this giant lose money for so long? Spotify started in 2006. But it lost money every single year from 2016 to 2023. Eight years in a row.",
       "type": "mascot",
@@ -359,7 +370,7 @@
       "motion": "slide_in_left"
     },
     {
-      "id": "sc018",
+      "id": "sc019",
       "section": "s05",
       "line": "Together, those losses came to about four billion dollars.",
       "type": "chart",
@@ -402,7 +413,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc019",
+      "id": "sc020",
       "section": "s05",
       "line": "The problem was simple. Back in 2016, Spotify kept only about fourteen dollars of every hundred after paying for the music. That's not enough to run a tech company.",
       "type": "compare",
@@ -431,9 +442,20 @@
       "sfx": "pop"
     },
     {
-      "id": "sc020",
+      "id": "sc021",
       "section": "s05",
-      "line": "Then it went on a spending spree. Between 2019 and 2022, it spent more than a billion dollars buying podcast and audiobook companies.",
+      "line": "Then it went on a spending spree.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG11.png"
+      },
+      "visual": "a gleaming podcast studio microphone resting on top of a huge stack of green bills",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc022",
+      "section": "s05",
+      "line": "Between 2019 and 2022, it spent more than a billion dollars buying podcast and audiobook companies.",
       "type": "bignumber",
       "number": {
         "value": 1.1,
@@ -450,7 +472,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc021",
+      "id": "sc023",
       "section": "s05",
       "line": "By the end of 2022, it had more than ten thousand staff. The losses kept coming. Something had to change.",
       "type": "bignumber",
@@ -469,7 +491,7 @@
       "sfx": "pop"
     },
     {
-      "id": "sc022",
+      "id": "sc024",
       "section": "s06",
       "line": "Then, in 2023, Spotify changed course.",
       "type": "image",
@@ -480,7 +502,7 @@
       "motion": "kenburns_in"
     },
     {
-      "id": "sc023",
+      "id": "sc025",
       "section": "s06",
       "line": "It cut around two thousand three hundred jobs in three waves. It shut down expensive podcast projects. And it started raising prices around the world.",
       "type": "bignumber",
@@ -499,18 +521,17 @@
       "sfx": "whoosh"
     },
     {
-      "id": "sc024",
+      "id": "sc026",
       "section": "s06",
       "line": "It also found ways to keep more of each dollar. By 2025, it kept about thirty-two dollars of every hundred after paying for the content. In 2022, it was about twenty-five.",
-      "type": "image",
+      "type": "mascot",
       "assets": {
-        "background": "images/IMG11.png"
+        "mascot": "mascot/pose_pointing.png"
       },
-      "visual": "a gleaming podcast studio microphone resting on top of a huge stack of green bills",
-      "motion": "kenburns_out"
+      "motion": "slide_in_right"
     },
     {
-      "id": "sc025",
+      "id": "sc027",
       "section": "s06",
       "line": "Meanwhile, running the company got cheaper. Those costs fell from about thirty-one dollars of every hundred to about nineteen.",
       "type": "compare",
@@ -539,7 +560,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc026",
+      "id": "sc028",
       "section": "s06",
       "line": "The result? In 2024, Spotify made its first full year of profit, about one point two billion dollars. That was eighteen years after it started.",
       "type": "bignumber",
@@ -558,7 +579,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc027",
+      "id": "sc029",
       "section": "s06",
       "line": "In 2025, it roughly doubled that to about two and a half billion dollars.",
       "type": "bignumber",
@@ -577,7 +598,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc028",
+      "id": "sc030",
       "section": "s07",
       "line": "Now for the most famous complaint. \"Spotify pays artists a tiny amount per stream.\" Here's the twist. Spotify has no fixed price per stream at all.",
       "type": "title",
@@ -588,7 +609,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc029",
+      "id": "sc031",
       "section": "s07",
       "line": "Instead, it uses a pool. Each month, it takes the money from each country and each type of plan. Then it splits that pool by share of listening.",
       "type": "image",
@@ -602,7 +623,7 @@
       ]
     },
     {
-      "id": "sc030",
+      "id": "sc032",
       "section": "s07",
       "line": "If your songs got one percent of all streams, your side gets one percent of the pool. So if people stream more songs without paying more, each stream is worth less.",
       "type": "mascot",
@@ -612,9 +633,20 @@
       "motion": "slide_in_right"
     },
     {
-      "id": "sc031",
+      "id": "sc033",
       "section": "s07",
-      "line": "And the money doesn't go to the artist first. It goes to the record label or distributor, and to the songwriters' publishers. What the artist finally gets depends on their own contract. Spotify isn't part of that deal.",
+      "line": "And the money doesn't go to the artist first. It goes to the record label or distributor,",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG04.png"
+      },
+      "visual": "a towering corporate record-label skyscraper with a giant steel vault door at its base",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc034",
+      "section": "s07",
+      "line": "and to the songwriters' publishers. What the artist finally gets depends on their own contract. Spotify isn't part of that deal.",
       "type": "image",
       "assets": {
         "background": "images/IMG05.png"
@@ -623,7 +655,7 @@
       "motion": "kenburns_out"
     },
     {
-      "id": "sc032",
+      "id": "sc035",
       "section": "s07",
       "line": "Think of Spotify as a pipe. It fills the pool, but other people decide how the water is shared.",
       "type": "image",
@@ -634,7 +666,7 @@
       "motion": "kenburns_in"
     },
     {
-      "id": "sc033",
+      "id": "sc036",
       "section": "s08",
       "line": "But the losing years hide a secret. Spotify was losing money on paper, yet it never ran out of cash. Why? You pay for Premium at the start of the month. Spotify pays for the music later, after the listening is counted.",
       "type": "image",
@@ -645,7 +677,7 @@
       "motion": "kenburns_in"
     },
     {
-      "id": "sc034",
+      "id": "sc037",
       "section": "s08",
       "line": "That gap is a cash cushion. Right now, Spotify is holding about five billion dollars it still owes others, or hasn't earned yet.",
       "type": "bignumber",
@@ -664,7 +696,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc035",
+      "id": "sc038",
       "section": "s08",
       "line": "So even in its losing years, Spotify had more cash coming in than going out. Over those eight years, it collected more than two billion dollars of spare cash.",
       "type": "compare",
@@ -695,7 +727,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc036",
+      "id": "sc039",
       "section": "s08",
       "line": "Today it sits on almost eleven billion dollars in cash and short-term savings.",
       "type": "bignumber",
@@ -714,7 +746,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc037",
+      "id": "sc040",
       "section": "s08",
       "line": "Losing money and running out of money are two very different things.",
       "type": "mascot",
@@ -724,7 +756,7 @@
       "motion": "slide_in_left"
     },
     {
-      "id": "sc038",
+      "id": "sc041",
       "section": "s09",
       "line": "So who actually wins? Let's look at artists.",
       "type": "mascot",
@@ -734,7 +766,7 @@
       "motion": "slide_in_right"
     },
     {
-      "id": "sc039",
+      "id": "sc042",
       "section": "s09",
       "line": "In 2025, about eighty artists each earned more than ten million dollars from Spotify. About one thousand five hundred earned over a million. More than eighty-one thousand earned over ten thousand dollars.",
       "type": "chart",
@@ -764,7 +796,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc040",
+      "id": "sc043",
       "section": "s09",
       "line": "Ten years ago, the artist ranked one hundred thousandth made about three hundred and fifty dollars. Now that spot makes over seven thousand. And independent artists and labels earned about half of all the music money Spotify paid out.",
       "type": "compare",
@@ -792,9 +824,20 @@
       "sfx": "pop"
     },
     {
-      "id": "sc041",
+      "id": "sc044",
       "section": "s09",
-      "line": "But here's the catch. About twelve million artists have music on Spotify. So fewer than one in a hundred earn even ten thousand dollars a year.",
+      "line": "But here's the catch. About twelve million artists have music on Spotify.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG12.png"
+      },
+      "visual": "a vast ocean of tiny acoustic guitar silhouettes stretching toward the horizon under a navy sky",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc045",
+      "section": "s09",
+      "line": "So fewer than one in a hundred earn even ten thousand dollars a year.",
       "type": "bignumber",
       "number": {
         "value": 1,
@@ -812,7 +855,7 @@
       "sfx": "pop"
     },
     {
-      "id": "sc042",
+      "id": "sc046",
       "section": "s09",
       "line": "And since 2024, a song needs at least one thousand streams a year to earn anything. That money stays in the pool for bigger songs. Spotify doesn't keep that money. But tiny artists get nothing.",
       "type": "bignumber",
@@ -831,7 +874,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc043",
+      "id": "sc047",
       "section": "s10",
       "line": "So who really holds the power? Not Apple. Not YouTube. The record labels.",
       "type": "image",
@@ -842,7 +885,7 @@
       "motion": "kenburns_in"
     },
     {
-      "id": "sc044",
+      "id": "sc048",
       "section": "s10",
       "line": "Spotify owns almost none of the music it plays. Just four groups supply about seventy-two percent of the label music streamed. That's Universal, Sony, Warner and Merlin. Without them, the app is empty. So they have the strongest hand in every deal.",
       "type": "bignumber",
@@ -861,7 +904,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc045",
+      "id": "sc049",
       "section": "s10",
       "line": "Look at Universal alone. In 2025, it made about one point seven billion dollars in profit. Spotify made about two and a half.",
       "type": "compare",
@@ -892,7 +935,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc046",
+      "id": "sc050",
       "section": "s10",
       "line": "And smaller rivals struggle. Spotify brings in more than thirty times as much money as Deezer, its closest pure music rival.",
       "type": "chart",
@@ -919,7 +962,7 @@
       "sfx": "ding"
     },
     {
-      "id": "sc047",
+      "id": "sc051",
       "section": "s11",
       "line": "No business is perfect, so let's be fair. Spotify rents its music. When label deals come up for renewal, the labels can ask for a bigger slice.",
       "type": "mascot",
@@ -929,7 +972,7 @@
       "motion": "slide_in_left"
     },
     {
-      "id": "sc048",
+      "id": "sc052",
       "section": "s11",
       "line": "In America, songwriters' groups are pushing for higher royalties too. And they're fighting Spotify in court over how audiobooks changed their payments.",
       "type": "image",
@@ -943,9 +986,20 @@
       ]
     },
     {
-      "id": "sc049",
+      "id": "sc053",
       "section": "s11",
-      "line": "Then there are the app stores. Spotify needs Apple's iPhone, while Apple runs its own music app. After a Spotify complaint, Europe fined Apple almost two billion dollars.",
+      "line": "Then there are the app stores. Spotify needs Apple's iPhone, while Apple runs its own music app.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG07.png"
+      },
+      "visual": "a towering closed digital app-store gate with a giant padlock blocking a pathway of coins",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc054",
+      "section": "s11",
+      "line": "After a Spotify complaint, Europe fined Apple almost two billion dollars.",
       "type": "bignumber",
       "number": {
         "value": 2,
@@ -962,20 +1016,31 @@
       "sfx": "pop"
     },
     {
-      "id": "sc050",
+      "id": "sc055",
       "section": "s11",
       "line": "And fake streams and AI songs can steal money from real artists in the pool.",
       "type": "image",
       "assets": {
-        "background": "images/IMG12.png"
+        "background": "images/IMG02.png"
       },
-      "visual": "a vast ocean of tiny acoustic guitar silhouettes stretching toward the horizon under a navy sky",
+      "visual": "a giant swimming pool filled with gleaming gold coins with musical notes floating on the surface, wide angle",
       "motion": "kenburns_out"
     },
     {
-      "id": "sc051",
+      "id": "sc056",
       "section": "s11",
-      "line": "Even now, Spotify is still cutting. In December 2026, it announced about four hundred more job cuts.",
+      "line": "Even now, Spotify is still cutting.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG09.png"
+      },
+      "visual": "a quiet modern office floor with neat rows of empty desks and silent dark monitors",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc057",
+      "section": "s11",
+      "line": "In December 2026, it announced about four hundred more job cuts.",
       "type": "bignumber",
       "number": {
         "value": 400,
@@ -992,29 +1057,29 @@
       "sfx": "whoosh"
     },
     {
-      "id": "sc052",
+      "id": "sc058",
       "section": "s12",
       "line": "So, where does your monthly fee go? Most of it goes straight back to the music business. More than eleven billion dollars last year.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG06.png"
+      },
+      "visual": "large studio headphones resting on top of a tall glowing stack of gold coins",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc059",
+      "section": "s12",
+      "line": "Spotify made money by collecting first and paying later, cutting costs, and slowly raising prices. And artists? The pool is bigger than ever. But it's split between millions of people, and labels take their cut first.",
       "type": "image",
       "assets": {
         "background": "images/IMG02.png"
       },
       "visual": "a giant swimming pool filled with gleaming gold coins with musical notes floating on the surface, wide angle",
-      "motion": "kenburns_in"
-    },
-    {
-      "id": "sc053",
-      "section": "s12",
-      "line": "Spotify made money by collecting first and paying later, cutting costs, and slowly raising prices. And artists? The pool is bigger than ever. But it's split between millions of people, and labels take their cut first.",
-      "type": "image",
-      "assets": {
-        "background": "images/IMG07.png"
-      },
-      "visual": "a towering closed digital app-store gate with a giant padlock blocking a pathway of coins",
       "motion": "kenburns_out"
     },
     {
-      "id": "sc054",
+      "id": "sc060",
       "section": "s12",
       "line": "Out of every hundred dollars, Spotify now keeps about thirteen as profit. It took eighteen years to get there.",
       "type": "bignumber",
@@ -1033,7 +1098,7 @@
       "sfx": "cash"
     },
     {
-      "id": "sc055",
+      "id": "sc061",
       "section": "s12",
       "line": "The myth said Spotify keeps most of the money. The numbers say it keeps a thin slice of a very big pie.",
       "type": "mascot",
@@ -1043,7 +1108,7 @@
       "motion": "slide_in_right"
     },
     {
-      "id": "sc056",
+      "id": "sc062",
       "section": "s12",
       "line": "Case closed. If you like money mysteries, the detective has more cases waiting.",
       "type": "mascot",

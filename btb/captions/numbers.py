@@ -69,6 +69,10 @@ UNIT_WORDS = {
     "day", "days", "hour", "hours", "year", "years",
     "store", "stores", "member", "members", "item", "items",
 }
+PRICE_CUES = {
+    "cost", "costs", "price", "priced", "pay", "pays", "paid",
+    "plan", "fee", "fees", "for", "only", "just", "at",
+}
 
 
 def _strip_punct(tok: str) -> tuple[str, str, str]:
@@ -189,8 +193,8 @@ def display_tokens(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
         # 1. Year patterns: "nineteen eighty-five" -> 1985, "twenty twenty-four" -> 2024
         if core in ("nineteen", "twenty") and i + 1 < n and not trail_p:
             y2 = _parse_compound_int(cores[i + 1])
-            if y2 is not None and 10 <= y2 <= 99:
-                # Avoid converting "twenty fifty" if followed by currency/scale? Years are 1900-2099
+            prev_is_price = i > 0 and cores[i - 1] in PRICE_CUES
+            if y2 is not None and 10 <= y2 <= 99 and not (prev_is_price and y2 in (99, 95, 49, 50, 25, 75)):
                 century = 1900 if core == "nineteen" else 2000
                 yr = century + y2
                 if 1900 <= yr <= 2099:
@@ -226,11 +230,25 @@ def display_tokens(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
                         i = k
                         continue
 
-            # Check for "four ninety-nine" or "one fifty" (spoken price)
-            if 1 <= val <= 9 and end_i == i + 1 and end_i < n and not trail_p:
-                if "-" in cores[end_i] or (val == 1 and cores[end_i] == "fifty"):
-                    cents = _parse_compound_int(cores[end_i])
-                    if cents is not None and 10 <= cents <= 99:
+            # Check for spoken prices: "four ninety-nine", "nine ninety-nine", "twelve ninety-nine", "one fifty"
+            if 1 <= val <= 99 and end_i == i + 1 and end_i < n and not trail_p:
+                prev_is_price = i > 0 and cores[i - 1] in PRICE_CUES
+                nxt_core = cores[end_i]
+                cents = _parse_compound_int(nxt_core)
+                if cents is not None and 10 <= cents <= 99:
+                    is_spoken_price = False
+                    if 1 <= val <= 9:
+                        is_spoken_price = (
+                            "-" in nxt_core
+                            or (val == 1 and nxt_core == "fifty")
+                            or (prev_is_price and nxt_core in TENS)
+                        )
+                    else:
+                        is_spoken_price = (
+                            ("-" in nxt_core or nxt_core in TENS)
+                            and (cents in (99, 95, 49, 50, 25, 75, 90) or prev_is_price)
+                        )
+                    if is_spoken_price:
                         end_p = parsed[end_i][2]
                         out.append({
                             "word": f"{lead_p}${val}.{cents:02d}{end_p}",
@@ -389,7 +407,7 @@ def speech_text(text: str) -> str:
     """Expand figures in script text to spoken words for TTS (leaves already-worded text unchanged)."""
     out = str(text or "")
 
-    # $1.50 (dollars + cents) -> "one dollar fifty" / "four dollars ninety-nine"
+    # $1.50 (dollars + cents) -> "one dollar fifty"; $12.99 -> "twelve ninety-nine"
     def _rep_price(m: re.Match) -> str:
         d = int(m.group(1).replace(",", ""))
         c = int(m.group(2))
@@ -397,6 +415,8 @@ def speech_text(text: str) -> str:
         unit = "dollar" if d == 1 else "dollars"
         if c == 0:
             return f"{dw} {unit}"
+        if c == 99:
+            return f"{dw} {_int_to_words(c)}"
         return f"{dw} {unit} {_int_to_words(c)}"
 
     out = re.sub(r"\$(\d[\d,]*)\.(\d{2})\b(?!\s*(?:thousand|million|billion|trillion)\b)", _rep_price, out)
