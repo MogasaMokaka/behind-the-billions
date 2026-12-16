@@ -137,6 +137,23 @@ def sanitize_scene_onscreen(sc: dict[str, Any]) -> list[str]:
             cleaned, w = clean_onscreen_text(bn["label"], max_words=6)
             bn["label"] = cleaned
             warns.extend(w)
+    if stype == "bignumber" and isinstance(sc.get("number"), dict):
+        bn = sc["number"]
+        p, s = sanitize_unit_affixes(bn.get("prefix", ""), bn.get("suffix", ""))
+        bn["prefix"], bn["suffix"] = p, s
+        # Rule (PHASE_EP2_FINAL Step 2.2): red is ONLY for money lost (negative money value or loss label)
+        if str(bn.get("color", "")).strip().lower() == "red":
+            val = float(bn.get("value", 0) or 0)
+            disp = str(bn.get("display") or "").strip()
+            lbl = str(bn.get("label") or "").lower()
+            is_loss = (
+                val < 0
+                or disp.startswith(("-", "−"))
+                or p.startswith(("-", "−"))
+                or any(k in lbl for k in ("loss", "losses", "lost", "deficit"))
+            )
+            if not is_loss:
+                bn["color"] = "gold"
     elif stype == "chart" and isinstance(sc.get("chart"), dict):
         ch = sc["chart"]
         if ch.get("title"):

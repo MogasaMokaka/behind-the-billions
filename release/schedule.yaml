@@ -6,3 +6,10 @@ releases:
   publish_at: ''
   status: waiting_url
   failures: 0
+- slug: spotify-ep2
+  case: 'Case #002'
+  title: 'How Spotify Makes Money Paying Artists | Case #002'
+  youtube_url: ''
+  publish_at: ''
+  status: waiting_url
+  failures: 0

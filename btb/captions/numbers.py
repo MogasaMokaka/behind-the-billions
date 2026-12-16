@@ -26,6 +26,43 @@ SCALES: dict[str, str] = {
     "billion": "billion",
     "trillion": "trillion",
 }
+ORDINAL_SCALES: dict[str, int] = {
+    "hundredth": 100,
+    "thousandth": 1_000,
+    "millionth": 1_000_000,
+    "billionth": 1_000_000_000,
+}
+ORDINAL_UNITS: dict[str, int] = {
+    "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14,
+    "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18, "nineteenth": 19,
+    "twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50,
+    "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90,
+}
+ORDINAL_LOW: dict[str, int] = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
+    "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
+}
+
+
+def _ordinal_suffix(n: int) -> str:
+    if 11 <= (n % 100) <= 13:
+        return "th"
+    return {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+
+
+def _fmt_ordinal(n: int) -> str:
+    body = f"{n:,}" if abs(n) >= 1000 else str(n)
+    return f"{body}{_ordinal_suffix(n)}"
+
+
+def _parse_compound_ordinal(core: str) -> int | None:
+    if core in ORDINAL_UNITS:
+        return ORDINAL_UNITS[core]
+    if "-" in core:
+        parts = core.split("-")
+        if len(parts) == 2 and parts[0] in TENS and parts[1] in ORDINAL_LOW:
+            return TENS[parts[0]] + ORDINAL_LOW[parts[1]]
+    return None
 UNIT_WORDS = {
     "dollar", "dollars", "cent", "cents", "percent",
     "thousand", "million", "billion", "trillion",
@@ -138,6 +175,17 @@ def display_tokens(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
     while i < n:
         lead_p, core, trail_p = parsed[i]
 
+        # 0. Compound ordinals >= 10 ("twenty-first" -> 21st, "tenth" -> 10th)
+        ord_single = _parse_compound_ordinal(core)
+        if ord_single is not None:
+            out.append({
+                "word": f"{lead_p}{_fmt_ordinal(ord_single)}{trail_p}",
+                "start": words[i]["start"],
+                "end": words[i]["end"],
+            })
+            i += 1
+            continue
+
         # 1. Year patterns: "nineteen eighty-five" -> 1985, "twenty twenty-four" -> 2024
         if core in ("nineteen", "twenty") and i + 1 < n and not trail_p:
             y2 = _parse_compound_int(cores[i + 1])
@@ -202,6 +250,18 @@ def display_tokens(words: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 if j < n and not parsed[j - 1][2] and cores[j] in SCALES:
                     scale_word = SCALES[cores[j]]
                     j += 1
+
+                # Check trailing ordinal scale ("one hundred thousandth" -> 100,000th)
+                if j < n and not parsed[j - 1][2] and cores[j] in ORDINAL_SCALES and not is_dec and isinstance(val, int):
+                    ord_val = val * ORDINAL_SCALES[cores[j]]
+                    end_p = parsed[j][2]
+                    out.append({
+                        "word": f"{lead_p}{_fmt_ordinal(ord_val)}{end_p}",
+                        "start": words[i]["start"],
+                        "end": words[j]["end"],
+                    })
+                    i = j + 1
+                    continue
 
                 # Check trailing unit / currency word
                 next_core = cores[j] if (j < n and not parsed[j - 1][2]) else ""

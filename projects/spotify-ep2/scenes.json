@@ -88,7 +88,9 @@
         "display": "$11B+",
         "label": "Paid to the music industry (2025)",
         "color": "gold",
-        "source": "Spotify Loud & Clear 2026"
+        "source": "Spotify Loud & Clear 2026",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F025"
@@ -236,7 +238,9 @@
         "display": "More than half",
         "label": "of all money in went to music",
         "color": "gold",
-        "source": "Spotify Loud & Clear 2026"
+        "source": "Spotify Loud & Clear 2026",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F025",
@@ -455,7 +459,9 @@
         "display": "10,151",
         "label": "Staff at end of 2022",
         "color": "gold",
-        "source": "Spotify 20-F (converted from €)"
+        "source": "Spotify 20-F (converted from €)",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F047"
@@ -482,8 +488,10 @@
         "value": 2300,
         "display": "~2,300",
         "label": "Jobs cut in 2023",
-        "color": "red",
-        "source": "Spotify 2023 Filings"
+        "color": "gold",
+        "source": "Spotify 2023 Filings",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F048"
@@ -793,7 +801,9 @@
         "display": "Under 1 in 100",
         "label": "earn $10,000 a year",
         "color": "gold",
-        "source": "MBW / Loud & Clear"
+        "source": "MBW / Loud & Clear",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F050",
@@ -811,7 +821,9 @@
         "display": "1,000 streams",
         "label": "Minimum to earn anything",
         "color": "gold",
-        "source": "Spotify Loud & Clear 2026"
+        "source": "Spotify Loud & Clear 2026",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F031"
@@ -840,7 +852,8 @@
         "suffix": "%",
         "label": "Label music from 4 groups",
         "color": "gold",
-        "source": "Spotify 20-F (converted from €)"
+        "source": "Spotify 20-F (converted from €)",
+        "prefix": ""
       },
       "fact_ids": [
         "F033"
@@ -939,7 +952,9 @@
         "display": "~$2B",
         "label": "EU fine on Apple (2024)",
         "color": "gold",
-        "source": "European Commission"
+        "source": "European Commission",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F041"
@@ -966,8 +981,10 @@
         "value": 400,
         "display": "~400",
         "label": "More job cuts (Dec 2026)",
-        "color": "red",
-        "source": "Spotify Dec 2026"
+        "color": "gold",
+        "source": "Spotify Dec 2026",
+        "prefix": "",
+        "suffix": ""
       },
       "fact_ids": [
         "F036"

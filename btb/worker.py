@@ -194,7 +194,7 @@ def execute_job(
             if data.startswith("logo_ok:") or data.startswith("logo_no:"):
                 action, lslug = data.split(":", 1)
                 from .thumbs import logo as LOGO
-                LOGO.set_logo_approved(lslug, approved=(action == "logo_ok"), root=root)
+                LOGO.approve_logo(lslug, approved=(action == "logo_ok"), root=root)
                 return "done", f"Logo for '{lslug}' marked {'approved' if action == 'logo_ok' else 'rejected'}."
             if data.startswith("flux_use_all:"):
                 fslug = data.split(":", 1)[1].strip()
@@ -202,10 +202,13 @@ def execute_job(
                 fdir = pdir / "images_flux"
                 if fdir.is_dir():
                     import shutil
-                    for fp in fdir.glob("*.png"):
+                    for fp in fdir.iterdir():
+                        if not fp.is_file() or fp.suffix.lower() != ".png":
+                            continue
                         sub = "thumbs_src" if fp.name.lower().startswith("thumb_") else "images"
+                        dest_name = f"{fp.stem}.png"
                         (pdir / sub).mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(fp, pdir / sub / fp.name)
+                        shutil.copy2(fp, pdir / sub / dest_name)
                 return "done", f"Approved all FLUX images for '{fslug}' ✅"
             if data.startswith("flux_redo:"):
                 _, fslug, flbl = data.split(":", 2)
