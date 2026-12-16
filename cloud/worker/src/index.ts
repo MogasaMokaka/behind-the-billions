@@ -15,6 +15,8 @@ export interface Env {
   PC_WORKER_KEY: string;
   GITHUB_TOKEN?: string;
   GITHUB_REPO?: string;
+  GDRIVE_CLIENT_ID?: string;
+  GDRIVE_CLIENT_SECRET?: string;
 }
 
 const PC_ONLINE_WINDOW_MS = 2 * 60 * 1000;      // < 2 minutes = online
@@ -45,6 +47,85 @@ async function setRunnerMode(env: Env, mode: "cloud" | "pc"): Promise<void> {
   await env.DB.prepare("INSERT INTO state (key, value) VALUES ('runner_mode', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .bind(mode)
     .run();
+}
+
+async function dbGetState(env: Env, key: string): Promise<string | null> {
+  const row = await env.DB.prepare("SELECT value FROM state WHERE key = ?").bind(key).first<{ value: string }>();
+  return row?.value ?? null;
+}
+
+async function dbSetState(env: Env, key: string, value: string): Promise<void> {
+  await env.DB.prepare("INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind(key, value)
+    .run();
+}
+
+function buildGoogleAuthUrl(env: Env, redirectUri: string): string {
+  const params = new URLSearchParams({
+    client_id: env.GDRIVE_CLIENT_ID || "",
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "https://www.googleapis.com/auth/drive",
+    access_type: "offline",
+    prompt: "consent",
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+}
+
+async function exchangeGoogleCode(
+  env: Env,
+  code: string,
+  redirectUri: string
+): Promise<{ ok: boolean; refresh_token?: string; error?: string }> {
+  if (!env.GDRIVE_CLIENT_ID || !env.GDRIVE_CLIENT_SECRET) {
+    return { ok: false, error: "GDRIVE_CLIENT_ID / GDRIVE_CLIENT_SECRET not set on Worker." };
+  }
+  const body = new URLSearchParams({
+    code,
+    client_id: env.GDRIVE_CLIENT_ID,
+    client_secret: env.GDRIVE_CLIENT_SECRET,
+    redirect_uri: redirectUri,
+    grant_type: "authorization_code",
+  });
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  const data = (await res.json().catch(() => ({}))) as { refresh_token?: string; error?: string; error_description?: string };
+  if (!res.ok || !data.refresh_token) {
+    return { ok: false, error: data.error_description || data.error || `HTTP ${res.status}` };
+  }
+  await dbSetState(env, "gdrive_refresh_token", data.refresh_token);
+  await dbSetState(env, "gdrive_token_issued_at", nowIso());
+  return { ok: true, refresh_token: data.refresh_token };
+}
+
+async function checkGoogleTokenHealth(env: Env): Promise<{ ageDays: number; expired: boolean; issuedAt: string | null }> {
+  const issuedAt = await dbGetState(env, "gdrive_token_issued_at");
+  const ageDays = issuedAt ? Math.max(0, (Date.now() - Date.parse(issuedAt)) / (86400 * 1000)) : 0;
+  const rt = await dbGetState(env, "gdrive_refresh_token");
+  if (!rt || !env.GDRIVE_CLIENT_ID || !env.GDRIVE_CLIENT_SECRET) {
+    return { ageDays, expired: false, issuedAt };
+  }
+  const body = new URLSearchParams({
+    client_id: env.GDRIVE_CLIENT_ID,
+    client_secret: env.GDRIVE_CLIENT_SECRET,
+    refresh_token: rt,
+    grant_type: "refresh_token",
+  });
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: body.toString(),
+  });
+  if (!res.ok) {
+    const txt = (await res.text().catch(() => "")).toLowerCase();
+    if (txt.includes("invalid_grant") || txt.includes("expired") || txt.includes("revoked")) {
+      return { ageDays, expired: true, issuedAt };
+    }
+  }
+  return { ageDays, expired: false, issuedAt };
 }
 
 function todayNeuronKey(): string {
@@ -643,6 +724,51 @@ async function handleTelegramUpdate(env: Env, update: any): Promise<void> {
     }
     return;
   }
+  if (cmd === "gdrive") {
+    const health = await checkGoogleTokenHealth(env);
+    const reauthUrl = "https://btb-bot.f1-telegram-bot-worker.workers.dev/oauth/start";
+    const statusLine = health.expired
+      ? "🔴 Token EXPIRED (invalid_grant) — tap below to re-authorize!"
+      : health.ageDays >= 6
+        ? `🟡 Day ${health.ageDays.toFixed(1)} of 7 — expires soon, tap below to refresh!`
+        : `🟢 Token healthy (Day ${health.ageDays.toFixed(1)} of 7, issued ${health.issuedAt || "unknown"})`;
+    await sendText(
+      env,
+      chatId,
+      `🔑 Google Drive OAuth Status:\n${statusLine}\n\n(If Google redirects to 127.0.0.1 on your phone, copy the URL bar and send: /reauth <url>)`,
+      { inline_keyboard: [[{ text: "🔑 Re-authorize Google Drive", url: reauthUrl }]] }
+    );
+    return;
+  }
+  if (cmd === "reauth") {
+    const rawInput = args.trim();
+    if (!rawInput) {
+      await sendText(env, chatId, "Usage: /reauth <pasted_redirect_url_or_code>");
+      return;
+    }
+    let code = rawInput;
+    let redirectUri = "https://btb-bot.f1-telegram-bot-worker.workers.dev/oauth/callback";
+    try {
+      if (/^https?:\/\//i.test(rawInput)) {
+        const u = new URL(rawInput);
+        code = u.searchParams.get("code") || "";
+        redirectUri = `${u.origin}${u.pathname === "/" ? "" : u.pathname}`;
+      }
+    } catch {
+      // treat as raw code
+    }
+    if (!code) {
+      await sendText(env, chatId, "Could not find `code=` in that URL. Please paste the full redirect URL.");
+      return;
+    }
+    const res = await exchangeGoogleCode(env, code, redirectUri);
+    if (res.ok) {
+      await sendText(env, chatId, "✅ Google Drive re-authorized from phone! Fresh refresh token saved for 7 more days.");
+    } else {
+      await sendText(env, chatId, `⚠️ Re-auth failed: ${res.error}`);
+    }
+    return;
+  }
   if (cmd === "ideas") {
     const lines = ["💡 10 Next-Case Ideas (tap a button to start /newcase):"];
     const buttons: Array<Array<{ text: string; callback_data: string }>> = [];
@@ -755,6 +881,39 @@ export default {
       return Response.json({ ok: true, service: "btb-bot" });
     }
 
+    // 1b. One-tap phone Google OAuth re-auth (/oauth/start -> /oauth/callback)
+    if (request.method === "GET" && path === "/oauth/start") {
+      if (!env.GDRIVE_CLIENT_ID) {
+        return new Response("GDRIVE_CLIENT_ID not configured on Worker.", { status: 500 });
+      }
+      const mode = url.searchParams.get("mode") || "web";
+      const redirectUri = mode === "desktop"
+        ? "http://127.0.0.1:8080"
+        : `${url.origin}/oauth/callback`;
+      return Response.redirect(buildGoogleAuthUrl(env, redirectUri), 302);
+    }
+
+    if (request.method === "GET" && path === "/oauth/callback") {
+      const code = url.searchParams.get("code") || "";
+      if (!code) {
+        return new Response("<h2>Missing OAuth code.</h2>", { status: 400, headers: { "Content-Type": "text/html" } });
+      }
+      const res = await exchangeGoogleCode(env, code, `${url.origin}/oauth/callback`);
+      if (res.ok) {
+        if (env.OWNER_CHAT_ID) {
+          await sendText(env, env.OWNER_CHAT_ID, "✅ Google Drive re-authorized from phone! Fresh refresh token saved for 7 more days.");
+        }
+        return new Response(
+          "<h2>✅ Google Drive connected!</h2><p>You can close this tab and return to Telegram.</p>",
+          { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+        );
+      }
+      return new Response(
+        `<h2>⚠️ Re-auth failed</h2><p>${res.error}</p>`,
+        { status: 400, headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+    }
+
     // 2. Telegram Webhook endpoint
     if (request.method === "POST" && (path === "/webhook" || path === "/")) {
       const hdr = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
@@ -773,6 +932,49 @@ export default {
       const key = request.headers.get("X-PC-Key") || "";
       if (!timingSafeEqual(key, env.PC_WORKER_KEY || "")) {
         return new Response("Unauthorized", { status: 401 });
+      }
+
+      if (request.method === "GET" && path === "/pc/gdrive-token") {
+        const rt = await dbGetState(env, "gdrive_refresh_token");
+        const issuedAt = await dbGetState(env, "gdrive_token_issued_at");
+        return Response.json({ ok: true, refresh_token: rt || "", issued_at: issuedAt || "" });
+      }
+
+      if (request.method === "POST" && path === "/pc/gdrive-token") {
+        const body = (await request.json().catch(() => ({}))) as { refresh_token?: string; issued_at?: string };
+        if (body.refresh_token) await dbSetState(env, "gdrive_refresh_token", String(body.refresh_token));
+        await dbSetState(env, "gdrive_token_issued_at", body.issued_at || nowIso());
+        return Response.json({ ok: true });
+      }
+
+      if (request.method === "POST" && path === "/pc/check-oauth") {
+        const health = await checkGoogleTokenHealth(env);
+        const today = new Date().toISOString().slice(0, 10);
+        const lastReminded = await dbGetState(env, "gdrive_reminded_day");
+        const reauthUrl = "https://btb-bot.f1-telegram-bot-worker.workers.dev/oauth/start";
+        let notified = false;
+        if (env.OWNER_CHAT_ID && lastReminded !== today) {
+          if (health.expired) {
+            await dbSetState(env, "gdrive_reminded_day", today);
+            await sendText(
+              env,
+              env.OWNER_CHAT_ID,
+              "🔑 Google Drive OAuth token EXPIRED (7-day Testing mode). Tap below on your phone to re-authorize so cloud jobs keep running:",
+              { inline_keyboard: [[{ text: "🔑 Re-authorize Google Drive", url: reauthUrl }]] }
+            );
+            notified = true;
+          } else if (health.issuedAt && health.ageDays >= 6) {
+            await dbSetState(env, "gdrive_reminded_day", today);
+            await sendText(
+              env,
+              env.OWNER_CHAT_ID,
+              `⏰ Day-6 Reminder: Your Google Drive OAuth token is ${health.ageDays.toFixed(1)} days old and will expire tomorrow if the Google app is still in Testing mode.\nTap below to refresh from your phone:`,
+              { inline_keyboard: [[{ text: "🔑 Re-authorize Google Drive", url: reauthUrl }]] }
+            );
+            notified = true;
+          }
+        }
+        return Response.json({ ok: true, ...health, notified });
       }
 
       if (request.method === "POST" && path === "/pc/heartbeat") {
@@ -911,5 +1113,32 @@ export default {
     }
 
     return new Response("Not Found", { status: 404 });
+  },
+
+  async scheduled(_event: ScheduledEvent, env: Env, _ctx: ExecutionContext): Promise<void> {
+    if (!env.OWNER_CHAT_ID) return;
+    const health = await checkGoogleTokenHealth(env);
+    const today = new Date().toISOString().slice(0, 10);
+    const lastReminded = await dbGetState(env, "gdrive_reminded_day");
+    if (lastReminded === today) return;
+
+    const reauthUrl = "https://btb-bot.f1-telegram-bot-worker.workers.dev/oauth/start";
+    if (health.expired) {
+      await dbSetState(env, "gdrive_reminded_day", today);
+      await sendText(
+        env,
+        env.OWNER_CHAT_ID,
+        "🔑 Google Drive OAuth token EXPIRED (7-day Testing mode). Tap below on your phone to re-authorize so cloud jobs keep running:",
+        { inline_keyboard: [[{ text: "🔑 Re-authorize Google Drive", url: reauthUrl }]] }
+      );
+    } else if (health.issuedAt && health.ageDays >= 6) {
+      await dbSetState(env, "gdrive_reminded_day", today);
+      await sendText(
+        env,
+        env.OWNER_CHAT_ID,
+        `⏰ Day-6 Reminder: Your Google Drive OAuth token is ${health.ageDays.toFixed(1)} days old and will expire tomorrow if the Google app is still in Testing mode.\nTap below to refresh from your phone:`,
+        { inline_keyboard: [[{ text: "🔑 Re-authorize Google Drive", url: reauthUrl }]] }
+      );
+    }
   },
 };

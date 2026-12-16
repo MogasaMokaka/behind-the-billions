@@ -57,6 +57,10 @@ def extract_doc_id(url_or_id: str) -> str:
     raise ValueError(f"Could not extract Google Doc/Drive ID from: {url_or_id!r}")
 
 
+class DriveAuthExpiredError(RuntimeError):
+    """Raised when Google OAuth refresh_token is expired or revoked (e.g. 7-day Testing mode)."""
+
+
 class DriveClient:
     """Lightweight OAuth2 Google Drive API v3 client."""
 
@@ -75,6 +79,24 @@ class DriveClient:
         self._token_expiry: float = 0.0
         self._folder_cache: dict[tuple[str, ...], str] = {}
         self._opener = opener or urllib.request.urlopen
+        # If running in cloud (no custom opener), check Worker D1 for a newer phone-reauthorized refresh token
+        if opener is None and not refresh_token:
+            self._pull_worker_refresh_token()
+
+    def _pull_worker_refresh_token(self) -> None:
+        base = os.environ.get("CLOUD_WORKER_URL", "").strip().rstrip("/")
+        key = os.environ.get("PC_WORKER_KEY", "").strip()
+        if not base or not key:
+            return
+        try:
+            req = urllib.request.Request(f"{base}/pc/gdrive-token", headers={"X-PC-Key": key}, method="GET")
+            with self._opener(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            rt = str(data.get("refresh_token") or "").strip()
+            if rt:
+                self.refresh_token = rt
+        except Exception:
+            pass
 
     def is_configured(self) -> bool:
         return bool(self.client_id and self.client_secret and self.refresh_token)
@@ -96,8 +118,17 @@ class DriveClient:
             headers={"Content-Type": "application/x-www-form-urlencoded"},
             method="POST",
         )
-        with self._opener(req, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        try:
+            with self._opener(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")[:400]
+            low = err_body.lower()
+            if e.code in (400, 401) and ("invalid_grant" in low or "expired" in low or "revoked" in low):
+                raise DriveAuthExpiredError(
+                    "Google Drive OAuth refresh token has expired or been revoked (7-day Testing mode). Re-authorization required."
+                ) from e
+            raise RuntimeError(f"Google OAuth token refresh failed ({e.code}): {err_body}") from e
         tok = str(data.get("access_token") or "")
         if not tok:
             raise RuntimeError(f"Google OAuth token refresh failed: {data}")

@@ -17,7 +17,7 @@ from typing import Any
 
 from .. import config as C
 from .chunk_render import concat_chunks, render_chunk, split_scene_ranges, upscale_image_lanczos
-from .drive_api import DriveClient
+from .drive_api import DriveAuthExpiredError, DriveClient
 from .upload_kit import build_upload_kit, format_ready_message
 
 
@@ -399,6 +399,19 @@ def run_cloud_job(
             return "done", msg
 
         return "failed", f"Unknown cloud command: {cmd}"
+    except DriveAuthExpiredError as exc:
+        base_url = os.environ.get("CLOUD_WORKER_URL", "https://btb-bot.f1-telegram-bot-worker.workers.dev").strip().rstrip("/")
+        reauth_url = f"{base_url}/oauth/start"
+        err = (
+            f"🔑 Google Drive OAuth token expired (Testing-mode 7-day limit) during /{cmd} {slug}.\n"
+            f"Tap the button below on your phone to re-authorize, then re-run /{cmd} {slug}."
+        )
+        _report_worker_done(job_id, "failed", str(exc))
+        _send_tg_message(
+            err,
+            reply_markup={"inline_keyboard": [[{"text": "🔑 Re-authorize Google Drive", "url": reauth_url}]]},
+        )
+        return "failed", str(exc)
     except Exception as exc:
         err = f"❌ Cloud job #{job_id} (/{cmd} {slug}) failed: {exc}"
         _report_worker_done(job_id, "failed", err)

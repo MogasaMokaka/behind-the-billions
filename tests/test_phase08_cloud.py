@@ -224,3 +224,29 @@ def test_create_new_case_auto_increments_episode(tmp_path: Path):
     assert info["episode"] == 3
     assert info["case"] == "Case #003"
     assert (tmp_path / "projects" / "ryanair-ep3" / "project.json").is_file()
+
+
+def test_oauth_expiry_detection_and_day6_reminder():
+    import urllib.error
+    from btb.cloud.drive_api import DriveAuthExpiredError
+
+    def expired_opener(req, timeout=30):
+        raise urllib.error.HTTPError(
+            req.full_url, 400, "Bad Request", {},
+            io.BytesIO(b'{"error":"invalid_grant","error_description":"Token has been expired or revoked."}'),
+        )
+
+    dc = DriveClient("cid", "csec", "expired_rt", opener=expired_opener)
+    with pytest.raises(DriveAuthExpiredError):
+        dc.refresh_access_token()
+
+    src = Path("cloud/worker/src/index.ts").read_text(encoding="utf-8")
+    assert 'path === "/oauth/start"' in src
+    assert 'path === "/oauth/callback"' in src
+    assert 'cmd === "gdrive"' in src
+    assert 'cmd === "reauth"' in src
+    assert "async scheduled(" in src
+    assert 'path === "/pc/check-oauth"' in src
+    assert "health.ageDays >= 6" in src
+    daily = Path(".github/workflows/daily_channel.yml").read_text(encoding="utf-8")
+    assert "/pc/check-oauth" in daily

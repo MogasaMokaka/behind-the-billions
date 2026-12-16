@@ -119,8 +119,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     cj = sub.add_parser("cloud-job", help="execute a cloud pipeline job inside GitHub Actions")
     cj.add_argument("--command", required=True)
-    cj.add_argument("--slug", default="")
-    cj.add_argument("--args", default="")
+    cj.add_argument("--slug", nargs="?", const="", default="")
+    cj.add_argument("--args", nargs="?", const="", default="")
     cj.add_argument("--job-id", type=int, default=0)
     _add_dry(cj)
 

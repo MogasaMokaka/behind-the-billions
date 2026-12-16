@@ -39,6 +39,16 @@ jobs:
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
         run: python -m btb channel post --count 1
 
+      - name: Check Google Drive OAuth token health (Day-6 reminder / expiry alert)
+        if: always()
+        env:
+          CLOUD_WORKER_URL: ${{ secrets.CLOUD_WORKER_URL }}
+          PC_WORKER_KEY: ${{ secrets.PC_WORKER_KEY }}
+        run: |
+          if [ -n "$CLOUD_WORKER_URL" ] && [ -n "$PC_WORKER_KEY" ]; then
+            curl -fsS -X POST "${CLOUD_WORKER_URL%/}/pc/check-oauth" -H "X-PC-Key: $PC_WORKER_KEY" || true
+          fi
+
       - name: Commit updated facts_bank.json (rebase + retry once)
         run: |
           git config user.name "btb-channel-bot"

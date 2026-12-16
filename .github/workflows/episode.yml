@@ -82,10 +82,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python -m btb cloud-job \
-            --command "$BTB_CMD" \
-            --slug "$BTB_SLUG" \
-            --args "$BTB_ARGS" \
-            --job-id "$BTB_JOB_ID"
+            --command="$BTB_CMD" \
+            --slug="$BTB_SLUG" \
+            --args="$BTB_ARGS" \
+            --job-id="$BTB_JOB_ID"
 
       - name: Commit small text outputs ([skip ci])
         run: |
