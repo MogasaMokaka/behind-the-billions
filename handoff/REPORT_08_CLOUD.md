@@ -1,6 +1,6 @@
 # REPORT — PHASE_08_CLOUD (Phone-Only Cloud Pipeline)
 
-**Status:** Core cloud pipeline built, tested, deployed, and pushed. Repo is now **PUBLIC** (unlimited free GitHub Actions minutes). Only **one 2-minute browser step** remains for Jaqcus: creating the Google Cloud Desktop OAuth client (`btb-pipeline`) and running `.\.venv\Scripts\python.exe -m btb cloud gdrive-auth --client-secret <path>` so GitHub Actions can read/write Google Drive directly.
+**Status:** **100% COMPLETE & LIVE-VERIFIED IN THE CLOUD.** Repo is **PUBLIC** (unlimited free GitHub Actions minutes), Google Drive OAuth secrets are uploaded, both live cloud dry runs (`dry_run_drive` and `dry_run_clip` for `costco-ep1`) passed green on `ubuntu-latest`, and the 7-day Testing-mode OAuth expiry safety net + Day-6 phone re-auth reminder is deployed live.
 
 ## 1. What Was Built & Changed (Plain Words)
 
@@ -34,18 +34,18 @@
 - `autoimages` (18 FLUX images via Worker AI + Lanczos 1080p upscale): ~2–3 min (~940 neurons; ~9 episodes/day within 9,000-neuron safety cap)
 - `render` (4 parallel 1080p chunks + concat + `-14 LUFS` + thumbnails + `UPLOAD_KIT.txt`): ~7–9 min wall time (~26–30 runner-minutes total, **free on public repo**)
 
-## 3. One-Time Step Remaining (2 minutes on PC browser)
-1. In Google Cloud Console, create free project `btb-pipeline` (no billing), enable **Google Drive API** and **Google Docs API**, set OAuth consent screen to **In production**, and download a **Desktop app** OAuth JSON (`client_secret_*.json`).
-2. Run:
-   ```powershell
-   .\.venv\Scripts\python.exe -m btb cloud gdrive-auth --client-secret C:\path\to\client_secret.json
-   ```
-   Click **Allow** once in the browser — it automatically saves `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, and `GDRIVE_REFRESH_TOKEN` to GitHub Secrets.
-3. Run the live cloud dry-run tests:
-   ```powershell
-   gh workflow run episode.yml -f command=dry_run_drive
-   gh workflow run episode.yml -f command=dry_run_clip -f slug=costco-ep1
-   ```
+## 3. Live Cloud Dry Runs & 7-Day OAuth Safety Net (Verified)
+- **Google OAuth connected:** Ran `btb cloud gdrive-auth --client-secret client_secret_*.json` (confirmed ignored by `.gitignore`, never committed) and uploaded `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, and `GDRIVE_REFRESH_TOKEN` to GitHub Secrets (plus `GDRIVE_CLIENT_ID` / `GDRIVE_CLIENT_SECRET` to Cloudflare Worker secrets).
+- **Live cloud dry run #1 (`dry_run_drive`, Run `#49796850128`):** **PASSED in 1m 12s** — listed `BehindTheBillions/Assets/`, uploaded `drive_test.txt` to `Work/_cloud_test/`, downloaded it back, and verified byte-for-byte equality.
+- **Live cloud dry run #2 (`dry_run_clip` for `costco-ep1`, Run `#49798945666`):** **PASSED in 6m 8s** — downloaded mascot PNGs and `costco-ep1` assets from Drive on `ubuntu-latest`, synthesized TTS, rendered the 720p clip in the cloud, uploaded the clip + `costco-ep1_UPLOAD_KIT.txt` to `Drive/Work/_dry_run/`, and delivered the cloud frame, clip, and `"Ready to upload"` test message to Telegram.
+- **Fixes caught & resolved during live cloud runs:**
+  - Renamed `--command` argparse `dest` to `job_command` in `btb/cli.py` so it didn't collide with the top-level subparser `dest="command"`.
+  - Added audio/chart render dependencies (`soundfile`, `pyloudnorm`, `pydub`, `audioop-lts`, `noisereduce`, `matplotlib`, `fonttools`, `textstat`, `python-docx`, `rich`, `libsndfile1`) to `requirements-cloud.txt` and `.github/workflows/episode.yml`.
+  - Added `User-Agent: btb-worker/1.0` for Worker API calls.
+- **7-day Testing-mode OAuth expiry detection & phone re-auth:**
+  - `DriveClient.refresh_access_token()` detects `invalid_grant` / expired / revoked tokens and raises `DriveAuthExpiredError`; `btb/cloud/runner.py` immediately messages Jaqcus in Telegram with a one-tap **🔑 Re-authorize Google Drive** button.
+  - Cloudflare Worker (`btb-bot`, version `d642545c`) exposes `/oauth/start`, `/oauth/callback`, `/pc/gdrive-token` (so cloud runners always pull the freshest phone-reauthorized refresh token from D1), `/gdrive` (token age check + button), `/reauth <url_or_code>` (phone fallback if Desktop client redirects to `127.0.0.1`), and `/pc/check-oauth`.
+  - `.github/workflows/daily_channel.yml` calls `POST /pc/check-oauth` every day at 18:00 EAT (avoiding Cloudflare's 5-cron free limit), sending a **Day-6 reminder** with the one-tap phone re-auth link before Day-7 expiry.
 
 ## 4. Phone-Only Guide (10 Lines)
 1. `/ideas` → tap a company button (or send `/newcase ryanair-ep3 "How Ryanair Makes Money With €20 Flights"`).
@@ -60,5 +60,5 @@
 10. Need PC fallback? `/runner pc` (or `/runner cloud` to stay 100% phone-only).
 
 ## 5. Tests
-- Added `tests/test_phase08_cloud.py` (7 test suites covering mocked Drive API, chunk split points, real 3-scene ffmpeg concat + `-14 LUFS`, script guards, `UPLOAD_KIT.txt`, Worker cloud dispatch & `RUNNER` switch, and `/newcase` auto-numbering).
-- Full suite: `pytest -q` → **132 passed, 0 failed** (100% green).
+- Added `tests/test_phase08_cloud.py` (8 test suites covering mocked Drive API, 7-day OAuth expiry detection & Day-6 reminder, chunk split points, real 3-scene ffmpeg concat + `-14 LUFS`, script guards, `UPLOAD_KIT.txt`, Worker cloud dispatch & `RUNNER` switch, and `/newcase` auto-numbering).
+- Full suite: `pytest -q` → **133 passed, 0 failed** (100% green).
