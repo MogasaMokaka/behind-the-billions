@@ -131,12 +131,128 @@ def export_channel_brand_assets(out_dir: Path | None = None) -> dict[str, Path]:
 
     banner.save(bn_path, format="PNG")
     ensure_bug_head()
+    v2 = export_brand_kit_v2(dest_dir, head=head, cut=cut)
     return {
         "avatar_800": av_path,
         "banner_2560x1440": bn_path,
         "telegram_avatar_640": tg_path,
         "watermark_150": wm_path,
         "bug_head": BUG_HEAD_PATH,
+        **v2,
+    }
+
+
+def _circle_safe_avatar(head: Image.Image, size: int) -> Image.Image:
+    """Place Buck head fully inside central 80% circle on navy background (no white ring touching edge)."""
+    img = Image.new("RGB", (size, size), C.rgb("navy"))
+    inner = int(round(size * 0.72))
+    scale = min(inner / max(1, head.width), inner / max(1, head.height))
+    hw, hh = max(1, int(round(head.width * scale))), max(1, int(round(head.height * scale)))
+    h_res = head.resize((hw, hh), Image.LANCZOS)
+    img.paste(h_res, ((size - hw) // 2, (size - hh) // 2), h_res)
+    return img
+
+
+def export_brand_kit_v2(
+    out_dir: Path | None = None,
+    *,
+    head: Image.Image | None = None,
+    cut: Image.Image | None = None,
+) -> dict[str, Path]:
+    """Export Brand kit v2 (6 files) into `out/brand/` (keeps v1 files untouched)."""
+    dest_dir = out_dir or (C.ROOT / "out" / "brand")
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    if cut is None or head is None:
+        src = C.MASCOT_DIR / "pose_smug.png"
+        if not src.is_file():
+            src = C.MASCOT_DIR / "pose_neutral.png"
+        cut, _ = cutout(src, C.ROOT / "data" / "cutouts")
+        head = _head_crop(cut)
+
+    # 1. youtube_banner_2560x1440.png
+    yt_bn = dest_dir / "youtube_banner_2560x1440.png"
+    BW, BH = 2560, 1440
+    banner = navy_background(BW, BH)
+    d = ImageDraw.Draw(banner)
+    sx1, sy1, sx2, sy2 = (BW - 1546) // 2, (BH - 423) // 2, (BW + 1546) // 2, (BH + 423) // 2
+
+    # Decorative faint chart & magnifier doodles on left outside safe zone (desktop/TV)
+    faint = (28, 58, 102)
+    bars_x = 110
+    for idx, bh in enumerate((90, 145, 210, 290)):
+        bx = bars_x + idx * 72
+        d.rounded_rectangle([bx, sy2 - bh, bx + 48, sy2], radius=8, outline=faint, width=4)
+    d.ellipse([130, sy1 - 240, 310, sy1 - 60], outline=faint, width=8)
+    d.line([285, sy1 - 85, 375, sy1 + 5], fill=faint, width=12)
+
+    # Decorative larger Buck (pose_investigating) on right outside safe zone (desktop/TV)
+    inv_src = C.MASCOT_DIR / "pose_investigating.png"
+    if inv_src.is_file():
+        inv_cut, _ = cutout(inv_src, C.ROOT / "data" / "cutouts")
+        ih = 560
+        iw = int(inv_cut.width * ih / max(1, inv_cut.height))
+        inv_res = inv_cut.resize((iw, ih), Image.LANCZOS)
+        banner.paste(inv_res, (sx2 + 40, sy2 - ih + 120), inv_res)
+
+    # Safe area card (1546x423)
+    d.rounded_rectangle([sx1 + 12, sy1 + 12, sx2 - 12, sy2 - 12], radius=28,
+                        fill=C.rgb("navy_light"), outline=C.rgb("gold"), width=6)
+    dh = 350
+    dw = int(cut.width * dh / max(1, cut.height))
+    det = cut.resize((dw, dh), Image.LANCZOS)
+    banner.paste(det, (sx1 + 56, sy2 - 16 - dh), det)
+
+    tx = sx1 + 56 + dw + 46
+    t_img = render_text("BEHIND THE BILLIONS", font("title", 84), C.rgb("white"), stroke=6, stroke_fill=(0, 0, 0))
+    banner.paste(t_img, (tx, sy1 + 66), t_img)
+    sub_img = render_text("How companies really make money", font("title_bold", 46), C.rgb("gold"), stroke=3, stroke_fill=(0, 0, 0))
+    banner.paste(sub_img, (tx, sy1 + 186), sub_img)
+    wk_img = render_text("New case every week", font("label_semibold", 36), (225, 234, 246))
+    banner.paste(wk_img, (tx, sy1 + 276), wk_img)
+    banner.save(yt_bn, format="PNG")
+
+    # 2. youtube_profile_800.png (circle-safe: face fully inside central 80%, no white ring touching edge)
+    yt_prof = dest_dir / "youtube_profile_800.png"
+    _circle_safe_avatar(head, 800).save(yt_prof, format="PNG")
+
+    # 3. youtube_watermark_150.png (transparent PNG, Buck head)
+    yt_wm = dest_dir / "youtube_watermark_150.png"
+    wm = Image.new("RGBA", (150, 150), (0, 0, 0, 0))
+    ws = min(136 / max(1, head.width), 136 / max(1, head.height))
+    wh_res = head.resize((max(1, int(head.width * ws)), max(1, int(head.height * ws))), Image.LANCZOS)
+    wm.alpha_composite(wh_res, ((150 - wh_res.width) // 2, (150 - wh_res.height) // 2))
+    wm.save(yt_wm, format="PNG")
+
+    # 4 & 5. telegram_channel_640.png & telegram_bot_512.png
+    tg_ch = dest_dir / "telegram_channel_640.png"
+    _circle_safe_avatar(head, 640).save(tg_ch, format="PNG")
+    tg_bot = dest_dir / "telegram_bot_512.png"
+    _circle_safe_avatar(head, 512).save(tg_bot, format="PNG")
+
+    # 6. thumbnail_template_1280x720.png (empty layout guide: text, Buck, object, logo corner)
+    tt_path = dest_dir / "thumbnail_template_1280x720.png"
+    tt = navy_background(1280, 720)
+    td = ImageDraw.Draw(tt)
+    zones = [
+        ([40, 40, 760, 230], C.rgb("gold"), "TEXT ZONE (2-4 words, top-left)"),
+        ([780, 40, 1240, 680], (34, 197, 94), "BUCK ZONE (right)"),
+        ([40, 260, 560, 680], (255, 255, 255), "OBJECT ZONE (bottom-left)"),
+        ([580, 520, 760, 680], (239, 68, 68), "LOGO CORNER"),
+    ]
+    zf = font("label_semibold", 24)
+    for box, col, lbl in zones:
+        td.rounded_rectangle(box, radius=18, outline=col, width=4)
+        l_img = render_text(lbl, zf, col)
+        tt.paste(l_img, (box[0] + 18, box[1] + 18), l_img)
+    tt.save(tt_path, format="PNG")
+
+    return {
+        "youtube_banner_2560x1440": yt_bn,
+        "youtube_profile_800": yt_prof,
+        "youtube_watermark_150": yt_wm,
+        "telegram_channel_640": tg_ch,
+        "telegram_bot_512": tg_bot,
+        "thumbnail_template_1280x720": tt_path,
     }
 
 
@@ -183,7 +299,19 @@ def _rubber_stamp(label: str, target_w: int, s: float, angle: float = -8.0) -> I
 
 
 def _next_case_title(proj) -> str:
-    """Pick actual next topic title from packaging.json, buffer, or data/topics.json."""
+    """Pick actual next topic title from config/next_case.yaml, packaging.json, or unused data/topics.json.
+    NEVER uses project folder names or test projects."""
+    # 1. config/next_case.yaml (primary explicit override)
+    nc_p = C.CONFIG_DIR / "next_case.yaml"
+    if nc_p.is_file():
+        try:
+            import yaml
+            nc = yaml.safe_load(nc_p.read_text(encoding="utf-8")) or {}
+            if nc.get("title"):
+                return str(nc["title"]).strip()
+        except Exception:
+            pass
+    # 2. packaging.json explicit next_case
     pkg_p = proj.dir / "packaging.json"
     if pkg_p.is_file():
         try:
@@ -192,20 +320,14 @@ def _next_case_title(proj) -> str:
                 return str(pkg["next_case"]).strip()
         except Exception:
             pass
-    # Check buffer for another ready project
-    try:
-        for item in TR.get_buffer():
-            if item.get("slug") and item["slug"] != proj.slug:
-                return item["slug"].replace("-", " ").title()
-    except Exception:
-        pass
-    # Check data/topics.json for next topic title
+    # 3. First unused item in data/topics.json (excluding current slug and test projects)
     tp = C.ROOT / "data" / "topics.json"
     if tp.is_file():
         try:
             td = json.loads(tp.read_text(encoding="utf-8"))
             for t in td.get("topics", []):
-                if t.get("slug") != proj.slug and t.get("title"):
+                tslug = str(t.get("slug") or "")
+                if tslug != proj.slug and t.get("title") and "test" not in tslug.lower() and "pilot" not in tslug.lower():
                     return str(t["title"]).strip()
         except Exception:
             pass
@@ -233,14 +355,20 @@ def draw_case_intro_frame(proj, W: int, H: int, t: float, dur: float = INTRO_DUR
     st_s = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)
     place(frame, st_s, W * 0.67, H * 0.24)
 
-    # Episode title in Montserrat ExtraBold >= 72 px (at 1080p), wrapped to 2 lines
+    # Episode title in Montserrat ExtraBold: auto-shrink font to fit cleanly within 2 lines (never cut words)
     title = str(proj.data.get("title") or proj.slug)
     max_tw = int(W * 0.52)
     tf = font("title", int(round(86 * s)))
     tlines = wrap(title, tf, max_tw)
-    if len(tlines) > 2:
-        tf = font("title", int(round(74 * s)))
-        tlines = wrap(title, tf, max_tw)[:2]
+    for sz in (86, 78, 72, 66, 60, 54, 48):
+        cand_f = font("title", int(round(sz * s)))
+        cand_lines = wrap(title, cand_f, max_tw)
+        if len(cand_lines) <= 2:
+            tf, tlines = cand_f, cand_lines
+            break
+    else:
+        tf = font("title", int(round(46 * s)))
+        tlines = wrap(title, tf, max_tw)
     t_img = render_lines(tlines, tf, C.rgb("white"), stroke=int(round(5 * s)), stroke_fill=(0, 0, 0),
                          shadow=int(round(6 * s)), align="left")
     frame.paste(t_img, (int(W * 0.44), int(H * 0.45)), t_img)

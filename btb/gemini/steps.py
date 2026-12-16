@@ -486,6 +486,10 @@ def run_scenes(slug: str, dry_run: bool = False, root: Path | None = None,
     data, _ = cli.generate_json(prompt, step="scenes", validator=_val)
     data = _normalize_scenes_payload(data, slug, script_doc, facts)
     errs = S.validate(data)
+    from .. import onscreen as ON
+    on_warns = ON.sanitize_scenes_onscreen(data.get("scenes", []))
+    if on_warns:
+        data["onscreen_warnings"] = on_warns
     if errs:
         raise S.SceneValidationError(errs)
     if not isinstance(data.get("episode"), int) or data["episode"] <= 0:

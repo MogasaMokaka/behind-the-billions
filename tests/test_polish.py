@@ -65,11 +65,14 @@ def test_step1_dry_run_make_preserves_new_fields_and_recent_styles(tmp_path: Pat
     assert "Hello world!" == cleaned
 
 
-def test_step2_tts_gate_blocks_final_and_allows_preview_or_override(tmp_path: Path):
+def test_step2_tts_gate_blocks_final_and_allows_preview_or_override(tmp_path: Path, monkeypatch):
     import pytest
+    from btb import config as C
     from btb import gates as GATES
     from btb import scenes as S
     from btb.render import pipeline as PIPE
+
+    monkeypatch.setattr(C, "voice_mode", lambda: "human")
 
     GSTEPS.run_make("gate-tts", "How Spotify makes money", dry_run=True, root=tmp_path)
     proj = S.load_project("gate-tts", root=tmp_path)

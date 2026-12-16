@@ -43,19 +43,43 @@ def navy_background(w: int, h: int) -> Image.Image:
 
 
 def placeholder_card(w: int, h: int, label: str, description: str = "") -> Image.Image:
-    """Preview-only branded navy pattern + small subtle 'IMGxx missing' tag (never a flat grey box)."""
+    """Preview-only review frame: dashed rounded border filling the image area with large visual description + IMGxx."""
     img = navy_background(w, h)
     d = ImageDraw.Draw(img)
     s = min(w, h) / 1080.0
-    tag_txt = f"{label or 'IMG'} missing"
-    tf = font("label_semibold", max(18, int(28 * s)))
-    ti = render_lines([tag_txt], tf, C.rgb("gold"))
-    pad_x, pad_y = int(18 * s), int(10 * s)
-    bw, bh = ti.width + pad_x * 2, ti.height + pad_y * 2
-    bx, by = int(32 * s), int(32 * s)
-    d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=int(12 * s),
-                        fill=C.rgb("navy_light"), outline=C.rgb("gold"), width=max(2, int(3 * s)))
+
+    # Dashed rounded frame filling the image area (keeps bottom 16% clear for captions)
+    m_x, m_top, m_bot = int(w * 0.08), int(h * 0.10), int(h * 0.80)
+    box = [m_x, m_top, w - m_x, m_bot]
+    d.rounded_rectangle(box, radius=int(24 * s), fill=C.rgb("navy_light"))
+
+    dash, gap = max(12, int(24 * s)), max(8, int(14 * s))
+    col_gold = C.rgb("gold")
+    bw = max(3, int(5 * s))
+    for x in range(m_x + int(20 * s), w - m_x - int(20 * s), dash + gap):
+        d.line([(x, m_top), (min(x + dash, w - m_x - int(20 * s)), m_top)], fill=col_gold, width=bw)
+        d.line([(x, m_bot), (min(x + dash, w - m_x - int(20 * s)), m_bot)], fill=col_gold, width=bw)
+    for y in range(m_top + int(20 * s), m_bot - int(20 * s), dash + gap):
+        d.line([(m_x, y), (m_x, min(y + dash, m_bot - int(20 * s)))], fill=col_gold, width=bw)
+        d.line([(w - m_x, y), (w - m_x, min(y + dash, m_bot - int(20 * s)))], fill=col_gold, width=bw)
+
+    tag_txt = (label or "IMG").upper()
+    tf = font("title", max(22, int(38 * s)))
+    ti = render_lines([tag_txt], tf, C.rgb("navy"))
+    pad_x, pad_y = int(20 * s), int(10 * s)
+    bx, by = m_x + int(28 * s), m_top + int(24 * s)
+    d.rounded_rectangle([bx, by, bx + ti.width + pad_x * 2, by + ti.height + pad_y * 2],
+                        radius=int(12 * s), fill=col_gold)
     img.paste(ti, (bx + pad_x, by + pad_y), ti)
+
+    desc = (description or f"Scene illustration: {tag_txt}").strip()
+    df = font("title_bold", max(24, int(44 * s)))
+    max_dw = int((w - 2 * m_x) * 0.86)
+    dlines = wrap(desc, df, max_dw)[:5]
+    di = render_lines(dlines, df, C.rgb("white"), stroke=max(2, int(3 * s)), stroke_fill=(0, 0, 0), align="center")
+    dx = (w - di.width) // 2
+    dy = max(by + ti.height + pad_y * 2 + int(20 * s), m_top + ((m_bot - m_top) - di.height) // 2 + int(16 * s))
+    img.paste(di, (dx, dy), di)
     return img
 
 

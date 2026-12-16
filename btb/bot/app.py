@@ -468,6 +468,19 @@ class BotController:
             self._spawn("topics", self._send_topics(chat_id, context.bot), chat_id, context.bot)
             return
 
+        if data.startswith("voice_pick:"):
+            vname = data.split(":", 1)[1].strip()
+            import yaml
+            bp = C.CONFIG_DIR / "brand.yaml"
+            bdata = yaml.safe_load(bp.read_text(encoding="utf-8")) or {}
+            vcfg = bdata.get("voice") or {}
+            vcfg["name"] = vname
+            bdata["voice"] = vcfg
+            bp.write_text(yaml.safe_dump(bdata, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            C.brand.cache_clear()
+            await q.edit_message_text(f"🎙️ Saved Buck's voice: {vname} ✅")
+            return
+
         if data.startswith("topic:"):
             idx = int(data.split(":")[1])
             if idx >= len(self._topics_cache):
@@ -734,11 +747,22 @@ class BotController:
                 reply += "\nTip: send images as Files (uncompressed) for sharpest quality."
             if missing:
                 reply += f"\nStill missing: {', '.join(missing)} (or /skipimages)."
+            elif C.voice_mode() == "ai":
+                reply += "\nAll images received! Using AI narrator voice (Buck's voice) — rendering video..."
             else:
                 reply += "\nAll images received! Moving to voice recording..."
             await msg.reply_text(reply)
             if not missing:
-                await self._send_voice_prompts(update.effective_chat.id, context.bot, slug)
+                if C.voice_mode() == "ai":
+                    ST.mark_stage(slug, "voice_ready", root=self.root)
+                    self._spawn(
+                        f"render:{slug}",
+                        self._run_render_step(update.effective_chat.id, context.bot, slug),
+                        update.effective_chat.id,
+                        context.bot,
+                    )
+                else:
+                    await self._send_voice_prompts(update.effective_chat.id, context.bot, slug)
             return
 
         if is_aud:
@@ -802,40 +826,13 @@ class BotController:
             for chunk in H.chunk_text(txt):
                 await bot.send_message(chat_id=chat_id, text=chunk)
 
-        # Prefer Claude's FACT_CHECK.md table when present; else send raw facts.json list
-        from .. import script_import as SI
-        fc_rows = SI.parse_fact_check_md(pdir)
+        # Step 0b: Claude handles fact-checking; report count instead of sending per-fact buttons to Jaqcus
         facts_path = pdir / "facts.json"
-        facts_by_id: dict[str, dict] = {}
         if facts_path.is_file():
             raw_f = json.loads(facts_path.read_text(encoding="utf-8"))
             flist = raw_f if isinstance(raw_f, list) else raw_f.get("facts", [])
-            facts_by_id = {str(f.get("id", "")).upper(): f for f in flist if isinstance(f, dict) and f.get("id")}
-
-        if fc_rows:
-            for row in fc_rows:
-                fids = row["fact_ids"]
-                primary_fid = fids[0]
-                fobj = facts_by_id.get(primary_fid, {})
-                url = f"\n{fobj['source_url']}" if fobj.get("source_url") else ""
-                note = f"\nNote: {row['note']}" if row.get("note") else ""
-                ftxt = f"{', '.join(fids)}: {row['spoken']}{note}{url}"
-                kb = InlineKeyboardMarkup([[
-                    InlineKeyboardButton("✅ Verified", callback_data=f"fact_ok:{slug}:{primary_fid}"),
-                    InlineKeyboardButton("✏️ Needs fix", callback_data=f"fact_fix:{slug}:{primary_fid}"),
-                ]])
-                await bot.send_message(chat_id=chat_id, text=ftxt, reply_markup=kb)
-        elif facts_path.is_file():
-            for f in facts_by_id.values():
-                fid = f.get("id", "F?")
-                val = f"{f.get('value')} {f.get('unit', '')}".strip()
-                url = f"\n{f['source_url']}" if f.get("source_url") else ""
-                ftxt = f"Fact {fid}: {f.get('claim')} = {val} ({f.get('year', '')})\nSource: {f.get('source', '')}{url}"
-                kb = InlineKeyboardMarkup([[
-                    InlineKeyboardButton("✅ Verified", callback_data=f"fact_ok:{slug}:{fid}"),
-                    InlineKeyboardButton("✏️ Needs fix", callback_data=f"fact_fix:{slug}:{fid}"),
-                ]])
-                await bot.send_message(chat_id=chat_id, text=ftxt, reply_markup=kb)
+            n_checked = sum(1 for f in flist if isinstance(f, dict) and f.get("verified") is True)
+            await bot.send_message(chat_id=chat_id, text=f"Facts checked by Claude ✅ ({n_checked})")
 
         kb_done = InlineKeyboardMarkup([[
             InlineKeyboardButton("✅ Approve script", callback_data=f"script_ok:{slug}"),

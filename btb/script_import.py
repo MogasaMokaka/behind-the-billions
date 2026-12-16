@@ -156,6 +156,50 @@ def parse_fact_check_md(pdir: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def apply_claude_fact_approvals(pdir: Path) -> list[str]:
+    """Parse `Approved:` line in `FACT_CHECK.md` (supports ranges like F045-F054) and mark verified_by='claude'.
+    Never auto-verifies weak_source or unconfirmed facts."""
+    import time
+    fc_path = pdir / "FACT_CHECK.md"
+    fp = pdir / "facts.json"
+    if not fc_path.is_file() or not fp.is_file():
+        return []
+    text = fc_path.read_text(encoding="utf-8")
+    approved_ids: set[str] = set()
+    for line in text.splitlines():
+        m = re.match(r"^\s*(?:\*\*)?Approved\s*:(?:\*\*)?\s*(.+)$", line, flags=re.IGNORECASE)
+        if not m:
+            continue
+        rhs = m.group(1)
+        # Expand ranges like F045-F054 or F045–F054
+        for rm in re.finditer(r"\bF(\d{2,4})\s*[-–—]\s*F?(\d{2,4})\b", rhs, flags=re.IGNORECASE):
+            a, b = int(rm.group(1)), int(rm.group(2))
+            for n in range(min(a, b), max(a, b) + 1):
+                approved_ids.add(f"F{n:03d}")
+        for fm in re.finditer(r"\bF(\d{2,4})\b", rhs, flags=re.IGNORECASE):
+            approved_ids.add(f"F{int(fm.group(1)):03d}")
+    if not approved_ids:
+        return []
+    raw = json.loads(fp.read_text(encoding="utf-8"))
+    facts = raw if isinstance(raw, list) else raw.get("facts", [])
+    ts = time.strftime("%Y-%m-%d")
+    applied: list[str] = []
+    for f in facts:
+        if not isinstance(f, dict):
+            continue
+        fid = str(f.get("id", "")).strip().upper()
+        if fid not in approved_ids:
+            continue
+        if f.get("weak_source") is True or str(f.get("status", "")).lower() == "unconfirmed":
+            continue
+        f["verified"] = True
+        f["verified_by"] = "claude"
+        f["verified_at"] = ts
+        applied.append(fid)
+    fp.write_text(json.dumps(raw, indent=2, ensure_ascii=False), encoding="utf-8")
+    return applied
+
+
 def import_claude_script(
     slug: str,
     *,
@@ -202,6 +246,7 @@ def import_claude_script(
     (pdir / "script.json").write_text(json.dumps(script_doc, indent=2, ensure_ascii=False), encoding="utf-8")
     GSTEPS._write_script_md(pdir, script_doc["title"], sections, report)
     rec_path = write_record_me(pdir, script_doc["title"], sections)
+    claude_verified = apply_claude_fact_approvals(pdir)
 
     chain_res: dict[str, Any] = {}
     if run_chain:
@@ -223,6 +268,7 @@ def import_claude_script(
         "flesch": report["overall_flesch"],
         "flagged_count": report["flagged_count"],
         "rounding_issues": rounding,
+        "claude_verified_facts": claude_verified,
         "record_me": str(rec_path),
         **chain_res,
     }

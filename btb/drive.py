@@ -108,12 +108,41 @@ def _match_image_name(fname: str, expected_scene: list[str], expected_thumb: lis
     return None, ""
 
 
+def _build_inbox_contact_sheet(mappings: list[tuple[str, Path]], out_path: Path) -> Path | None:
+    """Render a labeled contact sheet (`IMG01 = orig.png`) so Jaqcus can confirm/swap in Telegram."""
+    if not mappings:
+        return None
+    from PIL import Image, ImageDraw
+    cols = min(3, len(mappings))
+    rows = (len(mappings) + cols - 1) // cols
+    tw, th, label_h = 360, 202, 34
+    sheet = Image.new("RGB", (cols * tw, rows * (th + label_h)), (11, 31, 58))
+    d = ImageDraw.Draw(sheet)
+    for idx, (label, path) in enumerate(mappings):
+        r, c = divmod(idx, cols)
+        x0, y0 = c * tw, r * (th + label_h)
+        try:
+            with Image.open(path) as im:
+                thumb = im.convert("RGB").resize((tw - 8, th - 8), Image.LANCZOS)
+                sheet.paste(thumb, (x0 + 4, y0 + 4))
+        except Exception:
+            d.rectangle([x0 + 4, y0 + 4, x0 + tw - 4, y0 + th - 4], fill=(22, 51, 92))
+        d.rectangle([x0, y0 + th, x0 + tw, y0 + th + label_h], fill=(11, 31, 58))
+        d.text((x0 + 8, y0 + th + 8), label[:46], fill=(245, 183, 0))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_path, format="JPEG", quality=88)
+    return out_path
+
+
 def pull_inbox_images(
     slug: str,
     root: Path | None = None,
     backup_dir: Path | str | None = None,
+    map_by_order: bool = True,
 ) -> dict[str, Any]:
-    """Copy matching images from `<Drive>/Inbox/<slug>/` into `projects/<slug>/images/` (or `thumbs_src/`)."""
+    """Copy images from `<Drive>/Inbox/<slug>/` into `projects/<slug>/images/` (or `thumbs_src/`).
+    Matches by IMGxx / thumb_* filename first; remaining files map by creation/mtime order (oldest = next IMGxx,
+    then THUMB_OBJ_A.. / THUMB_BG_A..) when `map_by_order=True`. Builds a contact sheet for confirmation."""
     broot = resolve_backup_root(backup_dir)
     if broot is None:
         return {
@@ -122,6 +151,7 @@ def pull_inbox_images(
             "copied": [],
             "unmatched": [],
             "missing": [],
+            "contact_sheet": None,
             "message": "BACKUP_DIR / Google Drive not configured.",
         }
 
@@ -136,20 +166,53 @@ def pull_inbox_images(
     exp_scene, exp_thumb = _expected_project_images(pdir)
     copied: list[str] = []
     unmatched: list[str] = []
+    mappings: list[tuple[str, Path]] = []
+    used_targets: set[tuple[str, str]] = set()
+    leftover_files: list[Path] = []
 
-    for f in sorted(inbox_dir.iterdir()):
-        if not f.is_file() or f.suffix.lower() not in IMAGE_EXTS:
-            continue
+    inbox_files = sorted(
+        [f for f in inbox_dir.iterdir() if f.is_file() and f.suffix.lower() in IMAGE_EXTS],
+        key=lambda p: (p.stat().st_ctime, p.stat().st_mtime, p.name.lower()),
+    )
+
+    # Pass 1: exact / pattern filename matches
+    for f in inbox_files:
         target_name, subdir = _match_image_name(f.name, exp_scene, exp_thumb)
         if not target_name:
-            unmatched.append(f.name)
+            leftover_files.append(f)
             continue
         dest_dir = pdir / subdir
         dest_dir.mkdir(parents=True, exist_ok=True)
         dest = dest_dir / target_name
         shutil.copy2(f, dest)
+        used_targets.add((subdir, target_name.lower()))
         copied.append(f"{subdir}/{target_name}")
+        mappings.append((f"{target_name} = {f.name}", dest))
 
+    # Pass 2: map remaining random-named Gemini downloads by oldest-first order
+    if leftover_files and map_by_order:
+        remaining_slots: list[tuple[str, str]] = []
+        for e in exp_scene:
+            if ("images", e.lower()) not in used_targets:
+                remaining_slots.append(("images", e))
+        for e in exp_thumb:
+            if ("thumbs_src", e.lower()) not in used_targets:
+                remaining_slots.append(("thumbs_src", e))
+        for f in leftover_files:
+            if remaining_slots:
+                subdir, target_name = remaining_slots.pop(0)
+                dest_dir = pdir / subdir
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                dest = dest_dir / target_name
+                shutil.copy2(f, dest)
+                copied.append(f"{subdir}/{target_name}")
+                mappings.append((f"{target_name} = {f.name}", dest))
+            else:
+                unmatched.append(f.name)
+    else:
+        unmatched.extend(f.name for f in leftover_files)
+
+    sheet_path = _build_inbox_contact_sheet(mappings, pdir / "build" / "inbox_confirm.jpg")
     have_scene = {p.name.lower() for p in (pdir / "images").glob("*")} if (pdir / "images").is_dir() else set()
     missing = [e for e in exp_scene if e.lower() not in have_scene]
     return {
@@ -159,5 +222,7 @@ def pull_inbox_images(
         "copied": copied,
         "unmatched": unmatched,
         "missing": missing,
+        "mappings": [m[0] for m in mappings],
+        "contact_sheet": str(sheet_path) if sheet_path else None,
         "message": f"Pulled {len(copied)} image(s) from {inbox_dir}; {len(unmatched)} unmatched; {len(missing)} still missing.",
     }

@@ -255,26 +255,32 @@ class ChartScene(SceneRenderer):
 
 class BigNumberScene(SceneRenderer):
     def setup(self):
+        from .. import onscreen as ON
         sw, sh = (self._stage_w, self._stage_h) if self.vertical else (self.W, self.H)
         self.sw, self.sh = sw, sh
         n = self.sc["number"]
-        self.value = float(n["value"])
-        self.dec = int(n.get("decimals", 0 if self.value.is_integer() else 1))
+        self.display_text = str(n.get("display") or "").strip()
+        self.value = float(n.get("value", 0) or 0)
         pre, suf = unit_affixes(str(n.get("unit", "")))
-        self.prefix = n.get("prefix", pre)
-        self.suffix = n.get("suffix", suf)
+        self.prefix, self.suffix = ON.sanitize_unit_affixes(n.get("prefix", pre), n.get("suffix", suf))
+        keep_cents = (self.prefix == "$" and self.suffix == "" and 0 < abs(self.value) < 10.0 and abs(self.value - round(self.value)) > 1e-6)
+        default_dec = 2 if keep_cents else (0 if float(self.value).is_integer() else 1)
+        self.dec = int(n.get("decimals", default_dec))
+        if keep_cents:
+            self.dec = 2
         self.colour = C.rgb(n.get("color", "gold"))
         self.count_s = 0.55 if self.vertical else min(1.15, max(0.6, self.dur * 0.35))
-        final = fmt_number(self.value, self.dec, self.prefix, self.suffix)
+        final = self.display_text or fmt_number(self.value, self.dec, self.prefix, self.suffix)
         # In vertical Shorts, big number >= 160 px tall at 1080p
-        max_big = int(240 * self.s if self.vertical else 260 * self.s)
+        max_big = int(240 * self.s if self.vertical else 250 * self.s)
         min_big = int(160 * self.s) if self.vertical else 48
-        self.big = fit_font(final, "title", int(sw * 0.90), max_big, min_big)
+        self.big = fit_font(final, "title", int(sw * 0.88), max_big, min_big)
         self.final_w = text_size(final, self.big, int(7 * self.s))[0]
-        lab = n.get("label") or self.sc.get("text") or ""
+        raw_lab = n.get("label") or self.sc.get("text") or ""
+        lab, _ = ON.clean_onscreen_text(raw_lab, max_words=8)
         self.label_img = None
         if lab:
-            f = font("title_bold", int(46 * self.s if self.vertical else 56 * self.s))
+            f = font("title_bold", int(46 * self.s if self.vertical else 54 * self.s))
             self.label_img = render_lines(wrap(lab, f, int(sw * 0.84)), f, C.rgb("white"),
                                           stroke=int(3 * self.s), stroke_fill=(0, 0, 0))
         self.bg = navy_background(sw, sh)
@@ -287,7 +293,7 @@ class BigNumberScene(SceneRenderer):
         stage = self.bg.copy()
         s = self.s
         p = 1.0 if self.sc.get("instant_final") else E.ease_out_cubic(max(0.18 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
-        txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
+        txt = self.display_text if self.display_text else fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(7 * s), stroke_fill=(0, 0, 0), shadow=int(9 * s))
         cy = self.sh * 0.38
         m = self.motion if self.motion in ("pop", "bounce", "slide_in_left", "slide_in_right", "slide_in_up", "shake") else "pop"

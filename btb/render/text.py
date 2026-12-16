@@ -81,5 +81,12 @@ def render_lines(lines: list[str], f: ImageFont.FreeTypeFont, fill, stroke: int 
 
 
 def fmt_number(v: float, decimals: int = 0, prefix: str = "", suffix: str = "") -> str:
-    s = f"{v:,.{decimals}f}"
-    return f"{prefix}{s}{suffix}"
+    p = str(prefix or "").strip()
+    suf = str(suffix or "").strip()
+    if "¢" in suf and p == "$":
+        p = ""
+    dec = int(decimals)
+    if p == "$" and suf == "" and 0 < abs(v) < 10.0 and abs(v - round(v)) > 1e-6:
+        dec = 2
+    s = f"{v:,.{dec}f}"
+    return f"{p}{s}{suf}"

@@ -1,79 +1,80 @@
 {
   "slug": "costco-ep1",
-  "format": "long",
   "title": "How Costco Makes Money Selling Cheap Stuff",
+  "format": "long",
+  "episode": 1,
   "sections": [
     {
       "id": "s01",
       "name": "Hook",
-      "script": "Costco sells a hot dog and soda for one dollar fifty. Everyone says it survives on membership fees. That's only half true.",
-      "audio": "audio/s01.m4a"
+      "audio": "audio/s01.m4a",
+      "script": "Costco sells a hot dog and soda for one dollar fifty. Everyone says it survives on membership fees. That's only half true."
     },
     {
       "id": "s02",
       "name": "The case",
-      "script": "Let's investigate. Today we follow the money through the world's most famous warehouse store. Where does it come in? Where does it go? And what is Costco really selling? By the end, you'll see the trick hiding in plain sight. It's not the one most people think.",
-      "audio": "audio/s02.m4a"
+      "audio": "audio/s02.m4a",
+      "script": "Let's investigate. Today we follow the money through the world's most famous warehouse store. Where does it come in? Where does it go? And what is Costco really selling? By the end, you'll see the trick hiding in plain sight. It's not the one most people think."
     },
     {
       "id": "s03",
       "name": "The famous myth",
-      "script": "You've probably heard this one. Costco sells everything at cost. It makes zero profit on the stuff in your cart. All the money comes from the membership card in your wallet. It's a great story. And for a long time, it was almost true. Ten years ago, membership fees made up about seventy percent of Costco's profit from running the business. So the stores mostly broke even, and the card paid the bills. But something changed. Let's open the latest yearly report, for 2026. Costco brought in about three hundred and three billion dollars. That's all the money coming in, from groceries to tires to gas. Membership fees were about five point nine billion of that. A tiny slice of the pile. Now here's the clue. Costco's profit from running the business was about eleven point seven billion dollars. The fees cover only about half of it. So where does the other half come from?",
-      "audio": "audio/s03.m4a"
+      "audio": "audio/s03.m4a",
+      "script": "You've probably heard this one. Costco sells everything at cost. It makes zero profit on the stuff in your cart. All the money comes from the membership card in your wallet. It's a great story. And for a long time, it was almost true. Ten years ago, membership fees made up about seventy percent of Costco's profit from running the business. So the stores mostly broke even, and the card paid the bills. But something changed. Let's open the latest yearly report, for 2026. Costco brought in about three hundred and three billion dollars. That's all the money coming in, from groceries to tires to gas. Membership fees were about five point nine billion of that. A tiny slice of the pile. Now here's the clue. Costco's profit from running the business was about eleven point seven billion dollars. The fees cover only about half of it. So where does the other half come from?"
     },
     {
       "id": "s04",
       "name": "Engine one: the card",
-      "script": "Let's start with the part everyone knows. The card. A basic card in the U.S. costs sixty-five dollars a year. About eighty-four million people pay for one. Here's the magic. That money arrives before you buy a single thing. And Costco spends almost nothing to earn it. No shelves. No trucks. No workers stocking it. It's close to pure profit. And people keep paying. In the U.S. and Canada, about ninety-two out of every hundred members sign up again each year. Most gyms and streaming apps would love numbers like that. Then there's the premium card, called Executive. About forty-two million people have it. They pay more, and they get some money back on what they spend. Those members are the real fans. They made about three out of every four dollars of Costco's sales last year. So the card is engine number one. Steady, predictable, and almost free money.",
-      "audio": "audio/s04.m4a"
+      "audio": "audio/s04.m4a",
+      "script": "Let's start with the part everyone knows. The card. A basic card in the U.S. costs sixty-five dollars a year. About eighty-four million people pay for one. Here's the magic. That money arrives before you buy a single thing. And Costco spends almost nothing to earn it. No shelves. No trucks. No workers stocking it. It's close to pure profit. And people keep paying. In the U.S. and Canada, about ninety-two out of every hundred members sign up again each year. Most gyms and streaming apps would love numbers like that. Then there's the premium card, called Executive. About forty-two million people have it. They pay more, and they get some money back on what they spend. Those members are the real fans. They made about three out of every four dollars of Costco's sales last year. So the card is engine number one. Steady, predictable, and almost free money."
     },
     {
       "id": "s05",
       "name": "Engine two: the stores",
-      "script": "But remember the clue. The card only covers half the profit. The stores must be earning the rest. That sounds impossible, because Costco's prices are so low. Let's measure it. For every one hundred dollars of stuff it sells, Costco keeps about eleven dollars before paying its own costs. That's how much it keeps from each sale. Walmart keeps about twenty-four dollars. Target keeps about twenty-eight. So Costco keeps less than half of what Walmart keeps. On paper, that should be a terrible business. Yet last year, the warehouses themselves earned about five point eight billion dollars of profit. That's without counting a single membership fee. How do you make billions while keeping so little from each sale? You sell a mountain of stuff, and you spend almost nothing doing it.",
-      "audio": "audio/s05.m4a"
+      "audio": "audio/s05.m4a",
+      "script": "But remember the clue. The card only covers half the profit. The stores must be earning the rest. That sounds impossible, because Costco's prices are so low. Let's measure it. For every one hundred dollars of stuff it sells, Costco keeps about eleven dollars before paying its own costs. That's how much it keeps from each sale. Walmart keeps about twenty-four dollars. Target keeps about twenty-eight. So Costco keeps less than half of what Walmart keeps. On paper, that should be a terrible business. Yet last year, the warehouses themselves earned about five point eight billion dollars of profit. That's without counting a single membership fee. How do you make billions while keeping so little from each sale? You sell a mountain of stuff, and you spend almost nothing doing it."
     },
     {
       "id": "s06",
       "name": "The Costco machine",
-      "script": "A normal supermarket carries tens of thousands of different items. A Costco warehouse carries fewer than four thousand. That changes everything. Costco buys huge amounts of each item. So suppliers give it lower prices. Fewer choices also mean faster shopping and less wasted space. Look at the store itself. Products arrive on wooden pallets and go straight onto the floor. No fancy shelves. No pretty displays. Very little advertising. And it works. Each square foot of a Costco warehouse sells about two thousand one hundred dollars of goods a year. For a store, that is a huge number. Then there's Costco's own brand, Kirkland Signature. It now sells about one hundred billion dollars a year. That's batteries, coffee, olive oil, even dog food. Kirkland products are usually cheaper for you. And Costco doesn't have to pay a big brand's markup in the middle. Even gas helps. Fuel makes up about eleven percent of Costco's sales. Cheap gas brings drivers in, and some of them walk inside afterwards.",
-      "audio": "audio/s06.m4a"
+      "audio": "audio/s06.m4a",
+      "script": "A normal supermarket carries tens of thousands of different items. A Costco warehouse carries fewer than four thousand. That changes everything. Costco buys huge amounts of each item. So suppliers give it lower prices. Fewer choices also mean faster shopping and less wasted space. Look at the store itself. Products arrive on wooden pallets and go straight onto the floor. No fancy shelves. No pretty displays. Very little advertising. And it works. Each square foot of a Costco warehouse sells about two thousand one hundred dollars of goods a year. For a store, that is a huge number. Then there's Costco's own brand, Kirkland Signature. It now sells about one hundred billion dollars a year. That's batteries, coffee, olive oil, even dog food. Kirkland products are usually cheaper for you. And Costco doesn't have to pay a big brand's markup in the middle. Even gas helps. Fuel makes up about eleven percent of Costco's sales. Cheap gas brings drivers in, and some of them walk inside afterwards."
     },
     {
       "id": "s07",
       "name": "The famous cheap food",
-      "script": "Now, back to that hot dog. Costco sells its hot dog and soda combo for one dollar fifty. The price has not changed since 1985. In one year, Costco sold at least two hundred and forty-five million of them. That's about six hundred and seventy thousand every single day. Is Costco making money on each hot dog? Probably very little, maybe nothing. But that's not the point. The hot dog is a promise. It tells you prices here are fair, and they won't trick you. The rotisserie chicken works the same way. It costs four ninety-nine, and it usually sits near the back of the store. Why the back? Because to reach it, you walk past everything else. And on the way, a few more things land in your cart.",
-      "audio": "audio/s07.m4a"
+      "audio": "audio/s07.m4a",
+      "script": "Now, back to that hot dog. Costco sells its hot dog and soda combo for one dollar fifty. The price has not changed since 1985. In one year, Costco sold at least two hundred and forty-five million of them. That's about six hundred and seventy thousand every single day. Is Costco making money on each hot dog? Probably very little, maybe nothing. But that's not the point. The hot dog is a promise. It tells you prices here are fair, and they won't trick you. The rotisserie chicken works the same way. It costs four ninety-nine, and it usually sits near the back of the store. Why the back? Because to reach it, you walk past everything else. And on the way, a few more things land in your cart."
     },
     {
       "id": "s08",
       "name": "The hidden float",
-      "script": "There's one more trick, and almost nobody notices it. Costco sells its goods very fast. On average, an item sits in a warehouse for only about twenty-six days. But Costco often pays its suppliers later than that. So your money comes in first, and the supplier's bill gets paid after. At the end of 2026, Costco owed its suppliers more than all the goods sitting on its shelves were worth. Think about what that means. In a way, the suppliers are paying for the shelves. Costco is selling stuff it hasn't fully paid for yet. That gives Costco billions of dollars of cash to work with, every single day, for free.",
-      "audio": "audio/s08.m4a"
+      "audio": "audio/s08.m4a",
+      "script": "There's one more trick, and almost nobody notices it. Costco sells its goods very fast. On average, an item sits in a warehouse for only about twenty-six days. But Costco often pays its suppliers later than that. So your money comes in first, and the supplier's bill gets paid after. At the end of 2026, Costco owed its suppliers more than all the goods sitting on its shelves were worth. Think about what that means. In a way, the suppliers are paying for the shelves. Costco is selling stuff it hasn't fully paid for yet. That gives Costco billions of dollars of cash to work with, every single day, for free."
     },
     {
       "id": "s09",
       "name": "The people",
-      "script": "Here's a twist you might not expect. Costco pays its workers well. The average hourly worker in the U.S. earns about thirty-three dollars an hour. That's well above most stores. Why would a company obsessed with low costs pay more? Because people stay. After their first year, about ninety-four out of every hundred workers are still there. Hiring and training new people is expensive. Happy, experienced workers move faster and make fewer mistakes. So paying more actually saves money.",
-      "audio": "audio/s09.m4a"
+      "audio": "audio/s09.m4a",
+      "script": "Here's a twist you might not expect. Costco pays its workers well. The average hourly worker in the U.S. earns about thirty-three dollars an hour. That's well above most stores. Why would a company obsessed with low costs pay more? Because people stay. After their first year, about ninety-four out of every hundred workers are still there. Hiring and training new people is expensive. Happy, experienced workers move faster and make fewer mistakes. So paying more actually saves money."
     },
     {
       "id": "s10",
       "name": "The rival",
-      "script": "Costco isn't the only warehouse club. Walmart owns one too, called Sam's Club. Sam's Club sold about ninety-three billion dollars of goods in its last year. Costco sold about two hundred and ninety-seven billion. That's more than three times bigger, with a very similar idea. So why does Costco win? Look back at the clues. Fewer items. Its own brand. Members who renew almost every year. Workers who stay. None of these tricks is secret. Any store could copy one of them. The hard part is doing all of them at once, for decades, without breaking the habit.",
-      "audio": "audio/s10.m4a"
+      "audio": "audio/s10.m4a",
+      "script": "Costco isn't the only warehouse club. Walmart owns one too, called Sam's Club. Sam's Club sold about ninety-three billion dollars of goods in its last year. Costco sold about two hundred and ninety-seven billion. That's more than three times bigger, with a very similar idea. So why does Costco win? Look back at the clues. Fewer items. Its own brand. Members who renew almost every year. Workers who stay. None of these tricks is secret. Any store could copy one of them. The hard part is doing all of them at once, for decades, without breaking the habit."
     },
     {
       "id": "s11",
       "name": "What could go wrong",
-      "script": "No business is perfect, so let's be fair. Costco's whole machine depends on trust. If members ever feel the deal is getting worse, fewer of them sign up again. And remember, that card money is half the profit. Raising the card price is risky too. The last increase came in 2024. Push too hard, and the promise of the one fifty hot dog starts to feel less true. Online shopping is another test. Costco still sells mostly in big physical stores, while rivals push fast home delivery. So far, the numbers say members are staying. But this is the part to watch.",
-      "audio": "audio/s11.m4a"
+      "audio": "audio/s11.m4a",
+      "script": "No business is perfect, so let's be fair. Costco's whole machine depends on trust. If members ever feel the deal is getting worse, fewer of them sign up again. And remember, that card money is half the profit. Raising the card price is risky too. The last increase came in 2024. Push too hard, and the promise of the one fifty hot dog starts to feel less true. Online shopping is another test. Costco still sells mostly in big physical stores, while rivals push fast home delivery. So far, the numbers say members are staying. But this is the part to watch."
     },
     {
       "id": "s12",
       "name": "The verdict",
-      "script": "So, what is Costco really selling? The card is engine one. It brings in almost free money, paid in advance, from members who keep coming back. The stores are engine two. Few items, huge amounts, cheap buildings, fast sales and suppliers who get paid later. And the hot dog keeps everyone believing the deal is real. Add it all up, and Costco keeps only about three cents from every dollar you spend. But three cents times three hundred billion dollars is a lot of hot dogs. The myth said Costco lives on fees. The numbers say it built two engines, and it needs both. Case closed. If you like money mysteries, the detective has more cases waiting.",
-      "audio": "audio/s12.m4a"
+      "audio": "audio/s12.m4a",
+      "script": "So, what is Costco really selling? The card is engine one. It brings in almost free money, paid in advance, from members who keep coming back. The stores are engine two. Few items, huge amounts, cheap buildings, fast sales and suppliers who get paid later. And the hot dog keeps everyone believing the deal is real. Add it all up, and Costco keeps only about three cents from every dollar you spend. But three cents times three hundred billion dollars is a lot of hot dogs. The myth said Costco lives on fees. The numbers say it built two engines, and it needs both. Case closed. If you like money mysteries, the detective has more cases waiting."
     }
   ],
   "scenes": [
@@ -81,1557 +82,878 @@
       "id": "sc001",
       "section": "s01",
       "line": "Costco sells a hot dog and soda for one dollar fifty.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_waving.png",
-        "background": "images/IMG01.png"
+      "type": "bignumber",
+      "number": {
+        "value": 1.5,
+        "decimals": 2,
+        "prefix": "$",
+        "suffix": "",
+        "label": "Hot dog + soda",
+        "color": "gold",
+        "source": "Costco"
       },
-      "visual": "Bright warehouse store entrance with a large food court counter",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
       "fact_ids": [
-        "F044"
+        "F031"
       ],
-      "short_candidate": false
+      "sfx": "pop"
     },
     {
       "id": "sc002",
       "section": "s01",
-      "line": "Everyone says it survives on membership fees.",
+      "line": "Everyone says it survives on membership fees. That's only half true.",
       "type": "mascot",
       "assets": {
-        "mascot": "mascot/pose_thinking.png",
-        "background": "images/IMG01.png"
+        "mascot": "mascot/pose_confused.png"
       },
-      "visual": "Bright warehouse store entrance with a large food court counter",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_right",
+      "sfx": "whoosh"
     },
     {
       "id": "sc003",
-      "section": "s01",
-      "line": "That's only half true.",
-      "type": "mascot",
+      "section": "s02",
+      "line": "Let's investigate. Today we follow the money through the world's most famous warehouse store.",
+      "type": "image",
       "assets": {
-        "mascot": "mascot/pose_aha.png"
+        "background": "images/IMG02.png"
       },
-      "visual": "Close-up of a digital membership scanner glowing red",
-      "motion": "pop",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": true
+      "visual": "A cavernous warehouse retail aisle with towering wooden pallets stacked with oversized cardboard boxes, wide low angle",
+      "motion": "kenburns_in",
+      "sfx": "whoosh"
     },
     {
       "id": "sc004",
       "section": "s02",
-      "line": "Let's investigate.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_investigating.png",
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "slide_in_right",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc005",
-      "section": "s02",
-      "line": "Today we follow the money through the world's most famous warehouse store.",
-      "type": "image",
-      "assets": {
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "pan_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc006",
-      "section": "s02",
-      "line": "Where does it come in? Where does it go?",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_confused.png",
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "kenburns_out",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc007",
-      "section": "s02",
-      "line": "And what is Costco really selling? By the end, you'll see the trick hiding in plain sight.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_pointing.png"
-      },
-      "visual": "Checkout register conveyor belt with bulk merchandise items",
-      "motion": "slide_in_up",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc008",
-      "section": "s02",
-      "line": "It's not the one most people think.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_smug.png"
-      },
-      "visual": "Checkout register conveyor belt with bulk merchandise items",
-      "motion": "shake",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc009",
-      "section": "s03",
-      "line": "You've probably heard this one. Costco sells everything at cost.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png",
-        "background": "images/IMG03.png"
-      },
-      "visual": "Shopping cart filled with giant cardboard boxes and bulk items",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc010",
-      "section": "s03",
-      "line": "It makes zero profit on the stuff in your cart.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_confused.png",
-        "background": "images/IMG03.png"
-      },
-      "visual": "Shopping cart filled with giant cardboard boxes and bulk items",
-      "motion": "pan_right",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc011",
-      "section": "s03",
-      "line": "All the money comes from the membership card in your wallet.",
-      "type": "image",
-      "assets": {
-        "background": "images/IMG04.png"
-      },
-      "visual": "Plastic membership card resting on a wooden checkout counter",
-      "motion": "kenburns_out",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc012",
-      "section": "s03",
-      "line": "It's a great story. And for a long time, it was almost true.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_neutral.png"
-      },
-      "visual": "Plastic membership card resting on a wooden checkout counter",
-      "motion": "slide_in_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc013",
-      "section": "s03",
-      "line": "Ten years ago, membership fees made up about seventy percent of Costco's profit from running the business.",
-      "type": "chart",
-      "chart": {
-        "kind": "line",
-        "title": "Fees as % of Operating Income",
-        "labels": [
-          "FY2017",
-          "FY2026"
-        ],
-        "values": [
-          69.4,
-          50.5
-        ],
-        "unit": "%",
-        "source": "Costco Form 10-K"
-      },
-      "motion": "slide_in_right",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [
-        "F007",
-        "F043"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc014",
-      "section": "s03",
-      "line": "So the stores mostly broke even, and the card paid the bills. But something changed.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_worried.png"
-      },
-      "visual": "Open corporate financial ledger on a dark wooden desk",
-      "motion": "pop",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc015",
-      "section": "s03",
-      "line": "Let's open the latest yearly report, for 2026.",
+      "line": "Where does it come in? Where does it go? And what is Costco really selling?",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_investigating.png"
       },
-      "visual": "Open corporate financial ledger on a dark wooden desk",
-      "motion": "kenburns_in",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_left"
     },
     {
-      "id": "sc016",
-      "section": "s03",
-      "line": "Costco brought in about three hundred and three billion dollars.",
-      "type": "bignumber",
-      "number": {
-        "value": 303.2,
-        "prefix": "$",
-        "suffix": "B",
-        "label": "Total Revenue FY2026"
+      "id": "sc005",
+      "section": "s02",
+      "line": "By the end, you'll see the trick hiding in plain sight. It's not the one most people think.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_pointing.png"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [
-        "F001"
-      ],
-      "short_candidate": false,
-      "assets": {}
+      "motion": "pop"
     },
     {
-      "id": "sc017",
+      "id": "sc006",
       "section": "s03",
-      "line": "That's all the money coming in, from groceries to tires to gas.",
+      "line": "You've probably heard this one. Costco sells everything at cost. It makes zero profit on the stuff in your cart.",
       "type": "image",
       "assets": {
         "background": "images/IMG05.png"
       },
-      "visual": "Large warehouse tire service center and gas station pumps outside",
-      "motion": "pan_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A massive shopping cart overflowing with bulk household boxes rolling across a wide concrete warehouse floor",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc018",
+      "id": "sc007",
       "section": "s03",
-      "line": "Membership fees were about five point nine billion of that. A tiny slice of the pile.",
+      "line": "All the money comes from the membership card in your wallet. It's a great story. And for a long time, it was almost true.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG03.png"
+      },
+      "visual": "A glowing gold-trimmed membership card hovering over a sleek wooden checkout counter, clean flat cartoon shapes",
+      "motion": "kenburns_out"
+    },
+    {
+      "id": "sc008",
+      "section": "s03",
+      "line": "Ten years ago, membership fees made up about seventy percent of Costco's profit from running the business.",
+      "type": "compare",
+      "compare": {
+        "title": "Profit that comes from card fees",
+        "left": {
+          "label": "10 years ago",
+          "value": 69,
+          "decimals": 0,
+          "suffix": "%",
+          "color": "white"
+        },
+        "right": {
+          "label": "2026",
+          "value": 51,
+          "decimals": 0,
+          "suffix": "%",
+          "color": "gold"
+        },
+        "source": "Costco 10-K (2017 & 2026)"
+      },
+      "fact_ids": [
+        "F043",
+        "F007"
+      ],
+      "sfx": "ding"
+    },
+    {
+      "id": "sc009",
+      "section": "s03",
+      "line": "So the stores mostly broke even, and the card paid the bills. But something changed.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_thinking.png"
+      },
+      "motion": "slide_in_right"
+    },
+    {
+      "id": "sc010",
+      "section": "s03",
+      "line": "Let's open the latest yearly report, for 2026. Costco brought in about three hundred and three billion dollars.",
       "type": "bignumber",
       "number": {
-        "value": 5.9,
+        "value": 303,
+        "decimals": 0,
         "prefix": "$",
         "suffix": "B",
-        "label": "Membership Fee Revenue"
+        "label": "All money coming in (2026)",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "kenburns_out",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
-        "F003"
+        "F001"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "cash"
     },
     {
-      "id": "sc019",
+      "id": "sc011",
+      "section": "s03",
+      "line": "That's all the money coming in, from groceries to tires to gas. Membership fees were about five point nine billion of that. A tiny slice of the pile.",
+      "type": "chart",
+      "chart": {
+        "kind": "bar",
+        "title": "Membership fees per year",
+        "labels": [
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025",
+          "2026"
+        ],
+        "values": [
+          2.9,
+          3.1,
+          3.4,
+          3.5,
+          3.9,
+          4.2,
+          4.6,
+          4.8,
+          5.3,
+          5.9
+        ],
+        "unit": "$B",
+        "highlight": 9,
+        "source": "Costco 10-K (2017-2026)"
+      },
+      "fact_ids": [
+        "F045",
+        "F046",
+        "F047",
+        "F048",
+        "F049",
+        "F050",
+        "F051",
+        "F052",
+        "F053",
+        "F054"
+      ],
+      "sfx": "ding"
+    },
+    {
+      "id": "sc012",
       "section": "s03",
       "line": "Now here's the clue. Costco's profit from running the business was about eleven point seven billion dollars.",
       "type": "bignumber",
       "number": {
         "value": 11.7,
+        "decimals": 1,
         "prefix": "$",
         "suffix": "B",
-        "label": "GAAP Operating Income"
+        "label": "Profit from running the business",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "slide_in_up",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
         "F005"
       ],
-      "short_candidate": true,
-      "assets": {}
+      "sfx": "cash"
     },
     {
-      "id": "sc020",
+      "id": "sc013",
       "section": "s03",
       "line": "The fees cover only about half of it. So where does the other half come from?",
       "type": "mascot",
       "assets": {
-        "mascot": "mascot/pose_thinking.png"
+        "mascot": "mascot/pose_shocked.png"
       },
-      "visual": "Large warehouse tire service center and gas station pumps outside",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "pop"
     },
     {
-      "id": "sc021",
+      "id": "sc014",
       "section": "s04",
-      "line": "Let's start with the part everyone knows. The card.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_pointing.png",
-        "background": "images/IMG04.png"
-      },
-      "visual": "Plastic membership card resting on a wooden checkout counter",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc022",
-      "section": "s04",
-      "line": "A basic card in the U.S. costs sixty-five dollars a year.",
+      "line": "Let's start with the part everyone knows. The card. A basic card in the U.S. costs sixty-five dollars a year.",
       "type": "bignumber",
       "number": {
-        "value": 65.0,
+        "value": 65,
+        "decimals": 0,
         "prefix": "$",
-        "suffix": "/yr",
-        "label": "Gold Star Annual Fee"
+        "suffix": "",
+        "label": "Basic card, per year",
+        "color": "gold",
+        "source": "Costco"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
         "F022"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "pop"
     },
     {
-      "id": "sc023",
+      "id": "sc015",
       "section": "s04",
       "line": "About eighty-four million people pay for one.",
       "type": "bignumber",
       "number": {
-        "value": 84.1,
+        "value": 84,
+        "decimals": 0,
         "prefix": "",
         "suffix": "M",
-        "label": "Paid Members Worldwide"
+        "label": "People paying for a card",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "kenburns_in",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
         "F017"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc024",
+      "id": "sc016",
       "section": "s04",
-      "line": "Here's the magic. That money arrives before you buy a single thing.",
-      "type": "mascot",
+      "line": "Here's the magic. That money arrives before you buy a single thing. And Costco spends almost nothing to earn it.",
+      "type": "image",
       "assets": {
-        "mascot": "mascot/pose_moneybag.png"
+        "background": "images/IMG03.png"
       },
-      "visual": "Stack of crisp green dollar bills tied with a simple rubber band",
-      "motion": "slide_in_right",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A glowing gold-trimmed membership card hovering over a sleek wooden checkout counter, clean flat cartoon shapes",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc025",
+      "id": "sc017",
       "section": "s04",
-      "line": "And Costco spends almost nothing to earn it. No shelves. No trucks. No workers stocking it. It's close to pure profit.",
+      "line": "No shelves. No trucks. No workers stocking it. It's close to pure profit.",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_smug.png"
       },
-      "visual": "Empty warehouse stockroom corridor with polished concrete floor",
-      "motion": "pan_right",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_right"
     },
     {
-      "id": "sc026",
+      "id": "sc018",
       "section": "s04",
-      "line": "And people keep paying. In the U.S. and Canada, about ninety-two out of every hundred members sign up again each year.",
+      "line": "And people keep paying. In the U.S. and Canada, about ninety-two out of every hundred members sign up again each year. Most gyms and streaming apps would love numbers like that.",
       "type": "bignumber",
       "number": {
-        "value": 92.3,
+        "value": 92,
+        "decimals": 0,
         "prefix": "",
         "suffix": "%",
-        "label": "US & Canada Renewal Rate"
+        "label": "Sign up again (US & Canada)",
+        "color": "green",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "pop",
-      "sfx": "ding",
-      "transition": "auto",
       "fact_ids": [
         "F021"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc027",
+      "id": "sc019",
       "section": "s04",
-      "line": "Most gyms and streaming apps would love numbers like that.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_aha.png"
-      },
-      "visual": "Empty warehouse stockroom corridor with polished concrete floor",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc028",
-      "section": "s04",
-      "line": "Then there's the premium card, called Executive.",
-      "type": "image",
-      "assets": {
-        "background": "images/IMG06.png"
-      },
-      "visual": "Black membership card with gold lettering on a dark surface",
-      "motion": "kenburns_out",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc029",
-      "section": "s04",
-      "line": "About forty-two million people have it. They pay more, and they get some money back on what they spend.",
+      "line": "Then there's the premium card, called Executive. About forty-two million people have it.",
       "type": "bignumber",
       "number": {
-        "value": 42.3,
+        "value": 42,
+        "decimals": 0,
         "prefix": "",
         "suffix": "M",
-        "label": "Executive Members"
+        "label": "Executive members",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
         "F019"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "pop"
     },
     {
-      "id": "sc030",
+      "id": "sc020",
       "section": "s04",
-      "line": "Those members are the real fans. They made about three out of every four dollars of Costco's sales last year.",
+      "line": "They pay more, and they get some money back on what they spend. Those members are the real fans. They made about three out of every four dollars of Costco's sales last year.",
       "type": "bignumber",
       "number": {
-        "value": 75.2,
+        "value": 75,
+        "decimals": 0,
         "prefix": "",
         "suffix": "%",
-        "label": "Sales from Executive Members"
+        "label": "Sales from Executive members",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "slide_in_up",
-      "sfx": "ding",
-      "transition": "auto",
       "fact_ids": [
         "F020"
       ],
-      "short_candidate": true,
-      "assets": {}
+      "sfx": "cash"
     },
     {
-      "id": "sc031",
+      "id": "sc021",
       "section": "s04",
       "line": "So the card is engine number one. Steady, predictable, and almost free money.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG04.png"
+      },
+      "visual": "A shiny metallic executive membership card resting on a stack of crisp green dollar bills, bold geometric cartoon style",
+      "motion": "kenburns_out"
+    },
+    {
+      "id": "sc022",
+      "section": "s05",
+      "line": "But remember the clue. The card only covers half the profit. The stores must be earning the rest. That sounds impossible, because Costco's prices are so low.",
       "type": "mascot",
       "assets": {
-        "mascot": "mascot/pose_thumbsup.png"
+        "mascot": "mascot/pose_confused.png"
       },
-      "visual": "Black membership card with gold lettering on a dark surface",
-      "motion": "none",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_left"
     },
     {
-      "id": "sc032",
+      "id": "sc023",
       "section": "s05",
-      "line": "But remember the clue. The card only covers half the profit. The stores must be earning the rest.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png",
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc033",
-      "section": "s05",
-      "line": "That sounds impossible, because Costco's prices are so low. Let's measure it.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_confused.png",
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc034",
-      "section": "s05",
-      "line": "For every one hundred dollars of stuff it sells, Costco keeps about eleven dollars before paying its own costs.",
-      "type": "bignumber",
-      "number": {
-        "value": 11.1,
-        "prefix": "$",
-        "suffix": "",
-        "label": "Kept per $100 Sale"
-      },
-      "motion": "pop",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [
-        "F009"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc035",
-      "section": "s05",
-      "line": "That's how much it keeps from each sale. Walmart keeps about twenty-four dollars. Target keeps about twenty-eight.",
+      "line": "Let's measure it. For every one hundred dollars of stuff it sells, Costco keeps about eleven dollars before paying its own costs. That's how much it keeps from each sale. Walmart keeps about twenty-four dollars. Target keeps about twenty-eight.",
       "type": "chart",
       "chart": {
         "kind": "bar",
-        "title": "Gross Margin per $100 Sales",
+        "title": "Kept from every $100 sold",
         "labels": [
           "Costco",
           "Walmart",
           "Target"
         ],
         "values": [
-          11.1,
-          24.2,
-          27.9
+          11,
+          24,
+          28
         ],
         "unit": "$",
-        "source": "Corporate 10-K Reports"
+        "highlight": 0,
+        "source": "2026 Annual Reports"
       },
-      "motion": "slide_in_right",
-      "sfx": "ding",
-      "transition": "auto",
       "fact_ids": [
         "F009",
         "F011",
         "F012"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc036",
+      "id": "sc024",
       "section": "s05",
       "line": "So Costco keeps less than half of what Walmart keeps. On paper, that should be a terrible business.",
       "type": "mascot",
       "assets": {
-        "mascot": "mascot/pose_worried.png"
+        "mascot": "mascot/pose_thinking.png"
       },
-      "visual": "Detailed spreadsheet grid with financial columns and negative numbers",
-      "motion": "shake",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_right"
     },
     {
-      "id": "sc037",
+      "id": "sc025",
       "section": "s05",
-      "line": "Yet last year, the warehouses themselves earned about five point eight billion dollars of profit.",
+      "line": "Yet last year, the warehouses themselves earned about five point eight billion dollars of profit. That's without counting a single membership fee.",
       "type": "bignumber",
       "number": {
         "value": 5.8,
+        "decimals": 1,
         "prefix": "$",
         "suffix": "B",
-        "label": "Store Operating Profit ex-Fees"
+        "label": "Profit from the stores alone",
+        "color": "green",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
         "F008"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "cash"
     },
     {
-      "id": "sc038",
-      "section": "s05",
-      "line": "That's without counting a single membership fee.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_aha.png"
-      },
-      "visual": "Detailed spreadsheet grid with financial columns and negative numbers",
-      "motion": "none",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc039",
+      "id": "sc026",
       "section": "s05",
       "line": "How do you make billions while keeping so little from each sale? You sell a mountain of stuff, and you spend almost nothing doing it.",
-      "type": "mascot",
+      "type": "image",
       "assets": {
-        "mascot": "mascot/pose_pointing.png"
+        "background": "images/IMG05.png"
       },
-      "visual": "Massive stack of cardboard shipping boxes towering to the warehouse ceiling",
-      "motion": "slide_in_up",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A massive shopping cart overflowing with bulk household boxes rolling across a wide concrete warehouse floor",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc040",
+      "id": "sc027",
       "section": "s06",
       "line": "A normal supermarket carries tens of thousands of different items. A Costco warehouse carries fewer than four thousand.",
       "type": "bignumber",
       "number": {
-        "value": 4000.0,
-        "prefix": "< ",
-        "suffix": " SKUs",
-        "label": "Active Items per Warehouse"
+        "value": 4000,
+        "display": "Under 4,000",
+        "label": "Items per warehouse",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "slide_in_left",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
         "F024"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "pop"
     },
     {
-      "id": "sc041",
+      "id": "sc028",
       "section": "s06",
-      "line": "That changes everything. Costco buys huge amounts of each item. So suppliers give it lower prices.",
+      "line": "That changes everything. Costco buys huge amounts of each item. So suppliers give it lower prices. Fewer choices also mean faster shopping and less wasted space.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG06.png"
+      },
+      "visual": "Simple wooden shipping pallets lined up on a plain concrete warehouse floor under bright overhead industrial lamps",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc029",
+      "section": "s06",
+      "line": "Look at the store itself. Products arrive on wooden pallets and go straight onto the floor. No fancy shelves. No pretty displays. Very little advertising.",
       "type": "mascot",
       "assets": {
-        "mascot": "mascot/pose_investigating.png",
-        "background": "images/IMG02.png"
+        "mascot": "mascot/pose_pointing.png"
       },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_right"
     },
     {
-      "id": "sc042",
+      "id": "sc030",
       "section": "s06",
-      "line": "Fewer choices also mean faster shopping and less wasted space.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thumbsup.png",
-        "background": "images/IMG02.png"
+      "line": "And it works. Each square foot of a Costco warehouse sells about two thousand one hundred dollars of goods a year. For a store, that is a huge number.",
+      "type": "bignumber",
+      "number": {
+        "value": 2100,
+        "decimals": 0,
+        "prefix": "$",
+        "suffix": "",
+        "label": "Sold per square foot, per year",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "pan_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "fact_ids": [
+        "F030"
+      ],
+      "sfx": "cash"
     },
     {
-      "id": "sc043",
+      "id": "sc031",
       "section": "s06",
-      "line": "Look at the store itself. Products arrive on wooden pallets and go straight onto the floor.",
+      "line": "Then there's Costco's own brand, Kirkland Signature. It now sells about one hundred billion dollars a year.",
+      "type": "bignumber",
+      "number": {
+        "value": 100,
+        "decimals": 0,
+        "prefix": "$",
+        "suffix": "B",
+        "label": "Kirkland sales a year",
+        "color": "gold",
+        "source": "Costco Q1 2027 Call"
+      },
+      "fact_ids": [
+        "F028"
+      ],
+      "sfx": "cash"
+    },
+    {
+      "id": "sc032",
+      "section": "s06",
+      "line": "That's batteries, coffee, olive oil, even dog food. Kirkland products are usually cheaper for you. And Costco doesn't have to pay a big brand's markup in the middle.",
       "type": "image",
       "assets": {
         "background": "images/IMG07.png"
       },
-      "visual": "Forklift loading heavy wooden pallets directly onto warehouse storage racks",
-      "motion": "kenburns_out",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A clean shelf of generic store-brand pantry staples: giant olive oil jug, coffee tin, battery pack, and dog food bag",
+      "motion": "kenburns_out"
     },
     {
-      "id": "sc044",
-      "section": "s06",
-      "line": "No fancy shelves. No pretty displays. Very little advertising. And it works.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_neutral.png"
-      },
-      "visual": "Forklift loading heavy wooden pallets directly onto warehouse storage racks",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc045",
-      "section": "s06",
-      "line": "Each square foot of a Costco warehouse sells about two thousand one hundred dollars of goods a year.",
-      "type": "bignumber",
-      "number": {
-        "value": 2143.0,
-        "prefix": "$",
-        "suffix": "/sq ft",
-        "label": "Annual Sales per Square Foot"
-      },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [
-        "F030"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc046",
-      "section": "s06",
-      "line": "For a store, that is a huge number. Then there's Costco's own brand, Kirkland Signature.",
-      "type": "image",
-      "assets": {
-        "background": "images/IMG08.png"
-      },
-      "visual": "Red and white store-brand product packaging stacked neatly on a pallet",
-      "motion": "slide_in_right",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc047",
-      "section": "s06",
-      "line": "It now sells about one hundred billion dollars a year.",
-      "type": "bignumber",
-      "number": {
-        "value": 100.0,
-        "prefix": "$",
-        "suffix": "B",
-        "label": "Kirkland Signature Sales"
-      },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [
-        "F028"
-      ],
-      "short_candidate": true,
-      "assets": {}
-    },
-    {
-      "id": "sc048",
-      "section": "s06",
-      "line": "That's batteries, coffee, olive oil, even dog food. Kirkland products are usually cheaper for you.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_smug.png",
-        "background": "images/IMG08.png"
-      },
-      "visual": "Red and white store-brand product packaging stacked neatly on a pallet",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc049",
-      "section": "s06",
-      "line": "And Costco doesn't have to pay a big brand's markup in the middle.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png"
-      },
-      "visual": "Red and white store-brand product packaging stacked neatly on a pallet",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc050",
+      "id": "sc033",
       "section": "s06",
       "line": "Even gas helps. Fuel makes up about eleven percent of Costco's sales.",
       "type": "bignumber",
       "number": {
-        "value": 11.0,
+        "value": 11,
+        "decimals": 0,
         "prefix": "",
         "suffix": "%",
-        "label": "Gasoline Share of Sales"
+        "label": "Sales from gas",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "slide_in_up",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
         "F034"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "pop"
     },
     {
-      "id": "sc051",
+      "id": "sc034",
       "section": "s06",
       "line": "Cheap gas brings drivers in, and some of them walk inside afterwards.",
-      "type": "mascot",
+      "type": "image",
       "assets": {
-        "mascot": "mascot/pose_aha.png"
+        "background": "images/IMG08.png"
       },
-      "visual": "Row of fuel pumps at a busy gas station canopy with cars waiting",
-      "motion": "pan_right",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A bright modern gas station canopy with sleek fuel pumps and neat lanes under a deep navy sky",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc052",
+      "id": "sc035",
       "section": "s07",
-      "line": "Now, back to that hot dog. Costco sells its hot dog and soda combo for one dollar fifty.",
+      "line": "Now, back to that hot dog. Costco sells its hot dog and soda combo for one dollar fifty. The price has not changed since 1985.",
       "type": "bignumber",
       "number": {
-        "value": 1.5,
-        "prefix": "$",
-        "suffix": "",
-        "label": "Hot Dog & Soda Combo Price"
+        "value": 1985,
+        "display": "Since 1985",
+        "label": "Still $1.50",
+        "color": "gold",
+        "source": "Costco / NPR"
       },
-      "motion": "slide_in_left",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
         "F044"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc053",
-      "section": "s07",
-      "line": "The price has not changed since 1985.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_smug.png"
-      },
-      "visual": "Classic food court menu board showing item prices in bold letters",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc054",
+      "id": "sc036",
       "section": "s07",
       "line": "In one year, Costco sold at least two hundred and forty-five million of them.",
       "type": "bignumber",
       "number": {
-        "value": 245.0,
+        "value": 245,
+        "decimals": 0,
         "prefix": "",
         "suffix": "M",
-        "label": "Hot Dogs Sold Annually"
+        "label": "Hot dog combos a year",
+        "color": "gold",
+        "source": "Costco CFO"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
         "F031"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "pop"
     },
     {
-      "id": "sc055",
+      "id": "sc037",
       "section": "s07",
       "line": "That's about six hundred and seventy thousand every single day.",
+      "type": "bignumber",
+      "number": {
+        "value": 670000,
+        "decimals": 0,
+        "prefix": "",
+        "suffix": "",
+        "label": "Every single day",
+        "color": "gold",
+        "source": "Derived from Costco CFO"
+      },
+      "fact_ids": [
+        "F031"
+      ],
+      "sfx": "pop"
+    },
+    {
+      "id": "sc038",
+      "section": "s07",
+      "line": "Is Costco making money on each hot dog? Probably very little, maybe nothing. But that's not the point. The hot dog is a promise. It tells you prices here are fair, and they won't trick you.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG01.png"
+      },
+      "visual": "A giant warehouse store food court counter with an oversized hot dog and soda cup, bright bold cartoon shapes, left side open",
+      "motion": "kenburns_in"
+    },
+    {
+      "id": "sc039",
+      "section": "s07",
+      "line": "The rotisserie chicken works the same way. It costs four ninety-nine, and it usually sits near the back of the store. Why the back? Because to reach it, you walk past everything else. And on the way, a few more things land in your cart.",
       "type": "image",
       "assets": {
         "background": "images/IMG09.png"
       },
-      "visual": "Stainless steel roller grill cooking warm hot dogs in a food court",
-      "motion": "pan_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A warm glowing glass rotisserie oven displaying golden roasted chickens at the far back of a long warehouse aisle",
+      "motion": "kenburns_out"
     },
     {
-      "id": "sc056",
-      "section": "s07",
-      "line": "Is Costco making money on each hot dog? Probably very little, maybe nothing.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png"
+      "id": "sc040",
+      "section": "s08",
+      "line": "There's one more trick, and almost nobody notices it. Costco sells its goods very fast. On average, an item sits in a warehouse for only about twenty-six days.",
+      "type": "bignumber",
+      "number": {
+        "value": 26,
+        "display": "26 days",
+        "label": "Time on the shelf",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "visual": "Stainless steel roller grill cooking warm hot dogs in a food court",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "fact_ids": [
+        "F025"
+      ],
+      "sfx": "ding"
     },
     {
-      "id": "sc057",
-      "section": "s07",
-      "line": "But that's not the point. The hot dog is a promise. It tells you prices here are fair, and they won't trick you.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thumbsup.png"
-      },
-      "visual": "Stainless steel roller grill cooking warm hot dogs in a food court",
-      "motion": "kenburns_out",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc058",
-      "section": "s07",
-      "line": "The rotisserie chicken works the same way. It costs four ninety-nine, and it usually sits near the back of the store.",
+      "id": "sc041",
+      "section": "s08",
+      "line": "But Costco often pays its suppliers later than that. So your money comes in first, and the supplier's bill gets paid after.",
       "type": "image",
       "assets": {
         "background": "images/IMG10.png"
       },
-      "visual": "Warm rotisserie chickens rotating inside a glowing glass display oven",
-      "motion": "slide_in_right",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A glowing clock face next to fast-moving cardboard boxes sliding off a conveyor belt into a golden cash register",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc059",
-      "section": "s07",
-      "line": "Why the back? Because to reach it, you walk past everything else. And on the way, a few more things land in your cart.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_aha.png"
-      },
-      "visual": "Warm rotisserie chickens rotating inside a glowing glass display oven",
-      "motion": "pop",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": true
-    },
-    {
-      "id": "sc060",
+      "id": "sc042",
       "section": "s08",
-      "line": "There's one more trick, and almost nobody notices it.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_investigating.png",
-        "background": "images/IMG02.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc061",
-      "section": "s08",
-      "line": "Costco sells its goods very fast. On average, an item sits in a warehouse for only about twenty-six days.",
-      "type": "bignumber",
-      "number": {
-        "value": 25.9,
-        "prefix": "",
-        "suffix": " days",
-        "label": "Average Inventory Days"
-      },
-      "motion": "pop",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [
-        "F025"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc062",
-      "section": "s08",
-      "line": "But Costco often pays its suppliers later than that. So your money comes in first, and the supplier's bill gets paid after.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_moneybag.png"
-      },
-      "visual": "Stack of commercial invoices and payment ledgers on a wooden desk",
-      "motion": "kenburns_in",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc063",
-      "section": "s08",
-      "line": "At the end of 2026, Costco owed its suppliers more than all the goods sitting on its shelves were worth.",
-      "type": "bignumber",
-      "number": {
-        "value": 116.9,
-        "prefix": "",
-        "suffix": "%",
-        "label": "Accounts Payable vs Inventory"
-      },
-      "motion": "slide_in_up",
-      "sfx": "ding",
-      "transition": "auto",
+      "line": "At the end of 2026, Costco owed its suppliers more than all the goods sitting on its shelves were worth. Think about what that means. In a way, the suppliers are paying for the shelves.",
+      "type": "title",
+      "text": "Suppliers fund the shelves",
       "fact_ids": [
         "F026"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc064",
+      "id": "sc043",
       "section": "s08",
-      "line": "Think about what that means. In a way, the suppliers are paying for the shelves.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png"
-      },
-      "visual": "Stack of commercial invoices and payment ledgers on a wooden desk",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc065",
-      "section": "s08",
-      "line": "Costco is selling stuff it hasn't fully paid for yet.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_shocked.png"
-      },
-      "visual": "Stack of commercial invoices and payment ledgers on a wooden desk",
-      "motion": "shake",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc066",
-      "section": "s08",
-      "line": "That gives Costco billions of dollars of cash to work with, every single day, for free.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_moneybag.png"
-      },
-      "visual": "Stack of commercial invoices and payment ledgers on a wooden desk",
-      "motion": "kenburns_out",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc067",
-      "section": "s09",
-      "line": "Here's a twist you might not expect. Costco pays its workers well.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_aha.png",
-        "background": "images/IMG11.png"
-      },
-      "visual": "Friendly store employee wearing a red vest and smiling near a checkout register",
-      "motion": "slide_in_right",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc068",
-      "section": "s09",
-      "line": "The average hourly worker in the U.S. earns about thirty-three dollars an hour.",
-      "type": "bignumber",
-      "number": {
-        "value": 33.0,
-        "prefix": "$",
-        "suffix": "/hr",
-        "label": "Average U.S. Hourly Wage"
-      },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [
-        "F036"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc069",
-      "section": "s09",
-      "line": "That's well above most stores. Why would a company obsessed with low costs pay more?",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_confused.png",
-        "background": "images/IMG11.png"
-      },
-      "visual": "Friendly store employee wearing a red vest and smiling near a checkout register",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc070",
-      "section": "s09",
-      "line": "Because people stay. After their first year, about ninety-four out of every hundred workers are still there.",
-      "type": "bignumber",
-      "number": {
-        "value": 94.0,
-        "prefix": "",
-        "suffix": "%",
-        "label": "1-Year Employee Retention"
-      },
-      "motion": "slide_in_up",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [
-        "F037"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc071",
-      "section": "s09",
-      "line": "Hiring and training new people is expensive. Happy, experienced workers move faster and make fewer mistakes.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thumbsup.png"
-      },
-      "visual": "Friendly store employee wearing a red vest and smiling near a checkout register",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc072",
-      "section": "s09",
-      "line": "So paying more actually saves money.",
+      "line": "Costco is selling stuff it hasn't fully paid for yet. That gives Costco billions of dollars of cash to work with, every single day, for free.",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_smug.png"
       },
-      "visual": "Friendly store employee wearing a red vest and smiling near a checkout register",
-      "motion": "kenburns_out",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_right"
     },
     {
-      "id": "sc073",
+      "id": "sc044",
+      "section": "s09",
+      "line": "Here's a twist you might not expect. Costco pays its workers well. The average hourly worker in the U.S. earns about thirty-three dollars an hour. That's well above most stores.",
+      "type": "bignumber",
+      "number": {
+        "value": 33,
+        "display": "$33/hr",
+        "label": "Average US hourly pay",
+        "color": "green",
+        "source": "Costco 2026 Call"
+      },
+      "fact_ids": [
+        "F036"
+      ],
+      "sfx": "cash"
+    },
+    {
+      "id": "sc045",
+      "section": "s09",
+      "line": "Why would a company obsessed with low costs pay more? Because people stay. After their first year, about ninety-four out of every hundred workers are still there.",
+      "type": "bignumber",
+      "number": {
+        "value": 94,
+        "decimals": 0,
+        "prefix": "",
+        "suffix": "%",
+        "label": "Still there after 1 year",
+        "color": "green",
+        "source": "Costco Sustainability Report"
+      },
+      "fact_ids": [
+        "F037"
+      ],
+      "sfx": "ding"
+    },
+    {
+      "id": "sc046",
+      "section": "s09",
+      "line": "Hiring and training new people is expensive. Happy, experienced workers move faster and make fewer mistakes. So paying more actually saves money.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_pointing.png"
+      },
+      "motion": "slide_in_left"
+    },
+    {
+      "id": "sc047",
       "section": "s10",
       "line": "Costco isn't the only warehouse club. Walmart owns one too, called Sam's Club.",
       "type": "image",
       "assets": {
-        "background": "images/IMG12.png"
+        "background": "images/IMG11.png"
       },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A tall glowing warehouse building with a bright blue roof standing next to a smaller competing warehouse across the street",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc074",
+      "id": "sc048",
       "section": "s10",
-      "line": "Sam's Club sold about ninety-three billion dollars of goods in its last year. Costco sold about two hundred and ninety-seven billion.",
+      "line": "Sam's Club sold about ninety-three billion dollars of goods in its last year. Costco sold about two hundred and ninety-seven billion. That's more than three times bigger, with a very similar idea.",
       "type": "chart",
       "chart": {
         "kind": "bar",
-        "title": "Annual Sales Comparison",
+        "title": "Sales in one year",
         "labels": [
           "Sam's Club",
           "Costco"
         ],
         "values": [
-          93.0,
-          297.2
+          93,
+          297
         ],
         "unit": "$B",
-        "source": "Corporate Annual Reports"
+        "highlight": 1,
+        "source": "Walmart & Costco 2026 Reports"
       },
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
       "fact_ids": [
-        "F002",
-        "F039"
+        "F039",
+        "F002"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "ding"
     },
     {
-      "id": "sc075",
+      "id": "sc049",
       "section": "s10",
-      "line": "That's more than three times bigger, with a very similar idea. So why does Costco win?",
+      "line": "So why does Costco win? Look back at the clues. Fewer items. Its own brand. Members who renew almost every year. Workers who stay.",
+      "type": "mascot",
+      "assets": {
+        "mascot": "mascot/pose_investigating.png"
+      },
+      "motion": "slide_in_right"
+    },
+    {
+      "id": "sc050",
+      "section": "s10",
+      "line": "None of these tricks is secret. Any store could copy one of them. The hard part is doing all of them at once, for decades, without breaking the habit.",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_thinking.png"
       },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "pop"
     },
     {
-      "id": "sc076",
-      "section": "s10",
-      "line": "Look back at the clues. Fewer items. Its own brand. Members who renew almost every year. Workers who stay.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_investigating.png"
-      },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "pan_left",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc077",
-      "section": "s10",
-      "line": "None of these tricks is secret. Any store could copy one of them.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_neutral.png"
-      },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "none",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc078",
-      "section": "s10",
-      "line": "The hard part is doing all of them at once, for decades, without breaking the habit.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thumbsup.png"
-      },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "kenburns_out",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc079",
+      "id": "sc051",
       "section": "s11",
       "line": "No business is perfect, so let's be fair. Costco's whole machine depends on trust.",
-      "type": "mascot",
+      "type": "title",
+      "text": "What could go wrong?",
       "assets": {
-        "mascot": "mascot/pose_worried.png",
-        "background": "images/IMG01.png"
+        "mascot": "mascot/pose_worried.png"
       },
-      "visual": "Bright warehouse store entrance with a large food court counter",
-      "motion": "slide_in_right",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "sfx": "whoosh"
     },
     {
-      "id": "sc080",
+      "id": "sc052",
       "section": "s11",
-      "line": "If members ever feel the deal is getting worse, fewer of them sign up again.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thinking.png",
-        "background": "images/IMG01.png"
-      },
-      "visual": "Bright warehouse store entrance with a large food court counter",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc081",
-      "section": "s11",
-      "line": "And remember, that card money is half the profit. Raising the card price is risky too.",
-      "type": "bignumber",
-      "number": {
-        "value": 50.5,
-        "prefix": "",
-        "suffix": "%",
-        "label": "Profit from Membership Fees"
-      },
-      "motion": "pop",
-      "sfx": "pop",
-      "transition": "auto",
-      "fact_ids": [
-        "F007"
-      ],
-      "short_candidate": false,
-      "assets": {}
-    },
-    {
-      "id": "sc082",
-      "section": "s11",
-      "line": "The last increase came in 2024. Push too hard, and the promise of the one fifty hot dog starts to feel less true.",
+      "line": "If members ever feel the deal is getting worse, fewer of them sign up again. And remember, that card money is half the profit.",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_worried.png"
       },
-      "visual": "Classic food court menu board showing item prices in bold letters",
-      "motion": "shake",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "slide_in_left"
     },
     {
-      "id": "sc083",
+      "id": "sc053",
       "section": "s11",
-      "line": "Online shopping is another test. Costco still sells mostly in big physical stores, while rivals push fast home delivery.",
+      "line": "Raising the card price is risky too. The last increase came in 2024. Push too hard, and the promise of the one fifty hot dog starts to feel less true.",
+      "type": "image",
+      "assets": {
+        "background": "images/IMG03.png"
+      },
+      "visual": "A glowing gold-trimmed membership card hovering over a sleek wooden checkout counter, clean flat cartoon shapes",
+      "motion": "kenburns_out"
+    },
+    {
+      "id": "sc054",
+      "section": "s11",
+      "line": "Online shopping is another test. Costco still sells mostly in big physical stores, while rivals push fast home delivery. So far, the numbers say members are staying. But this is the part to watch.",
       "type": "image",
       "assets": {
         "background": "images/IMG12.png"
       },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "pan_right",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A laptop screen showing a cardboard delivery box flying out of a browser window toward a front porch, flat cartoon style",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc084",
-      "section": "s11",
-      "line": "So far, the numbers say members are staying. But this is the part to watch.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_investigating.png"
-      },
-      "visual": "Large suburban warehouse retail exterior building under a cloudy sky",
-      "motion": "kenburns_out",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc085",
+      "id": "sc055",
       "section": "s12",
-      "line": "So, what is Costco really selling? The card is engine one.",
-      "type": "mascot",
+      "line": "So, what is Costco really selling? The card is engine one. It brings in almost free money, paid in advance, from members who keep coming back.",
+      "type": "image",
       "assets": {
-        "mascot": "mascot/pose_pointing.png",
         "background": "images/IMG04.png"
       },
-      "visual": "Plastic membership card resting on a wooden checkout counter",
-      "motion": "slide_in_left",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A shiny metallic executive membership card resting on a stack of crisp green dollar bills, bold geometric cartoon style",
+      "motion": "kenburns_in"
     },
     {
-      "id": "sc086",
+      "id": "sc056",
       "section": "s12",
-      "line": "It brings in almost free money, paid in advance, from members who keep coming back.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_moneybag.png"
-      },
-      "visual": "Plastic membership card resting on a wooden checkout counter",
-      "motion": "pop",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc087",
-      "section": "s12",
-      "line": "The stores are engine two. Few items, huge amounts, cheap buildings, fast sales and suppliers who get paid later.",
+      "line": "The stores are engine two. Few items, huge amounts, cheap buildings, fast sales and suppliers who get paid later. And the hot dog keeps everyone believing the deal is real.",
       "type": "image",
       "assets": {
         "background": "images/IMG02.png"
       },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "kenburns_in",
-      "sfx": "none",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "visual": "A cavernous warehouse retail aisle with towering wooden pallets stacked with oversized cardboard boxes, wide low angle",
+      "motion": "kenburns_out"
     },
     {
-      "id": "sc088",
+      "id": "sc057",
       "section": "s12",
-      "line": "And the hot dog keeps everyone believing the deal is real.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_thumbsup.png"
-      },
-      "visual": "Stainless steel roller grill cooking warm hot dogs in a food court",
-      "motion": "pan_left",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc089",
-      "section": "s12",
-      "line": "Add it all up, and Costco keeps only about three cents from every dollar you spend.",
+      "line": "Add it all up, and Costco keeps only about three cents from every dollar you spend. But three cents times three hundred billion dollars is a lot of hot dogs.",
       "type": "bignumber",
       "number": {
-        "value": 3.0,
-        "prefix": "$",
+        "value": 3,
+        "display": "3¢",
+        "decimals": 0,
+        "prefix": "",
         "suffix": "¢",
-        "label": "Net Profit per Dollar Spent"
+        "label": "Kept from every $1 you spend",
+        "color": "gold",
+        "source": "Costco 2026 10-K"
       },
-      "motion": "pop",
-      "sfx": "pop",
-      "transition": "auto",
       "fact_ids": [
-        "F006"
+        "F006",
+        "F002"
       ],
-      "short_candidate": false,
-      "assets": {}
+      "sfx": "cash"
     },
     {
-      "id": "sc090",
-      "section": "s12",
-      "line": "But three cents times three hundred billion dollars is a lot of hot dogs.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_smug.png"
-      },
-      "visual": "Stainless steel roller grill cooking warm hot dogs in a food court",
-      "motion": "none",
-      "sfx": "cash",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
-    },
-    {
-      "id": "sc091",
+      "id": "sc058",
       "section": "s12",
       "line": "The myth said Costco lives on fees. The numbers say it built two engines, and it needs both.",
-      "type": "mascot",
-      "assets": {
-        "mascot": "mascot/pose_aha.png"
-      },
-      "visual": "Wide concrete warehouse aisle stacked high with wooden pallets",
-      "motion": "kenburns_out",
-      "sfx": "ding",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "type": "title",
+      "text": "Two engines",
+      "sfx": "ding"
     },
     {
-      "id": "sc092",
+      "id": "sc059",
       "section": "s12",
       "line": "Case closed. If you like money mysteries, the detective has more cases waiting.",
       "type": "mascot",
       "assets": {
         "mascot": "mascot/pose_waving.png"
       },
-      "visual": "Bright warehouse store entrance with a large food court counter",
-      "motion": "slide_in_up",
-      "sfx": "whoosh",
-      "transition": "auto",
-      "fact_ids": [],
-      "short_candidate": false
+      "motion": "pop"
     }
-  ],
-  "episode": 1
+  ]
 }

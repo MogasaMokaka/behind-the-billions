@@ -19,7 +19,9 @@
       "status": "confirmed",
       "notes": "Reported as $303,154 million; matches audited Form 10-K FY2026.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F002",
@@ -36,7 +38,9 @@
       "status": "confirmed",
       "notes": "98.05% of total revenue; up 10.13% from $269,912 million in FY2025.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F003",
@@ -53,7 +57,9 @@
       "status": "confirmed",
       "notes": "1.95% of total revenue; up 10.97% from $5,323 million in FY2025.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F004",
@@ -87,7 +93,9 @@
       "status": "confirmed",
       "notes": "3.85% operating margin on total revenue. Some aggregators reclassify to $11.511B.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F006",
@@ -104,7 +112,9 @@
       "status": "confirmed",
       "notes": "Diluted EPS of $20.76; 3.04% net margin on total revenue.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F007",
@@ -121,7 +131,9 @@
       "status": "confirmed",
       "notes": "Calculated as $5,907M / $11,685M x 100. Down from 69.4% in FY2017.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F008",
@@ -138,7 +150,9 @@
       "status": "confirmed",
       "notes": "Calculated as Merchandise Gross Margin ($32,968M) minus SG&A ($27,190M) = $5,778M (49.45% of operating income).",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F009",
@@ -155,7 +169,9 @@
       "status": "confirmed",
       "notes": "($297,247M - $264,279M) / $297,247M. Consolidated gross margin including membership fees is 12.82%.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F010",
@@ -189,7 +205,9 @@
       "status": "confirmed",
       "notes": "($706,413M net sales - $535,395M cost of sales) / $706,413M.ConsolidatedGMontotalrevenues($713,163M) is 24.93%.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F012",
@@ -206,7 +224,9 @@
       "status": "confirmed",
       "notes": "($104,780M net sales - $75,511M cost of sales) / $104,780M. Includes Roundel advertising revenue in net sales.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F013",
@@ -291,7 +311,9 @@
       "status": "confirmed",
       "notes": "Includes active memberships plus those expired within the prior 12 months. Grew to 84.6M by Q1 FY2027.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F018",
@@ -325,7 +347,9 @@
       "status": "confirmed",
       "notes": "50.3% of all paid members; rose to 43.5M (51.4%) in Q1 FY2027.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F020",
@@ -342,7 +366,9 @@
       "status": "confirmed",
       "notes": "Up from 73.6% in FY2025; CEO stated Executive members spend 3x more than Gold Star members.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F021",
@@ -359,7 +385,9 @@
       "status": "confirmed",
       "notes": "Trailing 7-to-18 month renewal metric. Worldwide rate was 89.8%. Rose to 92.4% (90.0% global) in Q1 FY2027.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F022",
@@ -376,7 +404,9 @@
       "status": "confirmed",
       "notes": "Raised from $60; Executive membership raised from $120 to $130 and 2% reward cap increased from $1,000 to $1,250.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F023",
@@ -410,7 +440,9 @@
       "status": "confirmed",
       "notes": "10-K states 'less than 4,000 active stock keeping units (SKUs) per warehouse in our core warehouse business'.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F025",
@@ -427,7 +459,9 @@
       "status": "confirmed",
       "notes": "Calculated as FY2026 COGS ($264,279M) / average inventory ($18,720M). Equals 25.9 days inventory outstanding (365-day basis).",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F026",
@@ -444,7 +478,9 @@
       "status": "confirmed",
       "notes": "$22,591M accounts payable / $19,324Mmerchandiseinventories=116.9%(+$3,267M excess payables). Combined with $3,006M deferred fees = $6.27B float.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F027",
@@ -478,7 +514,9 @@
       "status": "confirmed",
       "notes": "Verbatim earnings call transcript; equals ~33.6% of FY2026 net sales ($297.25B). Up from $86B in FY2024 (WSJ).",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F029",
@@ -512,7 +550,9 @@
       "status": "confirmed",
       "notes": "Calculated as $297,247M net sales / 138.7M total warehouse sq ft (avg warehouse ~148,000 sq ft). Includes digital/ancillary sales.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F031",
@@ -529,7 +569,9 @@
       "status": "confirmed",
       "notes": "Reports verbatim Q4 FY2025 earnings call statement by CFO Gary Millerchip ('over 245 million hot dog combos'); price unchanged since 1984/1985.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F032",
@@ -580,7 +622,9 @@
       "status": "confirmed",
       "notes": "Operated 774 gas stations at end of FY2026; implies ~$32.7B in fuel sales (ESTIMATE). CEO confirmed ~50% of gas buyers enter the warehouse.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F035",
@@ -614,7 +658,9 @@
       "status": "confirmed",
       "notes": "10-K states 'approximately $33.00' after a $1/hr top-of-scale raise in March 2026. Compares to BLS median retail salesperson wage of $17.03/hr.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F037",
@@ -631,7 +677,9 @@
       "status": "confirmed",
       "notes": "Covers employees with at least one year of service; excludes first-year/seasonal turnover.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F038",
@@ -665,7 +713,9 @@
       "status": "confirmed",
       "notes": "Across 601 U.S./PR clubs ($154.8M/club); operating income $2.442B (2.63% of net sales).",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F040",
@@ -733,7 +783,9 @@
       "status": "confirmed",
       "notes": "$2,853M membership fees / $4,111M operating income = 69.40% (nearly 70%).",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F044",
@@ -750,7 +802,9 @@
       "status": "confirmed",
       "notes": "Introduced at $1.50 in 1985; CFO Gary Millerchip reaffirmed the $1.50 price on Q4 FY2025/FY2026 earnings calls.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F045",
@@ -767,7 +821,9 @@
       "status": "confirmed",
       "notes": "$2,853 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F046",
@@ -784,7 +840,9 @@
       "status": "confirmed",
       "notes": "$3,142 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F047",
@@ -801,7 +859,9 @@
       "status": "confirmed",
       "notes": "$3,352 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F048",
@@ -818,7 +878,9 @@
       "status": "confirmed",
       "notes": "$3,541 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F049",
@@ -835,7 +897,9 @@
       "status": "confirmed",
       "notes": "$3,877 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F050",
@@ -852,7 +916,9 @@
       "status": "confirmed",
       "notes": "$4,224 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F051",
@@ -869,7 +935,9 @@
       "status": "confirmed",
       "notes": "$4,580 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F052",
@@ -886,7 +954,9 @@
       "status": "confirmed",
       "notes": "$4,828 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F053",
@@ -903,7 +973,9 @@
       "status": "confirmed",
       "notes": "$5,323 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     },
     {
       "id": "F054",
@@ -920,7 +992,9 @@
       "status": "confirmed",
       "notes": "$5,907 million membership fees.",
       "weak_source": false,
-      "verified": false
+      "verified": true,
+      "verified_by": "claude",
+      "verified_at": "2026-12-16"
     }
   ]
 }

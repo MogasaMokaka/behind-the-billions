@@ -54,3 +54,20 @@ terms:
   vertical integration: "owning the whole chain from factory to store"
   loss leader: "a cheap item used to pull shoppers through the door"
   economies of scale: "getting cheaper per item as you make more"
+
+# On-screen short label/title replacements (PHASE_EP1_FIX Step 2)
+onscreen:
+  gaap operating income: "Profit from running the business"
+  operating income: "Profit from running the business"
+  operating profit: "Profit from running the business"
+  gross margin: "Kept from each sale"
+  skus: "items"
+  sku: "items"
+  accounts payable: "money owed to suppliers"
+  ex-fees: "without card fees"
+  ex fees: "without card fees"
+  gold star: "basic card"
+  inventory days: "days on the shelf"
+  retention rate: "still there after 1 year"
+  retention: "still there after 1 year"
+

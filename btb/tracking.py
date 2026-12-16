@@ -57,10 +57,13 @@ def ensure_csv(csv_path: Path | None = None) -> Path:
     return p
 
 
-def read_rows(csv_path: Path | None = None) -> list[dict[str, str]]:
+def read_rows(csv_path: Path | None = None, *, include_tests: bool = False) -> list[dict[str, str]]:
     p = ensure_csv(csv_path)
     with open(p, "r", newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    if include_tests:
+        return rows
+    return [r for r in rows if not C.is_test_project(str(r.get("slug", "")).strip())]
 
 
 def write_rows(rows: list[dict[str, Any]], csv_path: Path | None = None) -> Path:
@@ -154,5 +157,8 @@ def format_stats(stats: dict[str, Any]) -> str:
 
 
 def get_buffer(root: Path | None = None) -> list[dict[str, Any]]:
-    """Return finished-but-unpublished projects (target: keep 3 ready)."""
-    return [p for p in ST.list_projects(root=root) if p.get("stage") in READY_STAGES]
+    """Return finished-but-unpublished non-test projects (target: keep 3 ready)."""
+    return [
+        p for p in ST.list_projects(root=root)
+        if p.get("stage") in READY_STAGES and not C.is_test_project(str(p.get("slug", "")), root=root)
+    ]

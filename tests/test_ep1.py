@@ -201,7 +201,7 @@ def test_step7_google_drive_inbox_pull_archive_move_and_clean(tmp_path: Path):
     (inbox / "thumb_obj_a.png").write_bytes(b"PNG2")
     (inbox / "mystery_pic.png").write_bytes(b"PNG3")
 
-    pulled = DRV.pull_inbox_images("ep-drive", root=proj_root, backup_dir=fake_drive)
+    pulled = DRV.pull_inbox_images("ep-drive", root=proj_root, backup_dir=fake_drive, map_by_order=False)
     assert pulled["ok"] is True
     assert "images/IMG01.png" in pulled["copied"]
     assert "thumbs_src/thumb_obj_A.png" in pulled["copied"]
@@ -214,7 +214,7 @@ def test_step7_google_drive_inbox_pull_archive_move_and_clean(tmp_path: Path):
     (pdir / "out" / "ep-drive.mp4").write_bytes(b"VIDEO")
     (pdir / "audio").mkdir()
     (pdir / "audio" / "s01.m4a").write_bytes(b"AUDIO")
-    (pdir / "build").mkdir()
+    (pdir / "build").mkdir(exist_ok=True)
     (pdir / "build" / "cache.bin").write_bytes(b"CACHE")
 
     ST.mark_stage("ep-drive", "published", root=proj_root)
@@ -236,7 +236,7 @@ def test_step7_google_drive_inbox_pull_archive_move_and_clean(tmp_path: Path):
     assert (pub / "images" / "IMG01.png").is_file()
 
     # 3. clean_all_published clears any remaining build/ cache on published projects
-    (pdir / "build").mkdir()
+    (pdir / "build").mkdir(exist_ok=True)
     (pdir / "build" / "tmp.dat").write_bytes(b"123456")
     msg = ORCH.clean_all_published(root=proj_root, confirmed=True)
     assert "ep-drive" in msg

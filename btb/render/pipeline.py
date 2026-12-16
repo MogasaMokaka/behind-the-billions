@@ -65,7 +65,7 @@ def _output_path(proj: S.Project, preview: bool, is_tts: bool, out_path: Path | 
     parts = [proj.slug]
     if preview:
         parts.append("preview")
-    if is_tts:
+    if is_tts and C.voice_mode() != "ai":
         parts.append("TTS")
     return proj.out / ("_".join(parts) + ".mp4")
 
@@ -147,27 +147,56 @@ def prepare(slug: str, preview: bool = False, force_tts: bool = False, out_path:
 
 
 def build_tts_timeline(proj: S.Project, sr: int = AIO.SR) -> tuple[np.ndarray, list[dict]]:
-    """Synthesize placeholder edge-tts narration per scene and build a synced timeline."""
+    """Synthesize AI narration per scene (per-sentence + section pauses) and build a synced timeline."""
+    vc = C.voice_config()
     min_s = float(C.brand()["timing"]["min_scene_seconds"])
-    lead = 0.12
-    tail = 0.22
+    sec_pause = float(vc.get("section_pause_s", 0.6))
+    lead = 0.10
+    tail = 0.18
     clips: list[np.ndarray] = []
     timings: list[dict] = []
     t = 0.0
     tts_dir = proj.build / "tts"
+    prev_sec: str | None = None
     for sc in proj.scenes:
-        mp3 = TTS.synth(sc["line"], tts_dir)
-        raw = AIO.load(mp3, sr)
-        wav = AIO.trim_silence(raw, sr, keep=0.05)
+        cur_sec = sc.get("section")
+        if prev_sec is not None and cur_sec != prev_sec and sec_pause > 0:
+            t += sec_pause
+        wav = TTS.synth_sentences_wav(sc["line"], tts_dir, sr=sr)
         dur = max(min_s, len(wav) / sr + lead + tail)
         timings.append({"id": sc["id"], "start": round(t, 3), "end": round(t + dur, 3)})
         clips.append(wav)
         t += dur
+        prev_sec = cur_sec
     total_n = int(round(t * sr))
     voice = np.zeros(total_n, dtype=np.float32)
     for tm, wav in zip(timings, clips):
         MIX.place(voice, wav, tm["start"] + lead, 1.0, sr)
     return voice, timings
+
+
+def _even_words_from_scenes(render_scenes: list[dict], timings: list[dict]) -> list[dict]:
+    """Build even word-level timestamps from scene lines when aligned_words.json is unavailable."""
+    words: list[dict] = []
+    for sc, tm in zip(render_scenes, timings):
+        if sc.get("type") in ("case_intro", "case_outro"):
+            continue
+        line = str(sc.get("line") or "").strip()
+        if not line:
+            continue
+        toks = line.split()
+        if not toks:
+            continue
+        s0 = float(tm["start"]) + 0.08
+        s1 = max(s0 + 0.15, float(tm["end"]) - 0.10)
+        step = (s1 - s0) / len(toks)
+        for idx, tok in enumerate(toks):
+            words.append({
+                "word": tok,
+                "start": round(s0 + idx * step, 3),
+                "end": round(s0 + (idx + 1) * step, 3),
+            })
+    return words
 
 
 def _load_voice_audio(proj: S.Project, audio_mode: str, sr: int = AIO.SR) -> np.ndarray:
@@ -234,6 +263,24 @@ def render_project(slug: str, preview: bool = False, dry_run: bool = False, forc
 
     from .. import brand_assets as BA
     render_scenes, timings, voice = BA.inject_brand_bookends(proj, proj.scenes, timings, voice, captions=captions, sr=AIO.SR)
+
+    # Step 1 (PHASE_EP1_FIX): Karaoke captions in EVERY render (preview, AI voice, real voice)
+    if captions is None:
+        from ..captions import render as CAP_RENDER
+        words_path = proj.build / "aligned_words.json"
+        cap_words: list[dict] = []
+        if words_path.is_file():
+            try:
+                cap_words = json.loads(words_path.read_text(encoding="utf-8"))
+            except Exception:
+                cap_words = []
+        if not cap_words:
+            cap_words = _even_words_from_scenes(render_scenes, timings)
+        if cap_words:
+            if fmt == "short":
+                captions = CAP_RENDER.ShortsCaptions(cap_words, W, H)
+            else:
+                captions = CAP_RENDER.LongCaptions(cap_words, W, H)
 
     total_dur = max(timings[-1]["end"] if timings else 0.0, len(voice) / AIO.SR if len(voice) else 0.0)
     if timings and total_dur > timings[-1]["end"]:

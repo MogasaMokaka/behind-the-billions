@@ -59,3 +59,39 @@ def env_status() -> dict[str, bool]:
 def shorts_enabled() -> bool:
     return bool(brand().get("shorts", {}).get("enabled", True))
 
+
+def voice_config() -> dict:
+    defaults = {
+        "mode": "ai",
+        "engine": "edge-tts",
+        "name": "en-US-AndrewMultilingualNeural",
+        "rate": "-4%",
+        "pitch": "+0Hz",
+        "section_pause_s": 0.6,
+        "sentence_pause_s": 0.25,
+    }
+    cfg = dict(defaults)
+    cfg.update(brand().get("voice") or {})
+    if not str(cfg.get("name") or "").strip():
+        cfg["name"] = "en-US-AndrewMultilingualNeural"
+    return cfg
+
+
+def voice_mode() -> str:
+    return str(voice_config().get("mode", "human")).strip().lower()
+
+
+def is_test_project(slug: str, root: Path | None = None) -> bool:
+    """Return True if `projects/<slug>/project.json` has `{"test": true}`."""
+    import json
+    base = root or PROJECTS
+    pj = base / slug / "project.json"
+    if not pj.is_file():
+        return False
+    try:
+        return bool(json.loads(pj.read_text(encoding="utf-8")).get("test"))
+    except Exception:
+        return False
+
+
+

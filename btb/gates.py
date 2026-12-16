@@ -65,8 +65,13 @@ def check_tts_gate(
     dry_run: bool = False,
     use_tts: bool = True,
     step: str = "render",
+    voice_mode: str | None = None,
 ) -> None:
-    """Block final (non-preview) renders when real section audio is missing, unless allow_tts."""
+    """Block final (non-preview) renders when real section audio is missing (human voice mode only)."""
+    from . import config as C
+    mode = (voice_mode or C.voice_mode()).strip().lower()
+    if mode == "ai":
+        return
     if preview or dry_run or not use_tts:
         return
     # If build/voice.wav exists AND no section audio is missing, real voice is present
