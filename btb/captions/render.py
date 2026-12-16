@@ -12,19 +12,60 @@ from .srt import chunk_long_captions, chunk_short_captions
 
 
 class LongCaptions:
-    """1-line bottom-centred captions for 16:9 long videos (never overlaps chart source text)."""
+    """1-line bottom-centred karaoke captions for 16:9 long videos.
+
+    - Layout each line ONCE (word positions fixed; zero jitter when highlight moves).
+    - Highlights the currently spoken word in brand gold with a 3 px gold underline.
+    - Soft dark rounded backing (~45% opacity) for readability on light art.
+    - Keeps >= 24 px clear below chart source text.
+    """
 
     def __init__(self, words: list[dict], W: int, H: int, max_chars: int | None = None):
         self.W, self.H = W, H
         cfg = C.brand()["captions"]["long"]
         self.chunks = chunk_long_captions(words, max_chars=max_chars or cfg["max_chars"])
+        self._ensure_word_timings()
         self.font_path = str(C.ROOT / cfg["font"])
         self.base_size = max(14, int(round(H * float(cfg["size_ratio"]))))
         self.stroke = max(1, int(round(float(cfg["outline_px"]) * (H / 1080.0))))
-        self.color = C.rgb(cfg["color"])
+        self.color = C.rgb(cfg.get("spoken_color", cfg["color"]))
+        self.upcoming_color = C.rgb(cfg.get("upcoming_color", cfg["color"]))
+        self.highlight = bool(cfg.get("highlight", True))
+        self.hi_color = C.rgb(cfg.get("highlight_color", "#F5B700"))
         self.outline = C.rgb(cfg["outline_color"])
+        self.backing_alpha = int(round(255 * float(cfg.get("backing_opacity", 0.45))))
+        self.navy = C.rgb("navy")
         self.bottom_y = int(round(H * (1.0 - float(cfg["bottom_margin_ratio"]))))
-        self._cache: dict[int, Image.Image] = {}
+        self.pad_x = max(14, int(round(W * 0.014)))
+        self.pad_y = max(6, int(round(H * 0.008)))
+        self.radius = max(10, int(round(18 * (H / 1080.0))))
+        self._layout_cache: dict[int, dict] = {}
+        self._frame_cache: dict[tuple[int, int | None], Image.Image] = {}
+
+    def _ensure_word_timings(self) -> None:
+        """Fallback to even word timing inside a chunk when word timestamps are missing."""
+        for ch in self.chunks:
+            ws = ch.get("words") or []
+            if not ws:
+                continue
+            if all("start" in w and "end" in w for w in ws):
+                continue
+            st = float(ch.get("start", 0.0))
+            en = float(ch.get("end", st + 1.0))
+            step = max(0.05, (en - st) / len(ws))
+            for i, w in enumerate(ws):
+                w["start"] = round(st + i * step, 3)
+                w["end"] = round(st + (i + 1) * step, 3)
+
+    def shift_after(self, split_t: float, delta: float) -> None:
+        """Shift all chunk & word timestamps starting at/after split_t by +delta seconds."""
+        for ch in self.chunks:
+            if float(ch["start"]) >= split_t - 0.05:
+                ch["start"] = round(float(ch["start"]) + delta, 3)
+                ch["end"] = round(float(ch["end"]) + delta, 3)
+                for w in ch.get("words") or []:
+                    w["start"] = round(float(w["start"]) + delta, 3)
+                    w["end"] = round(float(w["end"]) + delta, 3)
 
     def _active_index(self, t: float) -> int | None:
         for i, ch in enumerate(self.chunks):
@@ -32,39 +73,120 @@ class LongCaptions:
                 return i
         return None
 
-    def _render_chunk(self, idx: int) -> Image.Image:
-        im = self._cache.get(idx)
-        if im is not None:
-            return im
-        text = self.chunks[idx]["text"]
-        max_w = int(self.W * 0.90)
+    def active_word_index(self, idx: int, t: float) -> int | None:
+        """Return index of currently highlighted word, or None on silence > 0.6s."""
+        if not self.highlight:
+            return None
+        ws = self.chunks[idx].get("words") or []
+        if not ws:
+            return None
+        chosen: int | None = None
+        for wi, w in enumerate(ws):
+            if t >= float(w["start"]):
+                chosen = wi
+        if chosen is None:
+            return 0 if t >= float(self.chunks[idx]["start"]) else None
+        # Silence > 0.6 s after the last spoken word's end -> keep line with no highlight
+        if t - float(ws[chosen]["end"]) > 0.6:
+            return None
+        return chosen
+
+    def active_word_at(self, t: float) -> int | None:
+        idx = self._active_index(t)
+        if idx is None:
+            return None
+        return self.active_word_index(idx, t)
+
+    def _layout_chunk(self, idx: int) -> dict:
+        lay = self._layout_cache.get(idx)
+        if lay is not None:
+            return lay
+        ch = self.chunks[idx]
+        words = [w["word"] for w in (ch.get("words") or [])] or ch["text"].split()
+        full_text = " ".join(words)
+        max_w = int(self.W * 0.90) - self.pad_x * 2
         sz = self.base_size
         f = font_file(self.font_path, sz)
-        while sz > 14 and text_size(text, f, self.stroke)[0] > max_w:
+        while sz > 14 and text_size(full_text, f, self.stroke)[0] > max_w:
             sz = int(sz * 0.92)
             f = font_file(self.font_path, sz)
-        im = render_text(text, f, self.color, stroke=self.stroke, stroke_fill=self.outline,
-                         shadow=max(1, self.stroke))
-        self._cache[idx] = im
-        return im
+
+        space_w = max(6, int(round(sz * 0.28)))
+        shadow = max(1, self.stroke)
+        # Measure every word ONCE at fixed font size (identical box regardless of color)
+        normal_imgs = [render_text(tok, f, self.color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
+        hi_imgs = [render_text(tok, f, self.hi_color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
+
+        max_h = max((im.height for im in normal_imgs), default=sz)
+        total_w = sum(im.width for im in normal_imgs) + space_w * max(0, len(normal_imgs) - 1)
+        pill_w = total_w + self.pad_x * 2
+        pill_h = max_h + self.pad_y * 2 + max(3, int(round(3 * (self.H / 1080.0))))
+
+        box_x = (self.W - pill_w) // 2
+        box_y = self.bottom_y - pill_h
+
+        positions: list[tuple[int, int, int, int]] = []
+        cx = self.pad_x
+        for im in normal_imgs:
+            wy = self.pad_y + (max_h - im.height) // 2
+            positions.append((cx, wy, im.width, im.height))
+            cx += im.width + space_w
+
+        lay = {
+            "words": words,
+            "normal_imgs": normal_imgs,
+            "hi_imgs": hi_imgs,
+            "positions": positions,
+            "pill_size": (pill_w, pill_h),
+            "box": (box_x, box_y, box_x + pill_w, box_y + pill_h),
+        }
+        self._layout_cache[idx] = lay
+        return lay
+
+    def word_positions(self, idx: int) -> list[tuple[int, int, int, int]]:
+        """Fixed (x, y, w, h) coordinates of every word in chunk idx (in screen coords)."""
+        lay = self._layout_chunk(idx)
+        bx, by, _, _ = lay["box"]
+        return [(bx + x, by + y, w, h) for x, y, w, h in lay["positions"]]
+
+    def _render_chunk(self, idx: int, hi_idx: int | None) -> Image.Image:
+        key = (idx, hi_idx)
+        cached = self._frame_cache.get(key)
+        if cached is not None:
+            return cached
+        from PIL import ImageDraw
+
+        lay = self._layout_chunk(idx)
+        pw, ph = lay["pill_size"]
+        canvas = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+        d = ImageDraw.Draw(canvas)
+        d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=self.radius, fill=self.navy + (self.backing_alpha,))
+        ul_h = max(2, int(round(3 * (self.H / 1080.0))))
+        for i, (wx, wy, ww, wh) in enumerate(lay["positions"]):
+            im = lay["hi_imgs"][i] if (hi_idx is not None and i == hi_idx) else lay["normal_imgs"][i]
+            canvas.alpha_composite(im, (wx, wy))
+            if hi_idx is not None and i == hi_idx:
+                uy = min(ph - ul_h - 2, wy + wh - 1)
+                d.rectangle([wx, uy, wx + ww, uy + ul_h], fill=self.hi_color + (255,))
+        self._frame_cache[key] = canvas
+        return canvas
 
     def caption_box(self, t: float) -> tuple[int, int, int, int] | None:
         idx = self._active_index(t)
         if idx is None:
             return None
-        im = self._render_chunk(idx)
-        x = (self.W - im.width) // 2
-        y = self.bottom_y - im.height
-        return (x, y, x + im.width, y + im.height)
+        return self._layout_chunk(idx)["box"]
 
     def overlay(self, frame: Image.Image, t: float) -> Image.Image:
         idx = self._active_index(t)
         if idx is None:
             return frame
-        im = self._render_chunk(idx)
-        x = (self.W - im.width) // 2
-        y = self.bottom_y - im.height
-        frame.paste(im, (x, y), im)
+        hi_idx = self.active_word_index(idx, t)
+        im = self._render_chunk(idx, hi_idx)
+        bx, by, _, _ = self._layout_chunk(idx)["box"]
+        rgba = frame.convert("RGBA")
+        rgba.alpha_composite(im, (bx, by))
+        frame.paste(rgba.convert("RGB"))
         return frame
 
 

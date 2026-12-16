@@ -111,3 +111,53 @@ def test_step10_visual_fixes_counters_compare_dangling_and_overlap():
         scenes_stub,
     )
     assert len(errs_bad) >= 2
+
+
+def test_step11_karaoke_long_captions_fixed_positions_and_highlight():
+    from btb.captions.render import LongCaptions
+    from btb.charts.draw import make_chart
+
+    W, H = 1920, 1080
+    words = [
+        {"word": "Costco", "start": 0.0, "end": 0.4},
+        {"word": "made", "start": 0.4, "end": 0.7},
+        {"word": "$5.9", "start": 0.7, "end": 1.1},
+        {"word": "billion", "start": 1.1, "end": 1.5},
+        {"word": "in", "start": 1.5, "end": 1.7},
+        {"word": "fees.", "start": 1.7, "end": 2.1},
+    ]
+    caps = LongCaptions(words, W, H)
+    assert len(caps.chunks) == 1
+
+    # Positions identical across all frames of the same line
+    pos_0 = caps.word_positions(0)
+    box_0 = caps.caption_box(0.1)
+    box_1 = caps.caption_box(0.8)
+    box_2 = caps.caption_box(1.8)
+    assert box_0 == box_1 == box_2
+    assert caps.word_positions(0) == pos_0
+
+    # Highlighted word index matches aligned word at sample times
+    assert caps.active_word_at(0.1) == 0
+    assert caps.active_word_at(0.8) == 2
+    assert caps.active_word_at(1.2) == 3
+    assert caps.active_word_at(1.9) == 5
+
+    # Silence > 0.6 s clears highlight while keeping line
+    words_gap = [
+        {"word": "Wait", "start": 0.0, "end": 0.3},
+        {"word": "now.", "start": 1.5, "end": 1.9},
+    ]
+    caps_gap = LongCaptions(words_gap, W, H)
+    assert caps_gap.active_word_at(0.2) == 0
+    assert caps_gap.active_word_at(1.1) is None  # 0.8s after word 0 end -> no highlight
+    assert caps_gap.active_word_at(1.6) == 1
+
+    # Chart source spacing remains >= 24 px above karaoke caption pill
+    ch = make_chart({
+        "kind": "bar", "title": "Fees", "labels": ["2025", "2026"],
+        "values": [5.3, 5.9], "unit": "$B", "source": "Costco FY2026 10-K",
+    }, W, H, 4.0)
+    ch.frame(2.0)
+    assert ch.source_box is not None and box_0 is not None
+    assert box_0[1] - ch.source_box[3] >= 24

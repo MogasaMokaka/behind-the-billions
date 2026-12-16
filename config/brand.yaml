@@ -48,6 +48,11 @@ captions:
     max_chars: 42
     lines: 1
     color: "#FFFFFF"
+    highlight: true
+    highlight_color: "#F5B700"
+    spoken_color: "#FFFFFF"
+    upcoming_color: "#FFFFFF"
+    backing_opacity: 0.45
     outline_color: "#000000"
     outline_px: 4
     size_ratio: 0.045      # font size as fraction of video height
