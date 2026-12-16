@@ -38,6 +38,7 @@ HELP_TEXT = (
     "/status — show current project stage & missing files\n"
     "/projects — list all projects\n"
     "/resume <slug> — switch to and resume a project\n"
+    "/import <slug> — import a Gemini Deep Research export (.md/.txt/.docx)\n"
     "/skipimages — continue with branded placeholders for missing images\n"
     "/buffer — list finished-but-unpublished videos\n"
     "/published <slug> <youtube_url> — mark video published (+ backup + channel post)\n"
@@ -261,6 +262,22 @@ class BotController:
         elif stage == "aligned":
             self._spawn("render", self._run_render_step(update.effective_chat.id, context.bot, slug), update.effective_chat.id, context.bot)
 
+    async def cmd_import(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        args = getattr(context, "args", []) or []
+        if not args:
+            await update.effective_message.reply_text("Usage: /import <slug> (then send your .md, .txt, or .docx Deep Research file)")
+            return
+        slug = re.sub(r"[^a-z0-9-]+", "-", args[0].strip().lower()).strip("-") or "video-project"
+        ST.set_active_slug(slug)
+        st = ST.load_state(slug, root=self.root)
+        st["pending_action"] = {"type": "import", "slug": slug}
+        ST.save_state(slug, st, root=self.root)
+        await update.effective_message.reply_text(
+            f"Ready to import Deep Research for '{slug}'. Send the `.md`, `.txt`, or `.docx` file now."
+        )
+
     async def cmd_skipimages(self, update, context) -> None:
         if not self._allowed(update):
             return
@@ -378,6 +395,15 @@ class BotController:
         if data.startswith("fact_ok:") or data.startswith("fact_fix:"):
             action, slug, fid = data.split(":", 2)
             verified = action == "fact_ok"
+            if verified:
+                doc = GSTEPS.load_facts(slug, root=self.root)
+                target = next((f for f in doc.get("facts", []) if str(f.get("id", "")).upper() == fid.upper()), None)
+                if target and target.get("weak_source"):
+                    await q.edit_message_text(
+                        f"{q.message.text}\n\n⚠️ Blocked: '{fid}' has a weak/unconfirmed source ({target.get('source_url') or 'none'}). "
+                        f"Replace its source URL in facts.json with a primary filing before verifying."
+                    )
+                    return
             GSTEPS.verify_fact(slug, fid, verified=verified, root=self.root)
             label = "✅ Verified" if verified else "✏️ Marked needs fix"
             await q.edit_message_text(f"{q.message.text}\n\nStatus: {label}")
@@ -526,6 +552,25 @@ class BotController:
         ok_sz, sz_err = H.check_download_size(size)
         if not ok_sz:
             await msg.reply_text(sz_err)
+            return
+
+        # Handle Deep Research file upload when /import <slug> is active
+        st_cur = ST.load_state(slug, root=self.root)
+        pa = st_cur.get("pending_action") or {}
+        ext_low = Path(fname).suffix.lower()
+        if pa.get("type") == "import" and ext_low in {".md", ".txt", ".docx"}:
+            from .. import research_import as RI
+            pdir.mkdir(parents=True, exist_ok=True)
+            dest = pdir / f"research_deep{ext_low}"
+            tg_file = await context.bot.get_file(fobj.file_id)
+            await tg_file.download_to_drive(str(dest))
+            res = await asyncio.to_thread(RI.import_deep_research, slug, dest, None, self.root)
+            ST.mark_stage(slug, "researched", root=self.root, topic=res["topic"], pending_action=None)
+            await msg.reply_text(
+                f"Imported Deep Research for '{slug}' ✅\n"
+                f"Facts mapped: {res['facts_count']} (weak/unconfirmed: {res['weak_source_count']})\n"
+                f"Topic: {res['topic']}"
+            )
             return
 
         is_img = mime.startswith("image/") or Path(fname).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
@@ -823,6 +868,7 @@ def build_application(token: str, admin_chat_id: int, root: Path | None = None, 
     app.add_handler(CommandHandler("status", ctrl.cmd_status))
     app.add_handler(CommandHandler("projects", ctrl.cmd_projects))
     app.add_handler(CommandHandler("resume", ctrl.cmd_resume))
+    app.add_handler(CommandHandler("import", ctrl.cmd_import))
     app.add_handler(CommandHandler("skipimages", ctrl.cmd_skipimages))
     app.add_handler(CommandHandler("cancel", ctrl.cmd_cancel))
     app.add_handler(CommandHandler("buffer", ctrl.cmd_buffer))

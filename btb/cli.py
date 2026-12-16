@@ -56,7 +56,14 @@ def build_parser() -> argparse.ArgumentParser:
     rs = sub.add_parser("research", help="generate research.md and facts.json for a topic")
     rs.add_argument("slug")
     rs.add_argument("topic")
+    rs.add_argument("--force", action="store_true", help="overwrite imported Deep Research")
     _add_dry(rs)
+
+    ri = sub.add_parser("research-import", help="import a Gemini Pro Deep Research export (.md/.txt/.docx)")
+    ri.add_argument("slug")
+    ri.add_argument("file")
+    ri.add_argument("--topic", default=None, help="override inferred topic")
+    _add_dry(ri)
 
     sc = sub.add_parser("script", help="generate spoken script + readability check")
     sc.add_argument("slug")
@@ -78,6 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     mk = sub.add_parser("make", help="run research -> script -> scenes -> imageprompts -> package")
     mk.add_argument("slug")
     mk.add_argument("topic")
+    mk.add_argument("--force", action="store_true", help="overwrite imported Deep Research")
     _add_dry(mk)
 
     fc = sub.add_parser("facts", help="list or verify numbers in facts.json")
@@ -169,8 +177,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "research":
         from .gemini import steps
-        doc = steps.run_research(args.slug, args.topic, dry_run=dry)
+        doc = steps.run_research(args.slug, args.topic, dry_run=dry, force=bool(getattr(args, "force", False)))
         print(f"Research saved for {args.slug} ({len(doc.get('facts', []))} facts, grounded={doc.get('grounded')})")
+        return 0
+    if args.command == "research-import":
+        from . import research_import as RI
+        res = RI.import_deep_research(args.slug, args.file, topic=args.topic)
+        print(
+            f"Imported Deep Research for {res['slug']}: {res['facts_count']} facts "
+            f"({res['weak_source_count']} weak/unconfirmed: {', '.join(res['weak_fact_ids']) or 'none'})"
+        )
         return 0
     if args.command == "script":
         from .gemini import steps
@@ -195,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "make":
         from .gemini import steps
-        res = steps.run_make(args.slug, args.topic, dry_run=dry)
+        res = steps.run_make(args.slug, args.topic, dry_run=dry, force=bool(getattr(args, "force", False)))
         print(
             f"make complete for {res['slug']} (model={res['model']}): "
             f"{res['facts_count']} facts, {res['sections_count']} sections, "

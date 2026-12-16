@@ -197,3 +197,28 @@ def test_step4_company_logo_in_thumbnail_bounds_and_no_overlap(tmp_path: Path):
     assert not (lx1 < mx2 and lx2 > mx1 and ly1 < my2 and ly2 > my1), f"Logo {var_a['logo_box']} overlaps mascot {var_a['mascot_box']}"
     # Detective stays larger than logo
     assert (mx2 - mx1) * (my2 - my1) > (lx2 - lx1) * (ly2 - ly1)
+
+
+def test_step5_deep_research_import_costco_and_no_overwrite(tmp_path: Path):
+    from btb import config as C
+    from btb import research_import as RI
+
+    src = C.ROOT / "research" / "costco" / "costco_research.md"
+    assert src.is_file()
+    res = RI.import_deep_research("costco-ep1", src, root=tmp_path)
+    assert res["facts_count"] == 42
+    assert res["weak_source_count"] == 2
+    assert set(res["weak_fact_ids"]) == {"F013", "F027"}
+
+    pdir = tmp_path / "costco-ep1"
+    assert (pdir / "research_deep.md").is_file()
+    cleaned = (pdir / "research.md").read_text(encoding="utf-8")
+    assert "[span_" not in cleaned
+    meta = json.loads((pdir / "research_meta.json").read_text(encoding="utf-8"))
+    assert meta["research_source"] == "deep_research"
+    assert "303.15" in meta["summary"]
+
+    # btb research must NOT overwrite imported deep_research unless force=True
+    doc_after = GSTEPS.run_research("costco-ep1", "How Costco makes money", dry_run=True, root=tmp_path, force=False)
+    assert len(doc_after["facts"]) == 42
+    assert doc_after.get("research_source") == "deep_research"

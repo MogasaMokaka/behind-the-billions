@@ -140,9 +140,20 @@ def _validate_research(data: dict[str, Any]) -> list[str]:
 
 
 def run_research(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
-                 client: GC.GeminiClient | GC.DryRunClient | None = None) -> dict[str, Any]:
-    cli = client or GC.get_client(dry_run=dry_run)
+                 client: GC.GeminiClient | GC.DryRunClient | None = None,
+                 force: bool = False) -> dict[str, Any]:
     pdir = _proj_dir(slug, root=root)
+    meta_path = pdir / "research_meta.json"
+    facts_path = pdir / "facts.json"
+    if not force and meta_path.is_file() and facts_path.is_file():
+        try:
+            meta_existing = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta_existing.get("research_source") == "deep_research":
+                print(f"[research] Skipping Gemini research for '{slug}' — Deep Research already imported (use --force to overwrite).")
+                return json.loads(facts_path.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    cli = client or GC.get_client(dry_run=dry_run)
     prompt = PR.render_template("research", {"topic": topic})
     data, grounded = cli.generate_json(prompt, step="research", validator=_validate_research, use_search=not dry_run)
 
@@ -605,9 +616,9 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
 
 def run_make(slug: str, topic: str, dry_run: bool = False, root: Path | None = None,
              client: GC.GeminiClient | GC.DryRunClient | None = None,
-             allow_unverified: bool = True) -> dict[str, Any]:
+             allow_unverified: bool = True, force: bool = False) -> dict[str, Any]:
     cli = client or GC.get_client(dry_run=dry_run)
-    facts_doc = run_research(slug, topic, dry_run=dry_run, root=root, client=cli)
+    facts_doc = run_research(slug, topic, dry_run=dry_run, root=root, client=cli, force=force)
     script_doc = run_script(slug, dry_run=dry_run, root=root, client=cli)
     scenes_doc = run_scenes(slug, dry_run=dry_run, root=root, client=cli)
     img_path = run_imageprompts(slug, dry_run=dry_run, root=root, client=cli)

@@ -1,0 +1,11 @@
+{
+  "slug": "costco-ep1",
+  "topic": "How Costco Makes Money Selling Cheap Stuff",
+  "summary": "Ask most shoppers how Costco makes money and they repeat a neat rumor: it sells groceries at cost and lives off membership fees. Costco’s audited FY2026 results (ended August 30, 2026) tell a sharper story. Costco generated $303.15 billion in total revenue—$297.25 billion from merchandise and $5.91 billion from membership fees—and $11.69 billion in operating income. Membership fees equaled 50.55% of operating income, down from roughly 70% in FY2017–FY2019, because hyper-efficient warehouse operations now generate the other $5.78 billion (49.45%). Costco holds merchandise gross margins to just 11.09%—less than half of Walmart (24.21%) or Kroger (23.30%)—by engineering radically lower operating costs: under 4,000 SKUs, palletized cross-docking, owned real estate (land and building at 80.4% of sites), minimal advertising, and a $100 billion Kirkland Signature brand. A fast 25.9-day average inventory cycle and prepaid fees also give Costco $6.27 billion in interest-free working capital. The flywheel holds because 84.1 million paid members renew at 92.3% in the U.S. and Canada, while 42.3 million Executive members drive 75.2% of sales. Key risks include slowing membership growth, tariff shocks, Walmart’s $120 Sam’s Club/Walmart+ bundle, and a ~48x–51x P/E multiple priced for perfection.",
+  "key_angles": [],
+  "grounded": true,
+  "research_source": "deep_research",
+  "source_file": "research_deep.md",
+  "facts_count": 42,
+  "weak_source_count": 2
+}
