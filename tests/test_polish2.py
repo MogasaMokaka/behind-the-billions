@@ -40,14 +40,17 @@ def test_step9_intro_outro_durations_corner_bug_and_coverage():
     outro_im = BA.draw_case_outro_frame(proj, 1280, 720, 2.0)
     assert outro_im.size == (1280, 720)
 
-    # Corner bug on long video: top-right, ~7% width, 70% opacity; NOT on Shorts
+    # Watermark corner bug is disabled by default (YouTube Studio adds channel watermark)
     timings = [{"id": proj.scenes[0]["id"], "start": 0.0, "end": 3.0}]
     src_long = engine.FrameSource(proj, [proj.scenes[0]], timings, 1920, 1080, 30)
-    assert src_long.bug_box is not None
-    bx1, by1, bx2, by2 = src_long.bug_box
-    assert bx1 > 1920 * 0.85 and by1 < 1080 * 0.10
-    assert abs((bx2 - bx1) - int(round(1920 * 0.07))) <= 2
-    assert abs(src_long.bug_opacity - 0.70) < 0.01
+    if C.watermark_enabled():
+        assert src_long.bug_box is not None
+        bx1, by1, bx2, by2 = src_long.bug_box
+        assert bx1 > 1920 * 0.85 and by1 < 1080 * 0.10
+        assert abs((bx2 - bx1) - int(round(1920 * 0.07))) <= 2
+        assert abs(src_long.bug_opacity - 0.70) < 0.01
+    else:
+        assert src_long.bug_box is None
 
     src_short = engine.FrameSource(proj, [proj.scenes[0]], timings, 1080, 1920, 30)
     assert src_short.bug_box is None

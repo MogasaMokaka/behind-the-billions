@@ -99,6 +99,9 @@ image_style:
 shorts:
   enabled: false
 
+watermark:
+  enabled: false
+
 voice:
   mode: ai
   engine: edge-tts

@@ -108,6 +108,35 @@ def _match_image_name(fname: str, expected_scene: list[str], expected_thumb: lis
     return None, ""
 
 
+def _downscale_and_save(src: Path, dest: Path, *, max_width: int = 1920, cutout_white: bool = False) -> None:
+    """Copy/downscale image to max_width px (preserving aspect ratio). Optionally rembg-cutout white bg."""
+    from PIL import Image
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with Image.open(src) as im:
+            im.load()
+            if im.width > max_width:
+                nh = max(1, int(round(im.height * max_width / im.width)))
+                im = im.resize((max_width, nh), Image.LANCZOS)
+            if cutout_white:
+                from .render.layers import cutout
+                tmp_src = dest.parent / f".tmp_{dest.name}"
+                im.convert("RGBA").save(tmp_src, format="PNG")
+                cut_img, _ = cutout(tmp_src, dest.parent / ".cutout_cache")
+                try:
+                    tmp_src.unlink()
+                except OSError:
+                    pass
+                cut_img.save(dest, format="PNG")
+                return
+            if dest.suffix.lower() == ".png":
+                im.save(dest, format="PNG", optimize=True)
+            else:
+                im.convert("RGB").save(dest, format="JPEG", quality=92)
+    except Exception:
+        shutil.copy2(src, dest)
+
+
 def _build_inbox_contact_sheet(mappings: list[tuple[str, Path]], out_path: Path) -> Path | None:
     """Render a labeled contact sheet (`IMG01 = orig.png`) so Jaqcus can confirm/swap in Telegram."""
     if not mappings:
@@ -184,7 +213,7 @@ def pull_inbox_images(
         dest_dir = pdir / subdir
         dest_dir.mkdir(parents=True, exist_ok=True)
         dest = dest_dir / target_name
-        shutil.copy2(f, dest)
+        _downscale_and_save(f, dest, max_width=1920, cutout_white=target_name.lower().startswith("thumb_obj_"))
         used_targets.add((subdir, target_name.lower()))
         copied.append(f"{subdir}/{target_name}")
         mappings.append((f"{target_name} = {f.name}", dest))
@@ -204,7 +233,7 @@ def pull_inbox_images(
                 dest_dir = pdir / subdir
                 dest_dir.mkdir(parents=True, exist_ok=True)
                 dest = dest_dir / target_name
-                shutil.copy2(f, dest)
+                _downscale_and_save(f, dest, max_width=1920, cutout_white=target_name.lower().startswith("thumb_obj_"))
                 copied.append(f"{subdir}/{target_name}")
                 mappings.append((f"{target_name} = {f.name}", dest))
             else:

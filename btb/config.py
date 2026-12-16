@@ -60,6 +60,10 @@ def shorts_enabled() -> bool:
     return bool(brand().get("shorts", {}).get("enabled", True))
 
 
+def watermark_enabled() -> bool:
+    return bool(brand().get("watermark", {}).get("enabled", False))
+
+
 def voice_config() -> dict:
     defaults = {
         "mode": "ai",

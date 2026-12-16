@@ -97,45 +97,41 @@ class LongCaptions:
             return None
         return self.active_word_index(idx, t)
 
-    def _layout_chunk(self, idx: int) -> dict:
-        lay = self._layout_cache.get(idx)
+    def _layout_chunk(self, idx: int, max_w_override: int | None = None) -> dict:
+        cache_key = (idx, max_w_override)
+        lay = self._layout_cache.get(cache_key)
         if lay is not None:
             return lay
         ch = self.chunks[idx]
         words = [w["word"] for w in (ch.get("words") or [])] or ch["text"].split()
         full_text = " ".join(words)
-        max_w = int(self.W * 0.90) - self.pad_x * 2
+        max_w = (max_w_override if max_w_override is not None else int(self.W * 0.90)) - self.pad_x * 2
+        max_w = max(80, max_w)
         sz = self.base_size
         f = font_file(self.font_path, sz)
         while sz > 14 and text_size(full_text, f, self.stroke)[0] > max_w:
             sz = int(sz * 0.92)
             f = font_file(self.font_path, sz)
 
-        # Step 5: measure exact font space width & glyph advances so spacing matches plain text
+        # Measure exact font space width & glyph advances so spacing matches plain text
         raw_space = max(4, int(round(f.getlength(" "))))
         shadow = max(1, self.stroke)
-        # Measure every word ONCE at fixed font size (identical box regardless of color)
         normal_imgs = [render_text(tok, f, self.color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
         hi_imgs = [render_text(tok, f, self.hi_color, stroke=self.stroke, stroke_fill=self.outline, shadow=shadow) for tok in words]
         advances = [max(1, int(round(f.getlength(tok)))) for tok in words]
 
         max_h = max((im.height for im in normal_imgs), default=sz)
-        # Word positions advance by exact glyph width + 1 normal space (transparent padding overlaps cleanly)
         positions: list[tuple[int, int, int, int]] = []
-        ul_spans: list[tuple[int, int]] = []
         cx = self.pad_x
         right_edge = self.pad_x
         for im, adv in zip(normal_imgs, advances):
             wy = self.pad_y + (max_h - im.height) // 2
             positions.append((cx, wy, im.width, im.height))
-            # Underline spans the actual glyph width (excluding outer stroke/shadow padding)
-            pad_l = max(0, (im.width - adv) // 2)
-            ul_spans.append((cx + pad_l, adv))
             right_edge = max(right_edge, cx + im.width)
             cx += adv + raw_space
 
         pill_w = (right_edge - self.pad_x) + self.pad_x * 2
-        pill_h = max_h + self.pad_y * 2 + max(3, int(round(3 * (self.H / 1080.0))))
+        pill_h = max_h + self.pad_y * 2
 
         box_x = (self.W - pill_w) // 2
         box_y = self.bottom_y - pill_h
@@ -145,13 +141,45 @@ class LongCaptions:
             "normal_imgs": normal_imgs,
             "hi_imgs": hi_imgs,
             "positions": positions,
-            "ul_spans": ul_spans,
             "space_w": raw_space,
             "pill_size": (pill_w, pill_h),
             "box": (box_x, box_y, box_x + pill_w, box_y + pill_h),
         }
-        self._layout_cache[idx] = lay
+        self._layout_cache[cache_key] = lay
         return lay
+
+    def _resolve_layout_and_box(self, idx: int, avoid_box: tuple[int, int, int, int] | None = None) -> tuple[dict, tuple[int, int, int, int]]:
+        lay = self._layout_chunk(idx)
+        bx1, by1, bx2, by2 = lay["box"]
+        if avoid_box is None:
+            return lay, (bx1, by1, bx2, by2)
+        ax1, ay1, ax2, ay2 = avoid_box
+        # Only dodge if vertically overlapping (or close)
+        if by2 < ay1 or by1 > ay2:
+            return lay, (bx1, by1, bx2, by2)
+        gap = max(28, int(round(40 * (self.W / 1920.0))))
+        # Check horizontal clearance >= gap
+        if bx2 + gap <= ax1 or bx1 >= ax2 + gap:
+            return lay, (bx1, by1, bx2, by2)
+        margin = max(20, int(round(self.W * 0.03)))
+        pw, ph = lay["pill_size"]
+        # Pick whichever side of Buck has more room
+        left_avail = max(0, ax1 - gap - margin)
+        right_avail = max(0, (self.W - margin) - (ax2 + gap))
+        if left_avail >= right_avail:
+            if pw > left_avail and left_avail >= 120:
+                lay = self._layout_chunk(idx, max_w_override=left_avail)
+                pw, ph = lay["pill_size"]
+            nx1 = max(margin, min(ax1 - gap - pw, margin + max(0, (left_avail - pw) // 2)))
+            ny1 = self.bottom_y - ph
+            return lay, (nx1, ny1, nx1 + pw, ny1 + ph)
+        else:
+            if pw > right_avail and right_avail >= 120:
+                lay = self._layout_chunk(idx, max_w_override=right_avail)
+                pw, ph = lay["pill_size"]
+            nx1 = max(ax2 + gap, min(self.W - margin - pw, ax2 + gap + max(0, (right_avail - pw) // 2)))
+            ny1 = self.bottom_y - ph
+            return lay, (nx1, ny1, nx1 + pw, ny1 + ph)
 
     def word_positions(self, idx: int) -> list[tuple[int, int, int, int]]:
         """Fixed (x, y, w, h) coordinates of every word in chunk idx (in screen coords)."""
@@ -159,42 +187,39 @@ class LongCaptions:
         bx, by, _, _ = lay["box"]
         return [(bx + x, by + y, w, h) for x, y, w, h in lay["positions"]]
 
-    def _render_chunk(self, idx: int, hi_idx: int | None) -> Image.Image:
-        key = (idx, hi_idx)
+    def _render_chunk(self, idx: int, hi_idx: int | None, lay: dict | None = None) -> Image.Image:
+        lay = lay or self._layout_chunk(idx)
+        pw, ph = lay["pill_size"]
+        key = (idx, hi_idx, pw)
         cached = self._frame_cache.get(key)
         if cached is not None:
             return cached
         from PIL import ImageDraw
 
-        lay = self._layout_chunk(idx)
-        pw, ph = lay["pill_size"]
         canvas = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
         d = ImageDraw.Draw(canvas)
         d.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=self.radius, fill=self.navy + (self.backing_alpha,))
-        ul_h = max(2, int(round(3 * (self.H / 1080.0))))
+        # Step 3 (PHASE_EP1_FINAL): NO underline/bar/line under words — active word is gold, others white
         for i, (wx, wy, ww, wh) in enumerate(lay["positions"]):
             im = lay["hi_imgs"][i] if (hi_idx is not None and i == hi_idx) else lay["normal_imgs"][i]
             canvas.alpha_composite(im, (wx, wy))
-            if hi_idx is not None and i == hi_idx:
-                ux, uw = lay["ul_spans"][i]
-                uy = min(ph - ul_h - 2, wy + wh - 1)
-                d.rectangle([ux, uy, ux + uw, uy + ul_h], fill=self.hi_color + (255,))
         self._frame_cache[key] = canvas
         return canvas
 
-    def caption_box(self, t: float) -> tuple[int, int, int, int] | None:
+    def caption_box(self, t: float, avoid_box: tuple[int, int, int, int] | None = None) -> tuple[int, int, int, int] | None:
         idx = self._active_index(t)
         if idx is None:
             return None
-        return self._layout_chunk(idx)["box"]
+        _, box = self._resolve_layout_and_box(idx, avoid_box=avoid_box)
+        return box
 
-    def overlay(self, frame: Image.Image, t: float) -> Image.Image:
+    def overlay(self, frame: Image.Image, t: float, avoid_box: tuple[int, int, int, int] | None = None) -> Image.Image:
         idx = self._active_index(t)
         if idx is None:
             return frame
         hi_idx = self.active_word_index(idx, t)
-        im = self._render_chunk(idx, hi_idx)
-        bx, by, _, _ = self._layout_chunk(idx)["box"]
+        lay, (bx, by, _, _) = self._resolve_layout_and_box(idx, avoid_box=avoid_box)
+        im = self._render_chunk(idx, hi_idx, lay=lay)
         rgba = frame.convert("RGBA")
         rgba.alpha_composite(im, (bx, by))
         frame.paste(rgba.convert("RGB"))

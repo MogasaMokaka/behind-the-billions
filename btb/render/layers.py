@@ -191,14 +191,15 @@ def cutout(path: Path, cache_dir: Path) -> tuple[Image.Image, str]:
 
 
 def mascot_image(proj, rel: str | None) -> tuple[Image.Image, bool]:
-    """(RGBA mascot, is_placeholder)."""
+    """(RGBA mascot, is_placeholder). Fails loudly if an approved Detective Buck pose file is missing."""
     p = proj.resolve_asset(rel) if rel else None
     if p is not None:
         img, _ = cutout(p, proj.build / "cutouts")
         return img, False
-    PM.ensure_all()
-    pose = PM.pose_for_name(rel or "")
-    return trim_alpha(load_rgba(PM.placeholder_path(pose))), True
+    raise FileNotFoundError(
+        f"Missing approved Detective Buck pose '{rel}'. "
+        f"Fallback silhouette is disabled — use an existing pose in assets/mascot/."
+    )
 
 
 def background_image(proj, rel: str | None, w: int, h: int, label: str = "", description: str = "",

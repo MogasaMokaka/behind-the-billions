@@ -49,7 +49,7 @@ The detective mascot IS the brand. He appears everywhere, always looks the same,
 - **Every long video:**
   - opens with the **case-file intro**: a 2–3 s sting after the hook: detective + "CASE #NNN" stamp + episode title (episode number auto-increments from the tracking sheet)
   - detective on screen in at least 1 scene per section (≥ 25% of scenes overall), pose matched to the line
-  - small **corner bug** (detective head icon, top-right, 70% opacity) on every non-mascot scene
+  - **no burned-in watermark** in videos (`watermark.enabled: false`; YouTube Studio adds the channel watermark)
   - ends with the **"Case closed" outro**: detective + stamp + next-episode tease, 5–8 s, matches YouTube end-screen layout (space for 1 video + subscribe element)
 - **Every Short:** detective in the first 2 seconds (hook pill corner) and the end card.
 - **Every thumbnail:** detective is the largest element. Never a thumbnail without him.
@@ -72,7 +72,7 @@ The detective mascot IS the brand. He appears everywhere, always looks the same,
 - Caption **text always comes from the script**, never from speech recognition. Jaqcus's spoken English may differ.
 - faster-whisper is used **only for timing** (word timestamps). Script words are aligned to the heard words; unmatched words get interpolated timings.
 - Any script line whose match ratio is below 0.8 is flagged as a mismatch ("line 14 doesn't match, re-record?").
-- Long video: **1 line**, bottom, max ~42 chars, white with black outline on a soft dark backing; the **word being spoken is highlighted in gold** (karaoke style), line layout fixed so nothing jitters. Also export a `.srt` from script text.
+- Long video: **1 line**, bottom, max ~42 chars, white with black outline/shadow on a soft dark backing; the **word being spoken is highlighted in gold `#F5B700`** (karaoke style, **no underline**, no bar/line under words), line layout fixed so nothing jitters, shifting away from Detective Buck by ≥ 40 px so captions never overlap him. Also export a `.srt` from script text.
 - Shorts: 2–4 words at a time, big, current word highlighted in accent gold, placed in the dedicated 66–78% caption band below the 18–62% visual band (away from TikTok/Shorts UI at the bottom and right).
 
 ## 6. Audio

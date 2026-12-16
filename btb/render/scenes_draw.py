@@ -26,6 +26,7 @@ class SceneRenderer:
         self.placeholders: list[str] = []
         self.mascot = None
         self.mascot_side = "right"
+        self.mascot_box: tuple[int, int, int, int] | None = None
         self.visual_bbox: tuple[int, int, int, int] = (0, 0, W, H)
         self.text_boxes: list[tuple[int, int, int, int]] = []
         if self.vertical:
@@ -93,6 +94,7 @@ class SceneRenderer:
 
     def _draw_mascot(self, frame: Image.Image, t: float, motion: str, delay: float = 0.0):
         if self.mascot is None:
+            self.mascot_box = None
             return
         m = self.mascot
         fw, fh = frame.size
@@ -103,6 +105,12 @@ class SceneRenderer:
         eff_delay = 0.0 if self.sc.get("instant_final") else delay
         xf = layer_motion(eff_motion, t, fw, fh, delay=eff_delay, idle_float=True)
         place(frame, m, x, y, xf, anchor="bottom")
+        # Record approximate bounding box for caption collision avoidance (Step 4.1)
+        vx1, vy1 = (self.visual_bbox[0], self.visual_bbox[1]) if self.vertical else (0, 0)
+        mx = vx1 + x + xf.dx
+        my_bot = vy1 + y + xf.dy
+        mw, mh = m.width * xf.scale, m.height * xf.scale
+        self.mascot_box = (int(mx - mw / 2), int(my_bot - mh), int(mx + mw / 2), int(my_bot))
 
     def _headline(self, text: str, max_w: float, size: int = 76, color="white") -> Image.Image:
         f = font("title", int(size * self.s))

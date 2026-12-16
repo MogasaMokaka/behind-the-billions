@@ -413,7 +413,12 @@ class BotController:
             msg += "\nUnmatched files in Drive Inbox (which IMGxx are these?): " + ", ".join(res["unmatched"])
         if res.get("missing"):
             msg += "\nStill missing: " + ", ".join(res["missing"])
-        await update.effective_message.reply_text(msg)
+        sheet = res.get("contact_sheet")
+        if sheet and Path(sheet).is_file() and not self.dry_run:
+            with open(sheet, "rb") as f:
+                await update.effective_message.reply_photo(photo=f, caption=msg[:1024])
+        else:
+            await update.effective_message.reply_text(msg)
 
     async def cmd_track(self, update, context) -> None:
         if not self._allowed(update):

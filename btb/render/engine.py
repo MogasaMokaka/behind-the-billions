@@ -30,11 +30,11 @@ class FrameSource:
         self.cache: dict[int, object] = {}
         self.placeholders: set[str] = set()
         self.total = timings[-1]["end"] if timings else 0.0
-        # Step 9 corner bug: top-right, ~7% of frame width, 70% opacity, long videos only (not Shorts)
+        # Watermark corner bug: disabled by default (YouTube Studio adds channel watermark)
         self.bug_opacity = 0.70
         self.bug_img: Image.Image | None = None
         self.bug_box: tuple[int, int, int, int] | None = None
-        if W > H:
+        if W > H and C.watermark_enabled():
             try:
                 bp = BA.ensure_bug_head()
                 raw_bug = Image.open(bp).convert("RGBA")
@@ -95,7 +95,12 @@ class FrameSource:
         if self.bug_img is not None and self.bug_box is not None and sc_type not in ("mascot", "case_intro", "case_outro"):
             img.paste(self.bug_img, (self.bug_box[0], self.bug_box[1]), self.bug_img)
         if self.captions is not None:
-            self.captions.overlay(img, t)
+            r = self.renderer(i)
+            avoid = getattr(r, "mascot_box", None) if sc_type == "mascot" else None
+            try:
+                self.captions.overlay(img, t, avoid_box=avoid)
+            except TypeError:
+                self.captions.overlay(img, t)
         return img
 
 

@@ -443,7 +443,7 @@
       "type": "chart",
       "chart": {
         "kind": "bar",
-        "title": "Kept from every $100 sold",
+        "title": "Left per $100 after paying for the goods",
         "labels": [
           "Costco",
           "Walmart",
