@@ -163,9 +163,14 @@ class MascotScene(SceneRenderer):
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "none"
         zoom, px, py = background_view(bgm, t, self.dur)
         bsw, bsh = self.bg.size
-        cw, ch = bsw / zoom, bsh / zoom
+        z = max(1.0, float(zoom))
+        cw, ch = bsw / z, bsh / z
         cx, cy = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
-        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+        x0 = max(0.0, min(float(bsw) - 1.0, cx - cw / 2))
+        y0 = max(0.0, min(float(bsh) - 1.0, cy - ch / 2))
+        x1 = max(x0 + 1.0, min(float(bsw), cx + cw / 2))
+        y1 = max(y0 + 1.0, min(float(bsh), cy + ch / 2))
+        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(x0, y0, x1, y1))
         other_x = self.sw / 2 if self.vertical else self.sw * (0.30 if self.mascot_side == "right" else 0.70)
         if self.prop is not None:
             place(stage, self.prop, other_x, self.sh * (0.50 if self.vertical else 0.55),
@@ -210,9 +215,14 @@ class ImageScene(SceneRenderer):
         bgm = self.motion if self.motion.startswith(("kenburns", "pan")) else "kenburns_in"
         zoom, px, py = background_view(bgm, t, self.dur)
         bsw, bsh = self.bg.size
-        cw, ch = bsw / zoom, bsh / zoom
+        z = max(1.0, float(zoom))
+        cw, ch = bsw / z, bsh / z
         cx, cy = bsw / 2 + px * (bsw - cw) / 2, bsh / 2 + py * (bsh - ch) / 2
-        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+        x0 = max(0.0, min(float(bsw) - 1.0, cx - cw / 2))
+        y0 = max(0.0, min(float(bsh) - 1.0, cy - ch / 2))
+        x1 = max(x0 + 1.0, min(float(bsw), cx + cw / 2))
+        y1 = max(y0 + 1.0, min(float(bsh), cy + ch / 2))
+        stage = self.bg.resize((self.sw, self.sh), Image.BILINEAR, box=(x0, y0, x1, y1))
         if self.motion == "shake":
             stage = zoom_frame(stage, 1.03)
             xf = layer_motion("shake", t, self.sw, self.sh)
