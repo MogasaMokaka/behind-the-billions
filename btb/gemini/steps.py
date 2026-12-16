@@ -488,6 +488,8 @@ def run_scenes(slug: str, dry_run: bool = False, root: Path | None = None,
     errs = S.validate(data)
     if errs:
         raise S.SceneValidationError(errs)
+    if not isinstance(data.get("episode"), int) or data["episode"] <= 0:
+        data["episode"] = resolve_episode_number(pdir)
     (pdir / "scenes.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return data
 
@@ -680,6 +682,58 @@ def build_chapters_block(pdir: Path, chapter_titles: list[dict[str, Any]] | None
     return "\n".join(f"{_fmt_chapter_ts(ch['start'])} {ch['title']}" for ch in merged)
 
 
+def resolve_episode_number(pdir: Path, csv_path: Path | None = None) -> int:
+    """Resolve episode/case number: scenes.json `episode`, else tracking.csv index, else len(rows)+1."""
+    sp = pdir / "scenes.json"
+    if sp.is_file():
+        try:
+            d = json.loads(sp.read_text(encoding="utf-8"))
+            ep = d.get("episode")
+            if isinstance(ep, int) and ep > 0:
+                return ep
+        except Exception:
+            pass
+    try:
+        from .. import tracking as TR
+        rows = TR.read_rows(csv_path=csv_path)
+        for idx, row in enumerate(rows, start=1):
+            if str(row.get("slug", "")).strip() == pdir.name:
+                return idx
+        return len(rows) + 1
+    except Exception:
+        return 1
+
+
+def format_case_title(hook_title: str, episode: int, max_len: int = 70) -> str:
+    """Format YouTube title as `<hook title> | Case #NNN` (<= max_len chars; never drops Case tag)."""
+    tag = f" | Case #{int(episode):03d}"
+    clean = re.sub(r"\s*\|\s*Case\s*#\d+\s*$", "", str(hook_title or "").strip(), flags=re.IGNORECASE).strip()
+    if not clean:
+        clean = "Behind the Billions"
+    budget = max(8, max_len - len(tag))
+    if len(clean) > budget:
+        words = clean.split()
+        out = ""
+        for w in words:
+            cand = f"{out} {w}".strip()
+            if len(cand) <= budget:
+                out = cand
+            else:
+                break
+        clean = (out or clean[:budget]).rstrip(" ,;:-")
+    return f"{clean}{tag}"
+
+
+def case_description_first_line(topic: str, episode: int) -> str:
+    """Build required Case #NNN description opener."""
+    t = str(topic or "").strip().rstrip(".")
+    if not t:
+        t = "how the business makes money"
+    elif re.match(r"^(How|Why|What|Where|When|The)\b", t):
+        t = t[0].lower() + t[1:]
+    return f"Case #{int(episode):03d} of Behind the Billions — Detective Buck investigates {t}."
+
+
 def _thumbnail_script_mismatches(thumbnails: list[dict[str, Any]], script_text: str) -> list[str]:
     """Check if any thumbnail concept references concrete items/numbers never mentioned in the script."""
     low_script = (script_text or "").lower()
@@ -760,9 +814,28 @@ def run_package(slug: str, dry_run: bool = False, root: Path | None = None,
     if mm:
         data["thumbnail_warnings"] = [f"⚠️ {m}" for m in mm]
 
+    # Step 6: Episode / Case #NNN title format, description opener & Case Files playlist
+    episode = resolve_episode_number(pdir)
+    data["episode"] = episode
+    data["playlist"] = "Case Files"
+    data["titles"] = [format_case_title(t, episode, max_len=70) for t in data.get("titles", [])]
+
+    # Ensure scenes.json records the exact same episode number (intro/outro read scenes.json)
+    if scenes_path.is_file():
+        try:
+            sc_doc = json.loads(scenes_path.read_text(encoding="utf-8"))
+            if sc_doc.get("episode") != episode:
+                sc_doc["episode"] = episode
+                scenes_path.write_text(json.dumps(sc_doc, indent=2, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            pass
+
     sources_block = _build_sources_block(facts)
     chapters_block = build_chapters_block(pdir, data.get("chapters"))
     desc = str(data.get("description", "")).strip()
+    opener = case_description_first_line(topic, episode)
+    if not desc.startswith(f"Case #{episode:03d} of Behind the Billions"):
+        desc = f"{opener}\n\n{desc}" if desc else opener
     if chapters_block and "Chapters:" not in desc:
         desc = f"{desc}\n\nChapters:\n{chapters_block}"
     if "Sources:" not in desc:

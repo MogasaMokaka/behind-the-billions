@@ -92,7 +92,11 @@ def _check_disk_space():
         usage = shutil.disk_usage(C.ROOT)
         free_gb = usage.free / (1024 ** 3)
         ok = free_gb >= 2.0
-        return ok, f"{free_gb:.1f} GB free" + ("" if ok else " (< 2 GB low disk warning)")
+        if not ok:
+            return False, f"{free_gb:.1f} GB free on C: (< 2 GB critical low disk)"
+        if free_gb < 20.0:
+            return True, f"{free_gb:.1f} GB free on C: (WARNING: < 20 GB — run `btb clean --all-published`)"
+        return True, f"{free_gb:.1f} GB free on C:"
     except Exception as e:
         return False, str(e)
 
@@ -138,7 +142,7 @@ def run(dry_run: bool = False) -> bool:
         ("Python >= 3.11", _check_python, True),
         ("ffmpeg", _check_ffmpeg, True),
         ("ffprobe", _check_ffprobe, True),
-        ("Disk space (>= 2 GB)", _check_disk_space, True),
+        ("Disk space (C:, warn < 20 GB)", _check_disk_space, True),
         ("Python packages", _check_packages, True),
         ("brand.yaml", _check_brand, True),
         ("Fonts", _check_fonts, True),

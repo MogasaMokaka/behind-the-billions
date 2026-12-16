@@ -138,10 +138,16 @@ def build_parser() -> argparse.ArgumentParser:
     st_p = sub.add_parser("stats", help="print weekly watch hours and 1,000 subs / 8,000 watch hours progress")
     _add_dry(st_p)
 
-    cl = sub.add_parser("clean", help="delete build/ cache for a published project")
-    cl.add_argument("slug")
+    cl = sub.add_parser("clean", help="delete build/ cache for a published project (or --all-published)")
+    cl.add_argument("slug", nargs="?", default=None)
+    cl.add_argument("--all-published", action="store_true", help="clean build/ caches for all published projects")
     cl.add_argument("--yes", action="store_true", help="skip interactive confirmation")
     _add_dry(cl)
+
+    im = sub.add_parser("images", help="pull Gemini-generated images from Google Drive Inbox/<slug>/")
+    im.add_argument("action", choices=["pull"])
+    im.add_argument("slug")
+    _add_dry(im)
 
     # Phase 07: Public Telegram channel (daily facts)
     ch = sub.add_parser("channel", help="manage daily Telegram channel facts bank and posting")
@@ -307,11 +313,28 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "clean":
         from . import orchestrator
         confirmed = bool(args.yes)
+        if getattr(args, "all_published", False):
+            if not confirmed:
+                ans = input("Delete build/ caches for ALL published projects? [y/N]: ").strip().lower()
+                confirmed = ans in ("y", "yes")
+            print(orchestrator.clean_all_published(confirmed=confirmed))
+            return 0
+        if not args.slug:
+            print("Specify a project slug or pass --all-published.")
+            return 2
         if not confirmed:
             ans = input(f"Delete build/ cache for published project '{args.slug}'? [y/N]: ").strip().lower()
             confirmed = ans in ("y", "yes")
         print(orchestrator.clean_project(args.slug, confirmed=confirmed))
         return 0
+    if args.command == "images":
+        from . import drive as DRV
+        if args.action == "pull":
+            res = DRV.pull_inbox_images(args.slug)
+            print(res["message"])
+            if res.get("unmatched"):
+                print("Unmatched files (rename or send in Telegram):", ", ".join(res["unmatched"]))
+            return 0 if res.get("ok") else 1
     if args.command == "channel":
         from .channel import bank as ch_bank
         from .channel import poster as ch_post

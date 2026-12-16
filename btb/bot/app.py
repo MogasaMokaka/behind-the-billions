@@ -398,6 +398,23 @@ class BotController:
             msg += f"\nChannel: {res['channel_status']}"
         await update.effective_message.reply_text(msg)
 
+    async def cmd_pullimages(self, update, context) -> None:
+        if not self._allowed(update):
+            return
+        args = getattr(context, "args", []) or []
+        slug = args[0].strip() if args else ST.get_active_slug()
+        if not slug:
+            await update.effective_message.reply_text("Usage: /pullimages <slug>")
+            return
+        from .. import drive as DRV
+        res = await asyncio.to_thread(DRV.pull_inbox_images, slug, self.root)
+        msg = res["message"]
+        if res.get("unmatched"):
+            msg += "\nUnmatched files in Drive Inbox (which IMGxx are these?): " + ", ".join(res["unmatched"])
+        if res.get("missing"):
+            msg += "\nStill missing: " + ", ".join(res["missing"])
+        await update.effective_message.reply_text(msg)
+
     async def cmd_track(self, update, context) -> None:
         if not self._allowed(update):
             return
@@ -953,10 +970,11 @@ class BotController:
             for chunk in H.chunk_text(f"Description:\n{pkg.get('description', '')}"):
                 await bot.send_message(chat_id=chat_id, text=chunk)
 
-        kb = InlineKeyboardMarkup([[
-            InlineKeyboardButton("🎬 Make Shorts", callback_data=f"make_shorts:{slug}"),
-            InlineKeyboardButton("🖼️ Make Thumbnails", callback_data=f"make_thumbs:{slug}"),
-        ]])
+        buttons = []
+        if C.shorts_enabled():
+            buttons.append(InlineKeyboardButton("🎬 Make Shorts", callback_data=f"make_shorts:{slug}"))
+        buttons.append(InlineKeyboardButton("🖼️ Make Thumbnails", callback_data=f"make_thumbs:{slug}"))
+        kb = InlineKeyboardMarkup([buttons])
         await bot.send_message(chat_id=chat_id, text="Next step:", reply_markup=kb)
 
     async def _run_shorts_step(self, chat_id: int, bot, slug: str) -> None:
@@ -1013,6 +1031,7 @@ def build_application(token: str, admin_chat_id: int, root: Path | None = None, 
     app.add_handler(CommandHandler("resume", ctrl.cmd_resume))
     app.add_handler(CommandHandler("import", ctrl.cmd_import))
     app.add_handler(CommandHandler("usescript", ctrl.cmd_usescript))
+    app.add_handler(CommandHandler("pullimages", ctrl.cmd_pullimages))
     app.add_handler(CommandHandler("logo", ctrl.cmd_logo))
     app.add_handler(CommandHandler("skipimages", ctrl.cmd_skipimages))
     app.add_handler(CommandHandler("cancel", ctrl.cmd_cancel))

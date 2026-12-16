@@ -260,8 +260,9 @@ def draw_case_outro_frame(proj, W: int, H: int, t: float, dur: float = OUTRO_DUR
     xf_m = layer_motion("slide_in_left", min(t * 1.5, dur), W, H, delay=0.0, idle_float=True)
     place(frame, m_res, W * 0.16, H * 1.02, xf_m, anchor="bottom")
 
-    # Big red rubber-stamp CASE CLOSED (~22% frame width, rotated -8 deg, strictly x < 0.58*W)
-    stamp = _rubber_stamp("CASE CLOSED", target_w=int(round(W * 0.22)), s=s, angle=-8.0)
+    # Big red rubber-stamp CASE #NNN CLOSED (~22% frame width, rotated -8 deg, strictly x < 0.58*W)
+    ep = next_episode_number(proj)
+    stamp = _rubber_stamp(f"CASE #{ep:03d} CLOSED", target_w=int(round(W * 0.24)), s=s, angle=-8.0)
     p = E.ease_out_cubic(min(1.0, t / 0.30))
     sc = 1.30 - 0.30 * p
     st_s = stamp.resize((max(1, int(stamp.width * sc)), max(1, int(stamp.height * sc))), Image.BILINEAR)

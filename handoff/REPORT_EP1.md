@@ -33,9 +33,30 @@
 - **Unclipped thumbnail placeholder & non-overlapping arrow**: Wrapped placeholder object text with `render_lines` and guarded arrow (`obj_right_x < 550`) in [btb/thumbs/compose.py](file:///C:/Users/mokaka/behind-the%20billions/btb/thumbs/compose.py).
 - **Crop-box negative-offset fix (caught during EP1 render)**: Clamped `box=(x0, y0, x1, y1)` in `MascotScene.frame` and `ImageScene.frame` in [btb/render/scenes_draw.py](file:///C:/Users/mokaka/behind-the%20billions/btb/render/scenes_draw.py) so crossfade overshoot never triggers Pillow's `ValueError: box offset can't be negative`.
 
+### Step 5 — Pause Shorts
+- Added `shorts: {enabled: false}` to [config/brand.yaml](file:///C:/Users/mokaka/behind-the%20billions/config/brand.yaml) and `shorts_enabled()` in [btb/config.py](file:///C:/Users/mokaka/behind-the%20billions/btb/config.py).
+- Updated [btb/orchestrator.py](file:///C:/Users/mokaka/behind-the%20billions/btb/orchestrator.py) to skip the `shorts_done` stage when `shorts.enabled` is `false`, and [btb/bot/app.py](file:///C:/Users/mokaka/behind-the%20billions/btb/bot/app.py) to omit the `🎬 Make Shorts` button after render (all Shorts code, `shorts_candidate` tagging, and tests preserved intact).
+- Deleted stale `projects/costco-pilot/out/shorts/costco-pilot_short3.mp4`.
+
+### Step 6 — Episode Numbers in Titles ("Cases")
+- Added `resolve_episode_number()`, `format_case_title()` (`<hook title> | Case #NNN`, ≤ 70 chars, shortens hook cleanly and never drops the case tag), and `case_description_first_line()` (`Case #NNN of Behind the Billions — Detective Buck investigates ...`) in [btb/gemini/steps.py](file:///C:/Users/mokaka/behind-the%20billions/btb/gemini/steps.py).
+- Wired `episode` into `scenes.json` + `packaging.json`, added `"playlist": "Case Files"` to `packaging.json`, and updated `draw_case_outro_frame` in [btb/brand_assets.py](file:///C:/Users/mokaka/behind-the%20billions/btb/brand_assets.py) to stamp `CASE #NNN CLOSED` using the exact same episode number as the intro.
+- Updated `costco-ep1` (`episode: 1`):
+  1. `How Is Costco This Cheap? | Case #001`
+  2. `Costco's $5.9 Billion Secret | Case #001`
+  3. `Costco Doesn't Make Money the Way You Think | Case #001`
+  4. `The Real Cost of a Costco Membership | Case #001`
+  5. `What Costco Is Actually Selling You | Case #001`
+
+### Step 7 — Google Drive (5 TB) Storage & PC Cleanup
+- Added [btb/drive.py](file:///C:/Users/mokaka/behind-the%20billions/btb/drive.py): `detect_google_drive()`, `ensure_drive_layout()` (`Inbox/`, `Review/`, `Published/`, `Archive/`, `Assets/`), and `pull_inbox_images()` (`btb images pull <slug>` + Telegram `/pullimages <slug>`).
+- Updated `backup_project()` in [btb/orchestrator.py](file:///C:/Users/mokaka/behind-the%20billions/btb/orchestrator.py) so **Archive = move, not copy**: on `/published`, heavy folders (`out/`, `audio/`, `images/`, `thumbs_src/`) are moved to `Published/<slug>/` and local `build/` is deleted immediately while small rebuildable text files stay in the repo.
+- Added `btb clean --all-published` (`clean_all_published()`) in [btb/orchestrator.py](file:///C:/Users/mokaka/behind-the%20billions/btb/orchestrator.py) & [btb/cli.py](file:///C:/Users/mokaka/behind-the%20billions/btb/cli.py), and updated [btb/doctor.py](file:///C:/Users/mokaka/behind-the%20billions/btb/doctor.py) to show free space on `C:` (50.98 GB currently) and warn when `< 20 GB`.
+- **Google Drive for Desktop detection:** Not currently installed on this PC (`G:\My Drive` / other Drive mounts not found), so live Drive folder creation & `.env` `BACKUP_DIR` write were skipped per Step 7.1 and verified using a temp Drive folder in unit tests.
+
 ## 2. Test Results
-- Added [tests/test_ep1.py](file:///C:/Users/mokaka/behind-the%20billions/tests/test_ep1.py) covering Claude script-import versioning & lock, rounding & `FACT_CHECK.md` parsing, thumbnail-script mismatch detection, and Step 4 (`CompareScene` `instant_final`, `draw_case_intro_frame`, and thumbnail placeholder wrapping).
-- Full test suite: **`pytest -q` → 94 passed, 0 failed**.
+- Added Steps 5, 6, and 7 tests to [tests/test_ep1.py](file:///C:/Users/mokaka/behind-the%20billions/tests/test_ep1.py) and updated [tests/test_phase06.py](file:///C:/Users/mokaka/behind-the%20billions/tests/test_phase06.py) to match paused Shorts and archive-move behavior.
+- Full test suite: **`pytest -q` → 97 passed, 0 failed**.
 
 ## 3. Preview Render & Visual Inspection
 - Rendered [projects/costco-ep1/out/costco-ep1_preview_TTS.mp4](file:///C:/Users/mokaka/behind-the%20billions/projects/costco-ep1/out/costco-ep1_preview_TTS.mp4): **431.20s (7m 11s)**, 1280×720 @ 30 fps, **-14.11 LUFS**, 92 scenes.
@@ -48,19 +69,22 @@
 
 ## 4. Telegram Delivery (Ready for Jaqcus)
 - Sent to `ADMIN_CHAT_ID` via `@BehindBillionsBot`:
-  1. All **28 `FACT_CHECK.md` rows** with inline `✅ Verified` / `✏️ Needs fix` buttons (wired to `fact_ok:costco-ep1:<FID>`).
-  2. Full `image_prompts.md` (chunked messages + `.md` file attachment).
-  3. `RECORD_ME.md` (`s01.m4a`–`s12.m4a`) as a `.md` file attachment.
+  1. New Episode 1 titles with `| Case #001` (`playlist: Case Files`) and description opener.
+  2. All **28 `FACT_CHECK.md` rows** with inline `✅ Verified` / `✏️ Needs fix` buttons (wired to `fact_ok:costco-ep1:<FID>`).
+  3. Full `image_prompts.md` (chunked messages + `.md` file attachment).
+  4. `RECORD_ME.md` (`s01.m4a`–`s12.m4a`) as a `.md` file attachment.
 
 ## 5. Files Changed / Added
-- Code: `btb/script_import.py`, `btb/gemini/steps.py`, `btb/cli.py`, `btb/bot/app.py`, `btb/render/scenes_draw.py`, `btb/shorts/pipeline.py`, `btb/charts/draw.py`, `btb/brand_assets.py`, `btb/thumbs/compose.py`
-- Tests: `tests/test_ep1.py`
+- Code: `btb/script_import.py`, `btb/drive.py`, `btb/config.py`, `btb/doctor.py`, `btb/orchestrator.py`, `btb/gemini/steps.py`, `btb/cli.py`, `btb/bot/app.py`, `btb/render/scenes_draw.py`, `btb/shorts/pipeline.py`, `btb/charts/draw.py`, `btb/brand_assets.py`, `btb/thumbs/compose.py`
+- Config: `config/brand.yaml` (`shorts.enabled: false`)
+- Tests: `tests/test_ep1.py`, `tests/test_phase06.py`
 - Docs & Reports: `PROJECT_BRIEF.md`, `README.md`, `handoff/REPORT_EP1.md`, `handoff/review_frames/ep1_long.jpg`
 - Episode 1 project: `projects/costco-ep1/{facts.json, script.json, script.md, RECORD_ME.md, scenes.json, image_prompts.md, packaging.json, out/costco-ep1_preview_TTS.mp4}`
 - Cleanup: deleted stale `projects/costco-pilot/out/shorts/costco-pilot_short3.mp4`
 
-## 6. Next Action (STOP HERE)
-**Stopped as instructed.** Ready for Jaqcus to:
-1. Tap `✅ Verified` on the 28 fact-check messages in Telegram (checking `F013` and `F027` closely).
-2. Generate the 12 scene images (+ optional thumbnail images) from `image_prompts.md` and send them in Telegram.
-3. Record `s01.m4a`–`s12.m4a` in real voice from `RECORD_ME.md` and send them as Files in Telegram.
+## 6. Needs Jaqcus (STOP HERE)
+**Stopped as instructed.** Action items for Jaqcus:
+1. **Install Google Drive for Desktop, Stream files mode** (so `G:\My Drive\BehindTheBillions` mounts and `BACKUP_DIR` can be set in `.env` — currently `C:` has 50.98 GB free).
+2. Tap `✅ Verified` on the 28 fact-check messages in Telegram (checking `F013` and `F027` closely).
+3. Generate the 12 scene images (+ optional thumbnail images) from `image_prompts.md` and send them in Telegram (or drop them into `Drive/BehindTheBillions/Inbox/costco-ep1/` and run `/pullimages costco-ep1` once Drive is installed).
+4. Record `s01.m4a`–`s12.m4a` in real voice from `RECORD_ME.md` and send them as Files in Telegram.

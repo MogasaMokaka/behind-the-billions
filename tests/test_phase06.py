@@ -33,7 +33,11 @@ def test_orchestrator_resumes_after_simulated_crash(tmp_path: Path):
     assert "researched" not in res["executed"]
     assert "scripted" not in res["executed"]
     assert "rendered" in res["executed"]
-    assert "shorts_done" in res["executed"]
+    from btb import config as C
+    if C.shorts_enabled():
+        assert "shorts_done" in res["executed"]
+    else:
+        assert "shorts_done" not in res["executed"]
     assert "thumbs_done" in res["executed"]
     assert res["stage"] == "thumbs_done"
 
@@ -92,8 +96,9 @@ def test_backup_copy_and_clean_published_only(tmp_path: Path):
     assert (backup_root / "Published" / "pub-test" / "scenes.json").is_file()
     assert (backup_root / "Published" / "pub-test" / "out" / "thumbs" / "thumbs_small.png").is_file()
 
-    # Now clean deletes build/
-    assert (proj_root / "pub-test" / "build").is_dir()
+    # Archive=move deletes build/ immediately on published; clean_project also works if build/ is recreated later
+    assert not (proj_root / "pub-test" / "build").exists()
+    (proj_root / "pub-test" / "build").mkdir()
     msg = ORCH.clean_project("pub-test", root=proj_root, confirmed=True)
     assert "Deleted" in msg
     assert not (proj_root / "pub-test" / "build").exists()

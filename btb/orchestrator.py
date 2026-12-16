@@ -126,8 +126,11 @@ def run_pipeline(slug: str, topic: str | None = None, force: bool = False,
 
     _step("rendered", _do_rendered)
 
-    # 9. shorts_done
-    _step("shorts_done", lambda: SHORTS.generate_shorts(slug, dry_run=dry_run, preview=preview, root=base, quiet=quiet))
+    # 9. shorts_done (skipped when brand.yaml shorts.enabled is false)
+    if C.shorts_enabled():
+        _step("shorts_done", lambda: SHORTS.generate_shorts(slug, dry_run=dry_run, preview=preview, root=base, quiet=quiet))
+    elif not quiet:
+        print("  [skip] shorts_done (shorts paused in config/brand.yaml)")
 
     # 10. thumbs_done
     _step("thumbs_done", lambda: THUMBS.generate_thumbnails(slug, root=base))
@@ -142,12 +145,8 @@ def run_pipeline(slug: str, topic: str | None = None, force: bool = False,
 
 
 def _resolve_backup_root(backup_dir: Path | str | None) -> Path | None:
-    if backup_dir is not None:
-        s = str(backup_dir).strip()
-        return Path(s) if (s and s != ".") else None
-    C.load_env()
-    s = os.environ.get("BACKUP_DIR", "").strip()
-    return Path(s) if s else None
+    from . import drive as DRV
+    return DRV.resolve_backup_root(backup_dir)
 
 
 def backup_review(slug: str, root: Path | None = None, backup_dir: Path | None = None) -> dict[str, Any]:
@@ -180,7 +179,9 @@ def backup_review(slug: str, root: Path | None = None, backup_dir: Path | None =
 
 
 def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None = None) -> dict[str, Any]:
-    """Move `BACKUP_DIR/Review/<slug>/` -> `BACKUP_DIR/Published/<slug>/` and add scripts, research, audio, images."""
+    """Archive a published project to Drive: MOVE heavy folders (out/, audio/, images/, thumbs_src/)
+    to Published/<slug>/, delete local build/ cache, and keep small text files in the repo."""
+    from . import drive as DRV
     broot = _resolve_backup_root(backup_dir)
     if broot is None:
         msg = "BACKUP_DIR is not set in .env — skipping Published backup."
@@ -191,6 +192,7 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
     if not src.is_dir():
         raise FileNotFoundError(f"Project folder not found: {src}")
 
+    DRV.ensure_drive_layout(broot)
     review_dir = broot / "Review" / slug
     dest = broot / "Published" / slug
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -206,25 +208,49 @@ def backup_project(slug: str, root: Path | None = None, backup_dir: Path | None 
         dest.mkdir(parents=True, exist_ok=True)
 
     copied = 0
-    for fname in ("research.md", "facts.json", "script.md", "script.json", "scenes.json",
-                  "image_prompts.md", "packaging.json", "shorts.json", "state.json", "RECORD_ME.md"):
+    # Copy small rebuildable text files (stay in repo AND backed up on Drive)
+    text_names = (
+        "research.md", "facts.json", "FACT_CHECK.md", "script.md", "script.json",
+        "scenes.json", "image_prompts.md", "packaging.json", "shorts.json",
+        "state.json", "RECORD_ME.md",
+    )
+    for fname in text_names:
         f = src / fname
         if f.is_file():
             shutil.copy2(f, dest / fname)
             copied += 1
+    for cf in src.glob("script_claude_v*.md"):
+        if cf.is_file():
+            shutil.copy2(cf, dest / cf.name)
+            copied += 1
 
-    # Copy out/, audio/, images/ — NEVER .venv, .git, or build/
-    for sub in ("out", "audio", "images"):
+    # MOVE heavy folders (out/, audio/, images/, thumbs_src/) to Drive Published/<slug>/ — keeps C: light!
+    moved = 0
+    for sub in ("out", "audio", "images", "thumbs_src"):
         sdir = src / sub
         if sdir.is_dir():
-            shutil.copytree(sdir, dest / sub, dirs_exist_ok=True)
-            copied += sum(1 for p in sdir.rglob("*") if p.is_file())
+            tdir = dest / sub
+            shutil.copytree(sdir, tdir, dirs_exist_ok=True)
+            moved += sum(1 for p in sdir.rglob("*") if p.is_file())
+            shutil.rmtree(sdir)
+
+    # Delete local build/ cache immediately
+    bdir = src / "build"
+    if bdir.is_dir():
+        shutil.rmtree(bdir)
 
     st = ST.load_state(slug, root=root)
     st["backed_up"] = True
+    st["archived_to"] = str(dest)
     ST.save_state(slug, st, root=root)
-    return {"ok": True, "skipped": False, "dest": str(dest), "files_copied": copied,
-            "message": f"Backed up {copied} files to {dest}"}
+    return {
+        "ok": True,
+        "skipped": False,
+        "dest": str(dest),
+        "files_copied": copied + moved,
+        "files_moved": moved,
+        "message": f"Archived '{slug}' to {dest} (moved {moved} heavy file(s), copied {copied} text file(s), cleared build/)",
+    }
 
 
 def mark_published(slug: str, youtube_url: str, root: Path | None = None,
@@ -286,3 +312,28 @@ def clean_project(slug: str, root: Path | None = None, confirmed: bool = False) 
         return f"No build/ folder to clean for '{slug}'."
     shutil.rmtree(bdir)
     return f"Deleted build/ cache for published project '{slug}'."
+
+
+def clean_all_published(root: Path | None = None, confirmed: bool = False) -> str:
+    """Delete build/ caches across every published project to free disk space."""
+    if not confirmed:
+        return "Clean aborted (pass --yes to confirm)."
+    base = root or C.PROJECTS
+    if not base.is_dir():
+        return "No projects directory found."
+    cleaned: list[str] = []
+    freed_bytes = 0
+    for pdir in sorted(base.iterdir()):
+        if not pdir.is_dir():
+            continue
+        st = ST.load_state(pdir.name, root=base)
+        if st.get("stage") != "published":
+            continue
+        bdir = pdir / "build"
+        if bdir.is_dir():
+            freed_bytes += sum(f.stat().st_size for f in bdir.rglob("*") if f.is_file())
+            shutil.rmtree(bdir)
+            cleaned.append(pdir.name)
+    if not cleaned:
+        return "No build/ caches found in published projects."
+    return f"Cleaned {len(cleaned)} published project(s) ({', '.join(cleaned)}), freed {freed_bytes / (1024 * 1024):.1f} MB."

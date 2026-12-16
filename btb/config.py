@@ -54,3 +54,8 @@ def load_env() -> None:
 def env_status() -> dict[str, bool]:
     load_env()
     return {k: bool(os.environ.get(k, "").strip()) for k in ENV_KEYS}
+
+
+def shorts_enabled() -> bool:
+    return bool(brand().get("shorts", {}).get("enabled", True))
+
