@@ -464,6 +464,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
         return {
             "title": topic if len(topic) <= 58 else topic[:55] + "...",
             "hook_style": "cost-breakdown",
+            "structure": "mystery-reveal",
             "sections": [
                 {
                     "id": "s01",
@@ -528,6 +529,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                     "line": "First, the free plan pulls in hundreds of millions of people.",
                     "type": "bignumber",
                     "number": {"value": 640, "prefix": "", "suffix": "M", "label": "Active users worldwide"},
+                    "fact_ids": ["F05"],
                     "motion": "bounce", "sfx": "ding", "transition": "slide", "short_candidate": True,
                 },
                 {
@@ -539,6 +541,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                         "left": {"label": "Paid Plans", "value": 13.2, "unit": "$B"},
                         "right": {"label": "Ads", "value": 1.8, "unit": "$B"},
                     },
+                    "fact_ids": ["F02", "F03"],
                     "motion": "slide_in_up", "sfx": "pop", "transition": "auto", "short_candidate": True,
                 },
                 {
@@ -558,6 +561,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                         "labels": ["2023", "2024", "2025"], "values": [12.1, 13.6, 15.0],
                         "unit": "$B", "source": "Company Annual Report (SEC EDGAR)",
                     },
+                    "fact_ids": ["F01", "F07", "F08"],
                     "motion": "none", "sfx": "cash", "transition": "auto", "short_candidate": True,
                 },
                 {
@@ -576,6 +580,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                         "value": 70, "prefix": "", "suffix": "%",
                         "source": "Company Annual Report (SEC EDGAR)",
                     },
+                    "fact_ids": ["F04"],
                     "motion": "none", "sfx": "ding", "transition": "zoom", "short_candidate": True,
                 },
                 {
@@ -603,6 +608,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                         "labels": ["2023", "2024", "2025"], "values": [210, 230, 250],
                         "unit": "M", "source": "Company Annual Report (SEC EDGAR)",
                     },
+                    "fact_ids": ["F06"],
                     "motion": "none", "sfx": "cash", "transition": "auto", "short_candidate": False,
                 },
                 {
@@ -674,6 +680,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                     "object": "Stack of flying bills",
                     "text": "70% GONE?!",
                     "accent_color": "gold",
+                    "use_logo": True,
                     "bg_prompt": "Simple navy cartoon vault background with bold gold rays",
                 },
                 {
@@ -682,6 +689,7 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                     "object": "Gold subscription card",
                     "text": "THE $15B TRICK",
                     "accent_color": "green",
+                    "use_logo": False,
                     "bg_prompt": "Simple navy cartoon stage with floating green coins",
                 },
                 {
@@ -690,8 +698,16 @@ def _dry_run_fixture(step: str, prompt: str) -> dict[str, Any]:
                     "object": "Giant monthly calendar",
                     "text": "HOW IT WORKS",
                     "accent_color": "gold",
+                    "use_logo": False,
                     "bg_prompt": "Simple navy cartoon chart grid background",
                 },
+            ],
+            "chapters": [
+                {"section": "s01", "title": "The 70% Payout Mystery"},
+                {"section": "s02", "title": "How The Free Funnel Works"},
+                {"section": "s03", "title": "Where The Money Actually Goes"},
+                {"section": "s04", "title": "The Scale Secret"},
+                {"section": "s05", "title": "The Big Takeaway"},
             ],
             "description": (
                 "Ever wondered how a company that pays out 70% of its cash still grows into a multi-billion-dollar giant? "

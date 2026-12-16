@@ -34,3 +34,12 @@
 - **Avoid "repetitive template / slideshow" flags:** Vary hook styles, scene order, chart types, and visual pacing across episodes so videos do not look stamped from an identical mold.
 - **Real voice for published videos:** Keep `edge-tts` for fast pilots/previews only; published YouTube videos will use my real voice recordings via the Telegram section workflow to avoid AI-voice + template monetization rejections.
 - **Audio & disclosure hygiene:** Use royalty-free background music (avoid undisclosed AI music). 2D animated detective/charts do not require synthetic-media disclosure as long as no photorealistic real people/events are generated.
+
+## 6. Post-Queue B Visual Feedback & Review Flags for Claude
+- **Shorts subtitle placement (needs fix):** In the rendered `costco-pilot` Shorts, subtitles sit too close to the center directly over the visuals, making both the captions and the on-screen content harder to read/see. Reposition `ShortsCaptions` out of the center (e.g., into a dedicated lower band just above the bottom ~20% YouTube/TikTok UI safe zone, or split the vertical frame so charts/mascot sit higher and captions sit cleanly below them without overlap).
+- **Company logos in thumbnails (new feature idea):** Add optional support in `btb/thumbs/compose.py` to place a clean, unaltered subject company logo alongside the detective mascot (nominative editorial use only—never implying endorsement/sponsorship, and keeping our detective + brand styling primary).
+- **4 Queue B items to review & tighten:**
+  1. **Replace the 9 draft prompts (`prompts/*.md`):** All 9 are marked `DRAFT — Claude will replace`; tighten script voice, hooks, and scene pacing so videos don't feel templated.
+  2. **Add a Deep Research import path:** Because free-tier API Search grounding hits `429` and falls back to ungrounded `UNVERIFIED` facts, add a clean way to feed my Gemini Pro Deep Research export directly into `projects/<slug>/research.md` without `btb research` overwriting it.
+  3. **Check `.github/workflows/daily_channel.yml` install weight:** Verify the daily 18:00 EAT workflow only installs lightweight deps (skipping `faster-whisper` / `rembg`) so it doesn't waste free GitHub Actions minutes.
+  4. **Confirm `BACKUP_DIR` timing:** Currently backup only triggers on `/published`; decide whether it should also back up right after render. (Holding off on configuring Google Drive / `BACKUP_DIR` until your review.)

@@ -52,6 +52,42 @@ def _existing_topics_list(root: Path | None = None) -> list[str]:
     return out
 
 
+def _clean_research_notes(text: str, max_chars: int = 30000) -> str:
+    """Strip Gemini Deep Research `[span_N]` markers and cap length."""
+    cleaned = re.sub(r"\[span_\d+\]\((?:start_span|end_span)\)", "", text or "")
+    cleaned = re.sub(r"\[/?span_\d+\]", "", cleaned)
+    cleaned = cleaned.strip()
+    if len(cleaned) > max_chars:
+        cleaned = cleaned[:max_chars].rstrip() + "\n...(truncated)"
+    return cleaned
+
+
+def _recent_hook_styles(root: Path | None = None, limit: int = 4, exclude_slug: str | None = None) -> str:
+    """Return hook_style / structure of the last `limit` projects (by mtime), or '(none yet)'."""
+    base = root or C.PROJECTS
+    if not base.is_dir():
+        return "(none yet)"
+    entries: list[tuple[float, str, str, str]] = []
+    for p in base.iterdir():
+        if not p.is_dir() or p.name.startswith(".") or p.name == exclude_slug:
+            continue
+        sp = p / "script.json"
+        if not sp.is_file():
+            continue
+        try:
+            d = json.loads(sp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        hs = str(d.get("hook_style", "")).strip()
+        st = str(d.get("structure", "")).strip()
+        if hs or st:
+            entries.append((sp.stat().st_mtime, p.name, hs or "unspecified", st or "unspecified"))
+    if not entries:
+        return "(none yet)"
+    entries.sort(key=lambda x: x[0], reverse=True)
+    return "\n".join(f"- {slug}: hook_style={hs}, structure={st}" for _, slug, hs, st in entries[:limit])
+
+
 def _validate_topics(data: dict[str, Any]) -> list[str]:
     errs: list[str] = []
     items = data.get("topics")
@@ -74,6 +110,7 @@ def run_topics(dry_run: bool = False, out_path: Path | None = None,
     existing = _existing_topics_list(root=root)
     prompt = PR.render_template("topics", {
         "existing_topics": "\n".join(f"- {t}" for t in existing) if existing else "(none yet)",
+        "recent_hook_styles": _recent_hook_styles(root=root),
     })
     data, _ = cli.generate_json(prompt, step="topics", validator=_validate_topics)
     dest = out_path or (C.ROOT / "data" / "topics.json")
@@ -214,9 +251,17 @@ def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
     elif (pdir / "research.md").is_file():
         summary = (pdir / "research.md").read_text(encoding="utf-8")[:1500]
 
+    research_notes = ""
+    if (pdir / "research.md").is_file():
+        research_notes = _clean_research_notes((pdir / "research.md").read_text(encoding="utf-8"))
+    if not research_notes:
+        research_notes = summary or "(no research notes provided)"
+
     prompt = PR.render_template("script", {
         "topic": topic,
         "research_summary": summary,
+        "research_notes": research_notes,
+        "recent_hook_styles": _recent_hook_styles(root=root, exclude_slug=slug),
         "facts_json": json.dumps(facts_doc.get("facts", []), indent=2),
     })
     data, _ = cli.generate_json(prompt, step="script", validator=_validate_script)
@@ -255,6 +300,7 @@ def run_script(slug: str, dry_run: bool = False, root: Path | None = None,
         "topic": topic,
         "title": str(data["title"]).strip(),
         "hook_style": str(data.get("hook_style", "")).strip(),
+        "structure": str(data.get("structure", "")).strip(),
         "readability": report,
         "sections": sections,
     }
@@ -358,6 +404,14 @@ def _normalize_scenes_payload(data: dict[str, Any], slug: str, script_doc: dict[
         elif t == "title":
             if not str(sc.get("text", "")).strip():
                 sc["text"] = str(sc.get("line", ""))[:36].upper()
+        # Preserve optional fact_ids list (never drop it)
+        if "fact_ids" in sc and sc["fact_ids"] is not None:
+            if isinstance(sc["fact_ids"], list):
+                sc["fact_ids"] = [str(fid).strip() for fid in sc["fact_ids"] if str(fid).strip()]
+            elif isinstance(sc["fact_ids"], str) and sc["fact_ids"].strip():
+                sc["fact_ids"] = [sc["fact_ids"].strip()]
+            else:
+                sc["fact_ids"] = []
         fixed_scenes.append(sc)
     data["scenes"] = fixed_scenes
     return data
