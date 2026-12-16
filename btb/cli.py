@@ -101,10 +101,20 @@ def build_parser() -> argparse.ArgumentParser:
     fc.add_argument("--verify", dest="verify_id", default=None, help="mark FACT_ID as verified")
     _add_dry(fc)
 
-    # Phase 04: Telegram control bot
-    bt = sub.add_parser("bot", help="run the Telegram control-panel bot")
+    # Phase 04: Telegram control bot (retired polling mode — emergency fallback via --polling)
+    bt = sub.add_parser("bot", help="run the Telegram control-panel bot (use --polling for emergency fallback)")
     bt.add_argument("--ping", action="store_true", help="send one online message to ADMIN_CHAT_ID and exit")
+    bt.add_argument("--polling", action="store_true", help="delete webhook and run local polling fallback")
     _add_dry(bt)
+
+    # Phase Bot Cloud: PC worker + webhook management
+    wk = sub.add_parser("worker", help="run the PC job worker polling the 24/7 Cloudflare Worker")
+    wk.add_argument("--once", action="store_true", help="poll once, run at most one job, and exit")
+    _add_dry(wk)
+
+    clw = sub.add_parser("cloud", help="manage Cloudflare Worker Telegram webhook")
+    clw.add_argument("action", choices=["webhook-on", "webhook-off"])
+    _add_dry(clw)
 
     # Phase 05: Shorts and thumbnails
     sh = sub.add_parser("shorts", help="pick and render 3-4 vertical 9:16 Shorts")
@@ -273,9 +283,29 @@ def main(argv: list[str] | None = None) -> int:
             steps.print_facts(args.slug)
         return 0
     if args.command == "bot":
+        if getattr(args, "polling", False) and not dry:
+            from . import worker as WKR
+            res = WKR.webhook_off()
+            print(f"[bot --polling] Deleted webhook: {res.get('ok')}")
+            print("To switch back to 24/7 Cloudflare Worker: python -m btb cloud webhook-on")
         from .bot import app as bot_app
         bot_app.run_bot(dry_run=dry, ping_only=bool(getattr(args, "ping", False)))
         return 0
+    if args.command == "worker":
+        from . import worker as WKR
+        WKR.run_worker_loop(once=bool(getattr(args, "once", False)))
+        return 0
+    if args.command == "cloud":
+        from . import worker as WKR
+        if args.action == "webhook-on":
+            res = WKR.webhook_on()
+            info = res.get("getWebhookInfo", {}).get("result", {})
+            print(f"Webhook ON -> {info.get('url')} (pending={info.get('pending_update_count', 0)})")
+            return 0 if res.get("setWebhook", {}).get("ok") else 1
+        if args.action == "webhook-off":
+            res = WKR.webhook_off()
+            print(f"Webhook OFF -> ok={res.get('ok')}")
+            return 0 if res.get("ok") else 1
     if args.command == "shorts":
         from .shorts import pipeline as sh_pipe
         res = sh_pipe.generate_shorts(args.slug, dry_run=dry, preview=args.preview)

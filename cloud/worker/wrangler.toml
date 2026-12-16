@@ -1,0 +1,11 @@
+name = "btb-bot"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_REPO = "MogasaMokaka/behind-the-billions"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "btb-bot-db"
+database_id = "4ec75dba-ae2d-4f02-b3d9-9b0652e59fdf"
