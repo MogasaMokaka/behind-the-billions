@@ -65,46 +65,97 @@ def _expand_to_duration(scenes: list[dict], timings: list[dict], start_idx: int,
     return list(range(a, b + 1))
 
 
+def validate_shorts_no_overlap(shorts: list[dict[str, Any]], scenes: list[dict[str, Any]] | None = None) -> list[str]:
+    """Return errors if any two Shorts overlap in scene_ids or repeat the same key fact_ids."""
+    errs: list[str] = []
+    fact_by_scene = {
+        sc["id"]: set(str(fid) for fid in (sc.get("fact_ids") or []) if str(fid).strip())
+        for sc in (scenes or [])
+        if isinstance(sc, dict) and sc.get("id")
+    }
+    seen_scenes: set[str] = set()
+    seen_facts: set[str] = set()
+    for sh in shorts:
+        sid = sh.get("id", "short?")
+        sids = set(sh.get("scene_ids") or [])
+        overlap_sc = seen_scenes & sids
+        if overlap_sc:
+            errs.append(f"{sid} overlaps scene_ids with an earlier Short: {sorted(overlap_sc)}")
+        seen_scenes |= sids
+        sh_facts: set[str] = set()
+        for sc_id in sids:
+            sh_facts |= fact_by_scene.get(sc_id, set())
+        overlap_f = seen_facts & sh_facts
+        if overlap_f:
+            errs.append(f"{sid} repeats key fact_ids from an earlier Short: {sorted(overlap_f)}")
+        seen_facts |= sh_facts
+    return errs
+
+
+def _punchy_hook_from_scene(sc: dict[str, Any], part_idx: int) -> str:
+    """Build a crisp <=6-word visual hook (never raw first words of script)."""
+    if sc.get("text"):
+        words = str(sc["text"]).split()[:5]
+        return " ".join(words).upper()
+    if sc.get("type") == "chart" and isinstance(sc.get("chart"), dict) and sc["chart"].get("title"):
+        return " ".join(str(sc["chart"]["title"]).split()[:5]).upper()
+    if sc.get("type") == "compare" and isinstance(sc.get("compare"), dict) and sc["compare"].get("title"):
+        return " ".join(str(sc["compare"]["title"]).split()[:5]).upper()
+    if sc.get("type") == "bignumber" and isinstance(sc.get("number"), dict):
+        n = sc["number"]
+        val = f"{n.get('prefix', '')}{n.get('value', '')}{n.get('suffix', '')}"
+        lbl = " ".join(str(n.get("label", "")).split()[:3])
+        return f"{val} {lbl}".strip().upper()
+    defaults = ["THE HIDDEN MONEY SECRET", "WHERE THE PROFIT COMES FROM", "THE REAL BUSINESS MATH", "HOW THIS MODEL WINS"]
+    return defaults[(part_idx - 1) % len(defaults)]
+
+
 def _fallback_pick_shorts(proj: S.Project, timings: list[dict], count: int = 3) -> list[dict[str, Any]]:
-    """Deterministically choose 3 self-contained 30-45 s windows anchored on short_candidate scenes."""
+    """Deterministically choose 3 self-contained 30-45 s windows (non-overlapping when duration >= 95s)."""
     n = len(proj.scenes)
     if n == 0:
         return []
+    total_dur = timings[-1]["end"] if timings else 0.0
+    non_overlap = total_dur >= 95.0
+
     cand_indices = [i for i, sc in enumerate(proj.scenes) if sc.get("short_candidate")]
     if not cand_indices:
         cand_indices = [0, max(0, n // 3), max(0, (2 * n) // 3)]
 
-    # Spread start indices across the video so the 3 Shorts cover distinct ideas
-    chosen_starts: list[int] = []
-    step = max(1, len(cand_indices) // count)
-    for k in range(count):
-        idx = cand_indices[min(k * step, len(cand_indices) - 1)]
-        if idx in chosen_starts and idx + 1 < n:
-            idx = min(n - 1, idx + 1)
-        chosen_starts.append(idx)
-
     shorts: list[dict[str, Any]] = []
-    seen_ranges: set[tuple[int, int]] = set()
-    for i, st_idx in enumerate(chosen_starts, start=1):
+    used_indices: set[int] = set()
+    next_min_idx = 0
+
+    for i in range(1, count + 1):
+        # Pick earliest candidate >= next_min_idx
+        if non_overlap:
+            avail = [idx for idx in cand_indices if idx >= next_min_idx]
+            st_idx = avail[0] if avail else next_min_idx
+            if st_idx >= n:
+                break
+        else:
+            step = max(1, len(cand_indices) // count)
+            st_idx = cand_indices[min((i - 1) * step, len(cand_indices) - 1)]
+            if st_idx in used_indices and st_idx + 1 < n:
+                st_idx = min(n - 1, st_idx + 1)
+
         idxs = _expand_to_duration(proj.scenes, timings, st_idx)
-        if not idxs:
-            continue
-        rng = (idxs[0], idxs[-1])
-        if rng in seen_ranges and idxs[0] + 1 < n:
-            idxs = _expand_to_duration(proj.scenes, timings, min(n - 1, st_idx + 2))
-            rng = (idxs[0], idxs[-1])
-        seen_ranges.add(rng)
+        if non_overlap:
+            idxs = [j for j in idxs if j >= next_min_idx]
+            if not idxs:
+                break
+            next_min_idx = idxs[-1] + 1
+        used_indices.add(st_idx)
 
         sc_list = [proj.scenes[j] for j in idxs]
-        first_line = sc_list[0]["line"]
-        hook_words = " ".join(first_line.split()[:5]).upper().rstrip(".,;:")
+        hook_txt = _punchy_hook_from_scene(sc_list[0], i)
         shorts.append({
             "id": f"short{i}",
             "title": f"{proj.data['title']} — Part {i}",
             "scene_ids": [sc["id"] for sc in sc_list],
-            "hook_text": hook_words or "HOW IT REALLY WORKS",
+            "hook_text": hook_txt,
             "end_card_text": "Full breakdown on the channel",
-            "caption": first_line,
+            "caption": sc_list[0]["line"],
             "hashtags": ["#business", "#economics", "#howcompaniesmakemoney", "#behindthebillions"],
         })
     return shorts

@@ -140,7 +140,7 @@ class MascotScene(SceneRenderer):
                                        description=self.sc.get("visual", ""), overscan=OVERSCAN)
         if ph:
             self.placeholders.append(self.assets.get("background"))
-        self._load_mascot(0.80 if not self.vertical else 0.34)
+        self._load_mascot(0.80 if not self.vertical else 0.36)
         self.prop, ph = prop_image(self.proj, self.assets.get("prop"))
         if ph:
             self.placeholders.append(self.assets.get("prop"))
@@ -241,7 +241,7 @@ class BigNumberScene(SceneRenderer):
         self.prefix = n.get("prefix", pre)
         self.suffix = n.get("suffix", suf)
         self.colour = C.rgb(n.get("color", "gold"))
-        self.count_s = min(1.6, max(0.8, self.dur * 0.4))
+        self.count_s = 0.55 if self.vertical else min(1.15, max(0.6, self.dur * 0.35))
         final = fmt_number(self.value, self.dec, self.prefix, self.suffix)
         self.big = fit_font(final, "title", int(sw * 0.86), int(220 * self.s if self.vertical else 260 * self.s))
         self.final_w = text_size(final, self.big, int(7 * self.s))[0]
@@ -260,7 +260,7 @@ class BigNumberScene(SceneRenderer):
     def frame(self, t):
         stage = self.bg.copy()
         s = self.s
-        p = E.ease_out_cubic((t - 0.15) / self.count_s)
+        p = E.ease_out_cubic(max(0.18 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
         txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(7 * s), stroke_fill=(0, 0, 0), shadow=int(9 * s))
         cy = self.sh * 0.38
@@ -290,7 +290,7 @@ class CompareScene(SceneRenderer):
         self.sides = []
         vals = [abs(float(c[k]["value"])) for k in ("left", "right")]
         vmax = max(vals) or 1.0
-        for k, default in (("left", "green"), ("right", "red")):
+        for k, default in (("left", "gold"), ("right", "white")):
             d = c[k]
             v = float(d["value"])
             pre, suf = unit_affixes(str(d.get("unit", c.get("unit", ""))))
@@ -371,10 +371,15 @@ class TitleScene(SceneRenderer):
         self.sw, self.sh = sw, sh
         rel = self.assets.get("background")
         if rel:
-            self.bg, ph = background_image(self.proj, rel, sw, sh, label=Path(rel).stem,
-                                           description=self.sc.get("visual", ""), overscan=OVERSCAN)
+            from PIL import ImageFilter
+            bg_raw, ph = background_image(self.proj, rel, sw, sh, label=Path(rel).stem,
+                                          description=self.sc.get("visual", ""), overscan=OVERSCAN)
             if ph:
                 self.placeholders.append(rel)
+            # Step 10: dim + gently blur background behind section titles so text stays crisp
+            blurred = bg_raw.filter(ImageFilter.GaussianBlur(radius=6)).convert("RGBA")
+            tint = Image.new("RGBA", blurred.size, C.rgb("navy") + (145,))
+            self.bg = Image.alpha_composite(blurred, tint).convert("RGB")
         else:
             self.bg = navy_background(int(sw * OVERSCAN), int(sh * OVERSCAN))
         self.text_img = self._headline(self.sc["text"], sw * 0.84, 84 if self.vertical else 110)

@@ -66,3 +66,48 @@ def test_step9_intro_outro_durations_corner_bug_and_coverage():
     warns = S.validate_warnings(bad_data)
     assert any("Mascot coverage low" in w for w in warns)
     assert any("has no mascot scene" in w for w in warns)
+
+
+def test_step10_visual_fixes_counters_compare_dangling_and_overlap():
+    from btb.captions.srt import chunk_long_captions
+    from btb.render.scenes_draw import BigNumberScene, CompareScene
+    from btb.shorts.pipeline import validate_shorts_no_overlap
+
+    proj = S.load_project("costco-pilot")
+
+    # Shorts counter finishes <= 0.6s; long counter <= 1.2s
+    bn_sc = next(sc for sc in proj.scenes if sc["type"] == "bignumber")
+    r_short = BigNumberScene(proj, bn_sc, 1080, 1920, 4.0)
+    r_long = BigNumberScene(proj, bn_sc, 1920, 1080, 4.0)
+    assert r_short.count_s <= 0.6
+    assert r_long.count_s <= 1.2
+
+    # Default compare colors: subject = gold, competitor = white (never red by default)
+    cmp_sc = {
+        "id": "sc_cmp", "section": "s01", "line": "Compare two stores.", "type": "compare",
+        "compare": {"left": {"label": "Subject", "value": 10}, "right": {"label": "Competitor", "value": 20}},
+    }
+    rc = CompareScene(proj, cmp_sc, 1920, 1080, 4.0)
+    assert rc.sides[0]["colour"] == C.rgb("gold")
+    assert rc.sides[1]["colour"] == C.rgb("white")
+
+    # Dangling words ("the", "of", "a") are not left at the end of a long caption line
+    sent = "Costco keeps almost all of the money from yearly membership fees in the warehouse."
+    words = [{"word": w, "start": i * 0.3, "end": (i + 1) * 0.3} for i, w in enumerate(sent.split())]
+    chunks = chunk_long_captions(words, max_chars=36)
+    for ch in chunks[:-1]:
+        last_w = ch["text"].split()[-1].strip(".,!?;:").lower()
+        assert last_w not in {"the", "a", "an", "of", "to", "in"}, f"Dangling word '{last_w}' in '{ch['text']}'"
+
+    # No-overlap Shorts validator catches overlapping scenes & repeated fact_ids
+    scenes_stub = [{"id": "sc1", "fact_ids": ["F01"]}, {"id": "sc2", "fact_ids": ["F02"]}, {"id": "sc3", "fact_ids": ["F01"]}]
+    errs_ok = validate_shorts_no_overlap(
+        [{"id": "short1", "scene_ids": ["sc1"]}, {"id": "short2", "scene_ids": ["sc2"]}],
+        scenes_stub,
+    )
+    assert errs_ok == []
+    errs_bad = validate_shorts_no_overlap(
+        [{"id": "short1", "scene_ids": ["sc1", "sc2"]}, {"id": "short2", "scene_ids": ["sc2", "sc3"]}],
+        scenes_stub,
+    )
+    assert len(errs_bad) >= 2

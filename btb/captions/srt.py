@@ -6,6 +6,26 @@ from pathlib import Path
 from .. import config as C
 
 _BREAK_PUNCT = (".", "!", "?", ";", ":", ",")
+_NO_DANGLE = {"the", "a", "an", "of", "to", "in", "for", "on", "with", "at", "by", "from", "and", "or", "but", "its", "their", "your"}
+
+
+def _is_dangling(tok: str) -> bool:
+    clean = tok.strip(".,!?;:\"'()").lower()
+    return clean in _NO_DANGLE
+
+
+def _fix_dangling_lines(lines: list[list[dict]], limit: int) -> list[list[dict]]:
+    """Move trailing articles/prepositions ('the', 'a', 'of', ...) to the start of the next line when it fits."""
+    out = [list(ln) for ln in lines if ln]
+    i = 0
+    while i < len(out) - 1:
+        if len(out[i]) >= 2 and _is_dangling(out[i][-1]["word"]):
+            cand_next = " ".join(w["word"] for w in [out[i][-1]] + out[i + 1])
+            if len(cand_next) <= limit:
+                out[i + 1].insert(0, out[i].pop())
+                continue
+        i += 1
+    return [ln for ln in out if ln]
 
 
 def _is_sentence_end(tok: str) -> bool:
@@ -36,12 +56,13 @@ def _split_balanced(words: list[dict], limit: int) -> list[list[dict]]:
             if len(a) <= limit and len(b) <= limit:
                 # prefer breaking after a comma, then most balanced lengths
                 comma_bonus = -10 if words[i - 1]["word"].endswith(",") else 0
-                score = abs(len(a) - len(b)) + comma_bonus
+                dangle_pen = 25 if _is_dangling(words[i - 1]["word"]) else 0
+                score = abs(len(a) - len(b)) + comma_bonus + dangle_pen
                 if score < best_score:
                     best_score = score
                     best_i = i
         if best_i is not None:
-            return [words[:best_i], words[best_i:]]
+            return _fix_dangling_lines([words[:best_i], words[best_i:]], limit)
     # Greedy fallback for longer phrases
     lines: list[list[dict]] = []
     cur: list[dict] = []
@@ -62,7 +83,7 @@ def _split_balanced(words: list[dict], limit: int) -> list[list[dict]]:
                 cur_len = 0
     if cur:
         lines.append(cur)
-    return lines
+    return _fix_dangling_lines(lines, limit)
 
 
 def chunk_long_captions(words: list[dict], max_chars: int | None = None) -> list[dict]:

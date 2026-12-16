@@ -142,7 +142,7 @@ class BarChart(ChartBase):
         slot = (x1 - x0) / n
         bw = slot * 0.62
         for i, (v, lab) in enumerate(zip(self.values, self.labels)):
-            p = E.ease_out_cubic((t - 0.35 - i * self.stagger) / self.grow)
+            p = E.ease_out_cubic((t - 0.05 - i * self.stagger) / self.grow)
             cx = x0 + slot * (i + 0.5)
             hpx = (abs(v) / rng) * (y1 - lab_h - y0) * p
             colour = _col("red") if v < 0 else (_col("gold") if i == self.highlight else _col("green"))
@@ -253,7 +253,7 @@ class CounterChart(ChartBase):
         super().__init__(spec, W, H, dur, right_reserve)
         self.value = float(spec["value"])
         self.dec = spec.get("decimals", _auto_decimals([self.value]))
-        self.count_s = min(2.0, max(0.9, dur * 0.45))
+        self.count_s = 0.55 if self.vertical else min(1.15, max(0.6, dur * 0.35))
         self.big = font("title", int(230 * self.s * (0.62 if self.vertical else 1)))
         final = fmt_number(self.value, self.dec, self.prefix, self.suffix)
         self.final_w = text_size(final, self.big, int(6 * self.s))[0]
@@ -264,7 +264,7 @@ class CounterChart(ChartBase):
     def frame(self, t: float) -> Image.Image:
         img = self.base(t)
         s = self.s
-        p = E.ease_out_cubic((t - 0.3) / self.count_s)
+        p = E.ease_out_cubic(max(0.20 if self.vertical else 0.0, (t - (0.0 if self.vertical else 0.05)) / self.count_s))
         txt = fmt_number(self.value * p, self.dec, self.prefix, self.suffix)
         ti = render_text(txt, self.big, self.colour, stroke=int(6 * s), stroke_fill=(0, 0, 0), shadow=int(8 * s))
         cy = self.H * (0.43 if not self.vertical else 0.42)
